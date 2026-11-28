@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hillside Camera Test</title>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Hillside Camera Test</h1>
+        <p>Walk with <kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd>.</p>
+      </header>
+      <div id="viewport"><p id="status" role="status">Loading the scene…</p></div>
+      <section aria-label="Camera controls">
+        <button id="play" disabled>Play tracking shot</button>
+        <label for="truck"
+          >Truck <input id="truck" type="range" min="-7" max="7" step="0.1" value="0" disabled
+        /></label>
+        <label for="dolly"
+          >Dolly <input id="dolly" type="range" min="14" max="25" step="0.1" value="18" disabled
+        /></label>
+      </section>
+      <footer>Sonic sprite sheet by the Mod.Gen Project Team.</footer>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
