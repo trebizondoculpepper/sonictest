@@ -86,3 +86,8 @@ footer {
   margin-top: 16px;
   font-size: 0.85rem;
 }
+
+#orbit-angle {
+  min-width: 3ch;
+  font-variant-numeric: tabular-nums;
+}

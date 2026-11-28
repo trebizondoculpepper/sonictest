@@ -8,6 +8,8 @@ mountScene(
   document.querySelector<HTMLButtonElement>("#play")!,
   document.querySelector<HTMLInputElement>("#truck")!,
   document.querySelector<HTMLInputElement>("#dolly")!,
+  document.querySelector<HTMLInputElement>("#orbit")!,
+  document.querySelector<HTMLOutputElement>("#orbit-angle")!,
 ).catch((error: unknown) => {
   console.error(error);
   const status = document.createElement("p");

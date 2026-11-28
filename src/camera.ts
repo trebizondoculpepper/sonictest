@@ -16,8 +16,9 @@ export function createCamera() {
   const camera = new PerspectiveCamera(40, 1, 0.1, 120);
   return {
     camera,
-    position(x: number, distance: number) {
-      camera.position.set(x, 0.7, distance);
+    position(x: number, distance: number, orbitDegrees: number) {
+      const angle = MathUtils.degToRad(orbitDegrees);
+      camera.position.set(x + distance * Math.sin(angle), 0.7, distance * Math.cos(angle));
       camera.lookAt(x, 0.7, 0);
     },
   };

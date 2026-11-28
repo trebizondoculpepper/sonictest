@@ -8,6 +8,8 @@ export async function mountScene(
   play: HTMLButtonElement,
   truck: HTMLInputElement,
   dolly: HTMLInputElement,
+  orbit: HTMLInputElement,
+  orbitAngle: HTMLOutputElement,
 ) {
   const scene = new THREE.Scene();
   const [actor] = await Promise.all([createActor(), addScenery(scene)]);
@@ -65,6 +67,10 @@ export async function mountScene(
   window.addEventListener("blur", () => held.clear());
 
   for (const input of [truck, dolly]) input.addEventListener("input", stopShot);
+  orbit.addEventListener("input", () => {
+    orbitAngle.value = `${orbit.value}°`;
+    orbit.setAttribute("aria-valuetext", `${orbit.value} degrees`);
+  });
   play.addEventListener("click", () => {
     if (shotStart !== undefined) {
       stopShot();
@@ -73,7 +79,7 @@ export async function mountScene(
     shotStart = performance.now();
     play.textContent = "Stop tracking shot";
   });
-  for (const control of [play, truck, dolly]) control.disabled = false;
+  for (const control of [play, truck, dolly, orbit]) control.disabled = false;
 
   let previous = performance.now();
   renderer.setAnimationLoop((now) => {
@@ -95,7 +101,7 @@ export async function mountScene(
       actorX = THREE.MathUtils.clamp(actorX + direction * dt * 2.6, -12, 12);
       actor.update(actorX, actorX - previousX, dt);
     }
-    rig.position(truck.valueAsNumber, dolly.valueAsNumber);
+    rig.position(truck.valueAsNumber, dolly.valueAsNumber, orbit.valueAsNumber);
     renderer.render(scene, rig.camera);
   });
 }
