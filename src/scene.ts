@@ -9,7 +9,8 @@ export async function mountScene(
   truck: HTMLInputElement,
   dolly: HTMLInputElement,
 ) {
-  const actor = await createActor();
+  const scene = new THREE.Scene();
+  const [actor] = await Promise.all([createActor(), addScenery(scene)]);
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.domElement.setAttribute(
@@ -19,8 +20,6 @@ export async function mountScene(
   renderer.domElement.setAttribute("role", "img");
   viewport.replaceChildren(renderer.domElement);
 
-  const scene = new THREE.Scene();
-  addScenery(scene);
   scene.add(actor.sprite);
   const rig = createCamera();
   new ResizeObserver(() => {

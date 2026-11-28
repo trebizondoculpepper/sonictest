@@ -6,4 +6,4 @@ Run `./dev-server.sh` from the project root and open the URL it prints. Pass `--
 
 Use the arrow keys or A/D to move. Truck shifts the camera sideways, Dolly changes its distance, and Play tracking shot runs a five-second walk with a camera move.
 
-The sky, distant cliffs, waterfalls, walkable ledge, and foreground foliage use textured meshes at different world-space depths. A perspective camera projects them. At the default camera position, a plane 36 units behind the path is three times farther from the lens, so its contents need three times the world-space size to retain the same apparent size. The scenery is drawn for this demo. The character sheet is credited to the Mod.Gen Project Team.
+The sky and mountains, the waterfall valley, and the tiled walking path use pixel art from the downloaded Sonic Mania Green Hill Zone sheets. The meshes sit at three world-space depths. Their scale is set independently so distant scenery fills the frame, and the perspective camera produces parallax as it moves. The character sheet is credited to the Mod.Gen Project Team.
