@@ -12,7 +12,7 @@ export async function mountScene(
   orbitAngle: HTMLOutputElement,
 ) {
   const scene = new THREE.Scene();
-  const [actor] = await Promise.all([createActor(), addScenery(scene)]);
+  const [actor, updateScenery] = await Promise.all([createActor(), addScenery(scene)]);
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.domElement.setAttribute(
@@ -81,7 +81,8 @@ export async function mountScene(
   });
   for (const control of [play, truck, dolly, orbit]) control.disabled = false;
 
-  let previous = performance.now();
+  const start = performance.now();
+  let previous = start;
   renderer.setAnimationLoop((now) => {
     const dt = Math.min(0.05, Math.max(0, (now - previous) / 1000));
     previous = now;
@@ -102,6 +103,7 @@ export async function mountScene(
       actor.update(actorX, actorX - previousX, dt);
     }
     rig.position(truck.valueAsNumber, dolly.valueAsNumber, orbit.valueAsNumber);
+    updateScenery(Math.max(0, (now - start) / 1000));
     renderer.render(scene, rig.camera);
   });
 }

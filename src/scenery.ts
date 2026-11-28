@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { PATH_HEIGHT } from "./actor";
 import clifftopsUrl from "./assets/green-hill/clifftops.png";
 import landscapeUrl from "./assets/green-hill/mountains-and-water.png";
+import { animateWaterfalls } from "./waterfall";
 import terrainUrl from "./assets/green-hill/terrain.png";
 
 async function loadSheet(url: string) {
@@ -33,6 +34,7 @@ function addPlane(
   mesh.name = name;
   mesh.position.set(0, top - height / 2, depth);
   scene.add(mesh);
+  return mesh;
 }
 
 function spriteCanvas(width: number, height: number) {
@@ -56,7 +58,9 @@ export async function addScenery(scene: THREE.Scene) {
   const valley = spriteCanvas(1024, 352);
   valley.drawImage(clifftops, 0, 160, 1024, 96, 0, 0, 1024, 96);
   valley.drawImage(landscape, 0, 256, 1024, 256, 0, 96, 1024, 256);
-  addPlane(scene, "Cliffs, waterfalls and water", -12, 10, 0.12, valley.canvas);
+  const valleyPlane = addPlane(scene, "Cliffs, waterfalls and water", -12, 10, 0.12, valley.canvas);
+  valleyPlane.position.x = -17;
+  const updateWater = animateWaterfalls(valley);
 
   const tileSize = 16;
   const columns = 60;
@@ -80,4 +84,8 @@ export async function addScenery(scene: THREE.Scene) {
     }
   }
   addPlane(scene, "Tiled walking path", 0, PATH_HEIGHT, 0.065, ledge.canvas);
+
+  return (seconds: number) => {
+    if (updateWater(seconds)) valleyPlane.material.map!.needsUpdate = true;
+  };
 }
