@@ -22,9 +22,9 @@ export const sceneOneBlocking: SceneBlocking = {
   set: "green-hill-day",
   camera: "wide",
   fps: TIMELINE_FPS,
-  // Mario comes in from the other side to the officer's entrance and stops left of Sonic.
-  // The goal signpost stands just left of Sonic's Left Spot, leaving Mario's 10% mark clear.
-  marks: { "badnik-impact": 65, "mario-stop": 20, "signpost-stop": 25 },
+  // Mario comes in from Stage Left and stops near the left edge (10%), clear of Sonic. The goal
+  // signpost stands just left of Sonic's Left Spot, between them.
+  marks: { "badnik-impact": 65, "mario-stop": 10, "signpost-stop": 25 },
   opening: {
     sonic: "offstage",
     "police-officer": "offstage",
