@@ -36,7 +36,7 @@ describe("Dev One objects", () => {
         "Head-first dash",
         "Airborne",
         "Tumble",
-        "V-sign (stand-in: raised hand)",
+        "V-sign (raised hand)",
         "Stopped",
       ],
       [
