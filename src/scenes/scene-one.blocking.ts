@@ -24,7 +24,8 @@ export const sceneOneBlocking: SceneBlocking = {
   fps: TIMELINE_FPS,
   // Mario comes in from the other side to the officer's entrance and stops left of Sonic.
   // The goal signpost stands just left of Sonic's Left Spot, leaving Mario's 10% mark clear.
-  marks: { "badnik-impact": 65, "mario-stop": 20, "signpost-stop": 25 },
+  // The officer stands at 55%, a little right of centre.
+  marks: { "badnik-impact": 65, "mario-stop": 20, "signpost-stop": 25, "officer-stop": 55 },
   opening: {
     sonic: "offstage",
     "police-officer": "offstage",
@@ -109,7 +110,7 @@ export const sceneOneBlocking: SceneBlocking = {
     "sonic-freezes": { at: 393 }, // line 27
     "officer-enters": {
       from: "stage-right",
-      to: "centre",
+      to: "officer-stop",
       start: 399,
       arrive: 447,
       cycle: "walk",
@@ -124,7 +125,12 @@ export const sceneOneBlocking: SceneBlocking = {
     "officer-smart": { start: 1110, hold: 177 }, // line 55
     "sonic-running": { start: 1293, hold: 69 }, // line 59
     "officer-sign": { start: 1368, hold: 141 }, // line 63
+    // The signpost spins from Eggman to Sonic's V-sign just before "this?": the spin's turns (96
+    // ticks, 38.4 frames) finish by the line's first frame, where a freeze holds the V-sign face
+    // for the rest of the scene.
+    "signpost-spins": { start: 1476, hold: 45, cycle: "spin" },
     "sonic-this": { start: 1515, hold: 36 }, // line 67
+    "signpost-holds-v-sign": { at: 1515 },
     "sonic-holds-v-sign": {
       start: 1557,
       hold: 24,
