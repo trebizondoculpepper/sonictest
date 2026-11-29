@@ -1,4 +1,4 @@
-import { objectDefinitions } from "../objects";
+import { devOneCatalogue } from "../objects";
 import { PreviewSession } from "../preview/session";
 import { ObjectInstance, TraitRegistry, type ObjectDefinition } from "../traits/host";
 import { registerRoomTraits, type RoomContext } from "./traits";
@@ -60,7 +60,7 @@ export const devOneRoom: ObjectDefinition = {
 /** Wire Dev One: services and registries in, then mount the room's own definition. */
 export function mountDevOne(root: HTMLElement) {
   const objects = objectTraitRegistry();
-  const session = new PreviewSession(objectDefinitions, objects);
+  const session = new PreviewSession(devOneCatalogue, objects);
   const traits = registerRoomTraits(new TraitRegistry<RoomContext>());
   const room = new ObjectInstance(devOneRoom, traits, { root, session });
   session.selectObject(0);

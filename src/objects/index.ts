@@ -30,3 +30,31 @@ export const objectDefinitions: readonly ObjectDefinition[] = [
   ...publicObjectDefinitions,
   ...localObjectDefinitions,
 ];
+
+/** One Dev One catalogue entry: an object, and whether this checkout has its artwork. */
+interface CatalogueEntry {
+  readonly definition: ObjectDefinition;
+  readonly available: boolean;
+}
+
+/**
+ * Dev One's audition catalogue, in picker order. It lists real artwork only: the police officer
+ * appears as Bad Cop when the local pack is present and is omitted otherwise. Dev Two and
+ * Performance Mode use `objectDefinitions`, which keeps the placeholder as their fallback.
+ */
+export function auditionCatalogue(entries: readonly CatalogueEntry[]): ObjectDefinition[] {
+  return entries.filter(({ available }) => available).map(({ definition }) => definition);
+}
+
+export const devOneCatalogue: readonly ObjectDefinition[] = auditionCatalogue([
+  { definition: sonic, available: true },
+  { definition: robotnik, available: true },
+  { definition: badCop, available: hasBadCopPack },
+  { definition: waterfall, available: true },
+  { definition: motobug, available: Boolean(badniksSheetUrl) },
+  { definition: buzzBomber, available: Boolean(badniksSheetUrl) },
+  ...[rabbit, squirrel, mouseStandIn, bird, chicken, penguin, seal].map((definition) => ({
+    definition,
+    available: Boolean(animalsSheetUrl),
+  })),
+]);
