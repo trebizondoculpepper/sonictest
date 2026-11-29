@@ -16,7 +16,7 @@ import { registerRehearsalTraits, type RehearsalContext } from "./traits";
 
 // The rabbit's definition doesn't depend on the local sheet, so these run everywhere.
 const definitions = [...publicObjectDefinitions, rabbit];
-const behaviours = actorBehaviours(definitions);
+const behaviours = actorBehaviours(definitions).behaviours;
 const compile = () =>
   compileRehearsal(
     devTwoBlocking,
@@ -123,10 +123,47 @@ describe("Dev Two escapes", () => {
       greenHillDay,
       castFromDefinitions(defs),
       actorCapabilities(defs),
-      actorBehaviours(defs),
+      actorBehaviours(defs).behaviours,
     );
     expect(result.ok ? [] : result.diagnostics.map(({ message }) => message)).toEqual([
       "rabbit's Escape Animation names clips it does not have: leap.",
     ]);
+  });
+
+  it("holds the escape pose when a freeze interrupts it", () => {
+    const { moves } = rehearsal();
+    const cue = { ...(moves.get("rabbit")!.moves.get("escapeRight") as EscapeCue), start: 10 };
+    const freeze = {
+      type: "freeze" as const,
+      source: cue.source,
+      beat: "hold",
+      actor: "rabbit",
+      at: 18,
+    };
+    const openings = new Map([
+      ["rabbit", { position: undefined, cycle: "idle", facing: "right" as const }],
+    ]);
+    const atFreeze = evaluateScene([cue, freeze], openings, 18, behaviours).actors.get("rabbit");
+    const later = evaluateScene([cue, freeze], openings, 60, behaviours).actors.get("rabbit");
+    expect(atFreeze).toBeDefined();
+    expect(later).toEqual(atFreeze);
+  });
+
+  it("gives a Performance session the full length of an escape", async () => {
+    const { PerformanceSession } = await import("../performance/session");
+    const { moves } = rehearsal();
+    const cue = moves.get("rabbit")!.moves.get("escapeLeft") as EscapeCue;
+    const openings = new Map([
+      ["rabbit", { position: undefined, cycle: "idle", facing: "right" as const }],
+    ]);
+    const session = new PerformanceSession([cue], openings, "wide", behaviours);
+    expect(session.length).toBe(behaviours.get("rabbit")!.escape!.end(cue));
+    expect(session.length).toBeGreaterThan(0);
+  });
+
+  it("hands back an owner that disposes the trait instances behind the behaviours", () => {
+    const owned = actorBehaviours(definitions);
+    expect(owned.behaviours.get("rabbit")?.escape).toBeDefined();
+    expect(() => owned.dispose()).not.toThrow();
   });
 });

@@ -33,7 +33,7 @@ export class PerformanceSession {
     /** What actors' traits contribute to evaluation, such as escape paths. */
     readonly behaviours: ReadonlyMap<string, ActorBehaviours> = new Map(),
   ) {
-    this.length = sceneLength(cues);
+    this.length = sceneLength(cues, behaviours);
   }
 
   /** The whole frame shown. */

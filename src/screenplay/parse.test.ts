@@ -63,8 +63,22 @@ describe("screenplay parser", () => {
       ].join("\n"),
     );
     expect(diagnostics).toEqual([
-      { file: "test.md", line: 1, message: 'No step definition matches "[SONIC dances.]".' },
-      { file: "test.md", line: 2, message: 'Unknown actor "KNUCKLES" in "[KNUCKLES enters.]".' },
+      {
+        file: "test.md",
+        line: 1,
+        message: 'No step definition matches "[SONIC dances.]".',
+        beat: "dance",
+        code: "unmatched",
+        source: "[SONIC dances.] {#dance}",
+      },
+      {
+        file: "test.md",
+        line: 2,
+        message: 'Unknown actor "KNUCKLES" in "[KNUCKLES enters.]".',
+        beat: "knuckles",
+        code: "unknown-actor",
+        source: "[KNUCKLES enters.] {#knuckles}",
+      },
       { file: "test.md", line: 3, message: 'Executable beat "[SONIC freezes.]" has no {#id}.' },
       { file: "test.md", line: 4, message: 'Beat ID "dance" is already used on line 1.' },
       { file: "test.md", line: 5, message: 'Unknown speaker "AMY".' },

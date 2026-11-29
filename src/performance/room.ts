@@ -54,14 +54,18 @@ export function mountPerformance(root: HTMLElement) {
     panel.textContent = lines.join("\n");
     return () => {};
   }
+  const owned = actorBehaviours(objectDefinitions);
   const session = new PerformanceSession(
     result.cues,
     openings,
     inspectionBlocking.camera,
-    actorBehaviours(objectDefinitions),
+    owned.behaviours,
   );
   const traits = registerPerformanceTraits(new TraitRegistry<PerformanceContext>());
   const room = new ObjectInstance(performanceRoom, traits, { root, session, set: greenHillDay });
   session.seek(0);
-  return () => room.dispose();
+  return () => {
+    room.dispose();
+    owned.dispose();
+  };
 }

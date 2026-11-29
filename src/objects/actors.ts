@@ -21,21 +21,34 @@ export function actorCapabilities(
   );
 }
 
-/** What each definition's traits contribute to scene evaluation, by capability. */
-export function actorBehaviours(
-  definitions: readonly ObjectDefinition[],
-): Map<string, ActorBehaviours> {
+/** Behaviours for a scene, owning the trait instances they come from. */
+export interface OwnedBehaviours {
+  readonly behaviours: ReadonlyMap<string, ActorBehaviours>;
+  /** Dispose every mounted trait instance; call when the room or session ends. */
+  dispose(): void;
+}
+
+/**
+ * What each definition's traits contribute to scene evaluation, by capability. The instances
+ * stay mounted for the session that uses them and are disposed through the returned owner.
+ */
+export function actorBehaviours(definitions: readonly ObjectDefinition[]): OwnedBehaviours {
   const registry = objectTraitRegistry();
-  return new Map(
-    definitions.map((definition) => {
-      const instance = new ObjectInstance(definition, registry);
-      return [
-        definition.id,
+  const instances = definitions.map(
+    (definition) => [definition.id, new ObjectInstance(definition, registry)] as const,
+  );
+  return {
+    behaviours: new Map(
+      instances.map(([id, instance]) => [
+        id,
         {
           escape: instance.capability<EscapeTrajectory>(ESCAPE_MOVEMENT),
           escapePose: instance.capability<EscapeAnimator>(ESCAPE_ANIMATION),
         },
-      ];
-    }),
-  );
+      ]),
+    ),
+    dispose() {
+      for (const [, instance] of instances) instance.dispose();
+    },
+  };
 }

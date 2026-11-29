@@ -1,7 +1,14 @@
 import { TICKS_PER_SECOND } from "../animation/clip";
 import { TIMELINE_FPS, type Facing, type Frame } from "../blocking/types";
 import type { MarkPosition } from "../sets/marks";
-import type { Cue, DialogueCue, EscapeCue, FreezeCue, MoveCue } from "../screenplay/cues";
+import type {
+  Cue,
+  DialogueCue,
+  EscapeCue,
+  FreezeCue,
+  MoveCue,
+  PlaceholderCue,
+} from "../screenplay/cues";
 import { positionAt } from "../screenplay/evaluate";
 import type { EscapeAnimator } from "../traits/escape-animation";
 import type { EscapeTrajectory } from "../traits/escape-movement";
@@ -65,6 +72,8 @@ interface PoseRule {
     frame: Frame,
     behaviours: ActorBehaviours,
   ) => ActorPose | null | undefined;
+  /** A later cue of this kind holds a pose decided by an earlier cue (a freeze) instead of ending it. */
+  readonly holdsDecidedPose?: boolean;
   /** Apply the cue at its frame. */
   readonly begin: (cue: Cue, state: PoseState) => void;
   /** Apply anything that happens later in the cue (such as arriving), up to a frame. */
@@ -114,6 +123,7 @@ const poseRules: ReadonlyMap<Cue["type"], PoseRule> = new Map<Cue["type"], PoseR
     "freeze",
     {
       at: (cue) => (cue as FreezeCue).at,
+      holdsDecidedPose: true,
       // Hold the pose evaluated at the freeze frame until a later cue changes it.
       begin: (cue, state) => {
         state.heldTick = ticksAt(state, (cue as FreezeCue).at);
@@ -143,23 +153,33 @@ export function actorPoseAt(
     })
     .filter(({ at }) => at <= frame)
     .sort((a, b) => a.at - b.at);
-  const latest = events.at(-1);
-  const decided = latest?.rule.pose?.(latest.cue, frame, behaviours);
+  // A cue that decides the whole pose (an escape) is evaluated up to the next cue, which then
+  // either holds that pose (a freeze) or takes over from the usual state.
+  let decided: ActorPose | null | undefined;
+  events.forEach(({ cue, rule }, index) => {
+    const until = Math.min(index + 1 < events.length ? events[index + 1].at : frame, frame);
+    const pose = rule.pose?.(cue, until, behaviours);
+    if (pose !== undefined) {
+      decided = pose;
+      return;
+    }
+    if (decided !== undefined && rule.holdsDecidedPose) return;
+    decided = undefined;
+    rule.begin(cue, state);
+    rule.settle?.(cue, state, until, opening.cycle);
+  });
   if (decided !== undefined) return decided ?? undefined;
   const position = positionAt(cues, actor, frame, opening.position);
   if (!position) return undefined;
-  events.forEach(({ cue, rule }, index) => {
-    rule.begin(cue, state);
-    // Settle up to the next cue (which interrupts this one) or the frame being evaluated.
-    const until = index + 1 < events.length ? events[index + 1].at : frame;
-    rule.settle?.(cue, state, Math.min(until, frame), opening.cycle);
-  });
   return { position, facing: state.facing, cycle: state.cycle, tick: ticksAt(state, frame) };
 }
 
 /** When each kind of cue is active, and the caption it shows, by cue type. */
 interface TimingRule {
-  readonly span: (cue: Cue) => readonly [Frame, Frame];
+  readonly span: (
+    cue: Cue,
+    behaviours: ReadonlyMap<string, ActorBehaviours>,
+  ) => readonly [Frame, Frame];
   readonly caption?: (cue: Cue) => Caption;
 }
 
@@ -177,6 +197,18 @@ const timingRules: ReadonlyMap<Cue["type"], TimingRule> = new Map<Cue["type"], T
   ["freeze", { span: (cue) => [(cue as FreezeCue).at, (cue as FreezeCue).at] }],
   ["entrance", { span: (cue) => [(cue as MoveCue).start, (cue as MoveCue).arrive] }],
   ["exit", { span: (cue) => [(cue as MoveCue).start, (cue as MoveCue).arrive] }],
+  // An escape lasts until the actor's Escape Movement says it finishes.
+  [
+    "escape",
+    {
+      span: (cue, behaviours) => {
+        const escape = cue as EscapeCue;
+        return [escape.start, behaviours.get(escape.actor)?.escape?.end(escape) ?? escape.start];
+      },
+    },
+  ],
+  // Placeholders keep their authored frames, so the scene runs through them.
+  ["placeholder", { span: (cue) => [(cue as PlaceholderCue).start, (cue as PlaceholderCue).end] }],
 ]);
 
 /** Everything on stage at a frame. Depends only on the cues and the frame. */
@@ -193,16 +225,19 @@ export function evaluateScene(
   }
   const captions = cues.flatMap((cue) => {
     const rule = timingRules.get(cue.type);
-    const [start, end] = rule?.span(cue) ?? [0, 0];
+    const [start, end] = rule?.span(cue, behaviours) ?? [0, 0];
     return rule?.caption && start <= frame && frame < end ? [rule.caption(cue)] : [];
   });
   return { frame, actors, captions };
 }
 
 /** The last frame any cue uses, so a shot knows its length. */
-export function sceneLength(cues: readonly Cue[]): Frame {
+export function sceneLength(
+  cues: readonly Cue[],
+  behaviours: ReadonlyMap<string, ActorBehaviours> = new Map(),
+): Frame {
   return cues.reduce(
-    (last, cue) => Math.max(last, timingRules.get(cue.type)?.span(cue)[1] ?? 0),
+    (last, cue) => Math.max(last, timingRules.get(cue.type)?.span(cue, behaviours)[1] ?? 0),
     0,
   );
 }

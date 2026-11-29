@@ -48,7 +48,8 @@ export const devTwoRoom: ObjectDefinition = {
 
 /** Compile every actor's moves first; a failure shows diagnostics and never rehearses. */
 export function mountDevTwo(root: HTMLElement) {
-  const behaviours = actorBehaviours(objectDefinitions);
+  const owned = actorBehaviours(objectDefinitions);
+  const { behaviours } = owned;
   const result = compileRehearsal(
     devTwoBlocking,
     greenHillDay,
@@ -58,6 +59,7 @@ export function mountDevTwo(root: HTMLElement) {
   );
   if (!result.ok) {
     showDiagnostics(root, result.diagnostics);
+    owned.dispose();
     return () => {};
   }
   const session = new RehearsalStage(result.moves, devTwoBlocking.camera, behaviours);
@@ -68,5 +70,8 @@ export function mountDevTwo(root: HTMLElement) {
     board: new CommandBoard(),
     set: greenHillDay,
   });
-  return () => room.dispose();
+  return () => {
+    room.dispose();
+    owned.dispose();
+  };
 }

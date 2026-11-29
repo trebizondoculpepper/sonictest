@@ -19,7 +19,7 @@ const compile = (blocking: RehearsalBlocking) =>
     actorCapabilities(objectDefinitions),
     behaviours,
   );
-const behaviours = actorBehaviours(objectDefinitions);
+const behaviours = actorBehaviours(objectDefinitions).behaviours;
 
 /** Dev Two's stage with only its controller trait mounted (no DOM or WebGL needed). */
 function session() {

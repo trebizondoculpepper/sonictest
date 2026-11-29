@@ -112,37 +112,38 @@ export function compileRehearsal(
     }
   }
 
-  // Escapes, for animals this checkout has. Each compiles through the escape step, which
-  // requires Escape Movement, and its Escape Animation poses must be clips the animal has.
-  for (const { actor, release } of blocking.escapes ?? []) {
+  // Escapes: discovered from each actor's traits. An actor offers them when it declares Escape
+  // Movement and Escape Animation; blocking supplies only the release mark and the exits. The
+  // poses' clips must be clips the actor has.
+  for (const [actor, { escape, escapePose }] of behaviours) {
     const name = members.find(({ id }) => id === actor)?.names[0];
-    if (!name) continue;
-    const file = `${BLOCKING_FILE}#escapes.${actor}`;
-    const clips = behaviours.get(actor)?.escapePose?.clips ?? [];
-    const missing = clips.filter((clip) => !actors.get(actor)?.cycles.has(clip));
-    if (!behaviours.get(actor)?.escapePose || missing.length > 0) {
+    if (!escape || !escapePose || !name) continue;
+    const file = `${BLOCKING_FILE}#escapeRelease`;
+    const missing = escapePose.clips.filter((clip) => !actors.get(actor)?.cycles.has(clip));
+    if (missing.length > 0) {
       diagnostics.push({
         file,
         line: 1,
-        message: behaviours.get(actor)?.escapePose
-          ? `${actor}'s Escape Animation names clips it does not have: ${missing.join(", ")}.`
-          : `${actor} has no Escape Animation.`,
+        message: `${actor}'s Escape Animation names clips it does not have: ${missing.join(", ")}.`,
       });
       continue;
     }
-    const escape = (id: string, exit: string) =>
-      compileOne(actor, name, file, "escapes", id, "offstage", { release, exit, start: 0 });
-    const left = escape("escape-left", blocking.exits.left);
-    const right = escape("escape-right", blocking.exits.right);
-    if (left && right) {
-      moves.set(actor, {
-        label: name,
-        moves: new Map([
-          ["escapeLeft", left],
-          ["escapeRight", right],
-        ]),
+    const compileEscape = (id: string, exit: string) =>
+      compileOne(actor, name, file, "escapes", id, "offstage", {
+        release: blocking.escapeRelease,
+        exit,
+        start: 0,
       });
-    }
+    const left = compileEscape("escape-left", blocking.exits.left);
+    const right = compileEscape("escape-right", blocking.exits.right);
+    if (!left || !right) continue;
+    // Add to any moves the actor already has, rather than replacing them.
+    const existing = moves.get(actor);
+    moves.set(actor, {
+      label: existing?.label ?? name,
+      moves: new Map([...(existing?.moves ?? []), ["escapeLeft", left], ["escapeRight", right]]),
+    });
   }
+
   return diagnostics.length > 0 ? { ok: false, diagnostics } : { ok: true, moves };
 }

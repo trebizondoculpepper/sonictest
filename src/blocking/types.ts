@@ -48,12 +48,25 @@ export interface EscapeBlocking {
   readonly start: Frame;
 }
 
+/**
+ * A beat that is intentionally not wired yet: rehearsal shows a timed placeholder with this
+ * description; the strict compile rejects it.
+ */
+export interface PendingBlocking {
+  readonly pending: string;
+  readonly start: Frame;
+  readonly end: Frame;
+}
+
+/** Any wired cue may name a stand-in: it plays, and rehearsal reports what it stands in for. */
+export interface StandIn {
+  readonly standIn?: string;
+}
+
 export type CueBlocking =
-  | DialogueBlocking
-  | FreezeBlocking
-  | EntranceBlocking
-  | ExitBlocking
-  | EscapeBlocking;
+  | ((DialogueBlocking | FreezeBlocking | EntranceBlocking | ExitBlocking | EscapeBlocking) &
+      StandIn)
+  | PendingBlocking;
 
 /** Where an actor is at frame 0. */
 export type OpeningPosition =
