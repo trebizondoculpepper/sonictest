@@ -53,22 +53,37 @@ describe("the loading gag", () => {
     expect(scene(look - 30).actors.get("seal")?.cycle).toBe("hop");
   });
 
-  it("picks Rocky up at Robotnik's hand and carries him through the turn", () => {
+  it("picks Rocky up at Robotnik's hand and keeps him held through the carry and the loading", () => {
     const pickup = beats["robotnik-picks-up-rocky"];
+    const carry = beats["robotnik-carries-rocky"];
     const anchor = owned.behaviours.get("robotnik")!.hold!.anchor;
-    for (const frame of [
-      pickup.start,
-      beats["robotnik-turns-away"].start,
-      pickup.start + pickup.hold - 1,
-    ]) {
+    expect(carry.start).toBeGreaterThan(pickup.start);
+    const frames = [pickup.start, carry.start + 10, carry.arrive, pickup.start + pickup.hold - 1];
+    for (const frame of frames) {
       const state = scene(frame);
       const robotnik = state.actors.get("robotnik")!;
       const rocky = state.actors.get("seal")!;
-      expect(rocky.position.x).toBeCloseTo(robotnik.position.x - anchor.forward);
+      const forward = robotnik.facing === "left" ? -anchor.forward : anchor.forward;
+      expect(rocky.position.x).toBeCloseTo(robotnik.position.x + forward);
       expect(rocky.position.y).toBeCloseTo(robotnik.position.y + anchor.up);
       expect(rocky.position.z).toBeGreaterThan(robotnik.position.z);
     }
     expect(scene(pickup.start - 1).actors.get("seal")?.position).toEqual(mark("rocky-stop"));
+  });
+
+  it("walks Robotnik right to the loading mark in front of the Caterkiller, then tinkers", () => {
+    const carry = beats["robotnik-carries-rocky"];
+    const walking = scene(carry.start + 10).actors.get("robotnik")!;
+    expect(walking).toMatchObject({ cycle: "walk", facing: "right" });
+    expect(walking.position.x).toBeGreaterThan(mark("right-spot").x);
+    expect(scene(carry.arrive).actors.get("robotnik")?.position).toEqual(mark("robotnik-loading"));
+    expect(mark("robotnik-loading").x).toBeLessThan(
+      scene(carry.arrive).actors.get("caterkiller")!.position.x,
+    );
+    expect(beats["robotnik-fidgets"].start).toBeGreaterThanOrEqual(carry.arrive);
+    expect(beats["robotnik-turns-away"].start).toBeGreaterThanOrEqual(carry.arrive);
+    expect(scene(carry.arrive - 1).actors.get("robotnik")?.cycle).toBe("walk");
+    expect(scene(beats["robotnik-fidgets"].start).actors.get("robotnik")?.cycle).toBe("tinkering");
   });
 
   it("reports a hold that lasts no frames before playback", () => {

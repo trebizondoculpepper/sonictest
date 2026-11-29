@@ -117,6 +117,14 @@ export const entrance: StepDefinition = {
   },
 };
 
+/** Walk an actor already on stage from one mark to another; it builds the same move as an entrance. */
+export const walk: StepDefinition = {
+  name: "entrance",
+  pattern: "{actor} walks",
+  meaning: "Walk the actor, already on stage, from one mark to another.",
+  blocking: entrance.blocking,
+};
+
 export const exit: StepDefinition = {
   name: "exit",
   pattern: "{actor} exits",
@@ -175,6 +183,7 @@ export const escapeStep: StepDefinition = {
 export function defaultSteps() {
   return new StepRegistry(dialogue)
     .register(entrance)
+    .register(walk)
     .register(exit)
     .register(freeze)
     .register(holdStep)

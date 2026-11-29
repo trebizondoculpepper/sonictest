@@ -11,9 +11,11 @@ A formal screenplay is a Markdown file under `doc/scripts/`.
 - **Scene heading.** A level-1 heading with an ID, such as `# The inspection {#scene-inspection}`. A slug line such as `## EXT. GREEN HILL ZONE - DAY` and a `Shot: Wide` line set context and don't execute.
 - **Directions.** A bracketed line followed by its ID, such as `[POLICE OFFICER enters.] {#officer-enters}`. Only bracketed directions execute. Each one must match exactly one registered step definition (#12). The first definitions are:
   - `[ACTOR enters.]`
+  - `[ACTOR walks.]`: walks an actor already on stage between marks; same blocking as an entrance.
   - `[ACTOR exits.]`
   - `[ACTOR freezes.]`
   - `[ACTOR turns.]`: turns the actor where they stand to face a mark; blocking gives `at` and `toward`.
+  - `[ACTOR holds.]`: the actor carries another at its Hold trait's hand anchor; blocking gives `start`, `hold` and the carried actor as `target`.
 - **Dialogue.** A bold speaker header followed by its ID, then one ordinary paragraph of dialogue, kept verbatim. A paragraph may wrap over several lines; it ends at a blank line, heading, direction or speaker header, and its lines are joined with a newline:
 
   ```markdown
