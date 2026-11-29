@@ -41,6 +41,13 @@ export interface ExitBlocking {
   readonly cycle: string;
 }
 
+/** Release an animal at a mark; its Escape Movement trait sets the path to the exit mark. */
+export interface EscapeBlocking {
+  readonly release: MarkName;
+  readonly exit: MarkName;
+  readonly start: Frame;
+}
+
 /**
  * A beat that is intentionally not wired yet: rehearsal shows a timed placeholder with this
  * description; the strict compile rejects it.
@@ -57,7 +64,8 @@ export interface StandIn {
 }
 
 export type CueBlocking =
-  | ((DialogueBlocking | FreezeBlocking | EntranceBlocking | ExitBlocking) & StandIn)
+  | ((DialogueBlocking | FreezeBlocking | EntranceBlocking | ExitBlocking | EscapeBlocking) &
+      StandIn)
   | PendingBlocking;
 
 /** Where an actor is at frame 0. */

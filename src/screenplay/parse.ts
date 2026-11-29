@@ -69,7 +69,15 @@ export function parseScreenplay(
     if (direction) {
       const match = steps.match(direction[1], cast);
       if (match.ok) beats.push({ id, line, source, step: match.step, actor: match.actor });
-      else diagnostics.push({ file, line, message: match.message, beat: id });
+      else
+        diagnostics.push({
+          file,
+          line,
+          message: match.message,
+          beat: id,
+          code: match.code,
+          source,
+        });
       continue;
     }
 

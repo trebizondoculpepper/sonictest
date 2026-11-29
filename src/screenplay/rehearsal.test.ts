@@ -63,7 +63,7 @@ describe("rehearsal compile", () => {
       {
         type: "placeholder",
         kind: "pending",
-        source: { file: "scene.md", line: 5, text: "" },
+        source: { file: "scene.md", line: 5, text: "[SONIC throws a V-sign.] {#v-sign}" },
         beat: "v-sign",
         start: 24,
         end: 48,
@@ -135,5 +135,52 @@ describe("rehearsal compile", () => {
   it("leaves the strict compiler rejecting pending beats", () => {
     const strict = compileScene(input(beats()));
     expect(strict.ok).toBe(false);
+  });
+
+  it("still validates the rest of a cue whose animation is missing", () => {
+    const bad = compileRehearsal(
+      input(
+        beats({
+          "cop-in": { from: "nowhere", to: "officer-stop", start: 80, arrive: 40, cycle: "salute" },
+        }),
+      ),
+    );
+    expect(bad.ok).toBe(false);
+    const messages = bad.ok ? [] : bad.diagnostics.map(formatDiagnostic);
+    expect(messages.some((m) => m.includes('unknown mark "nowhere"'))).toBe(true);
+  });
+
+  it("rejects a pending beat with an invalid frame range", () => {
+    const bad = compileRehearsal(
+      input(beats({ "v-sign": { pending: "V-sign", start: 48, end: 24 } })),
+    );
+    expect(bad.ok).toBe(false);
+    expect(bad.ok ? [] : bad.diagnostics.map(({ message }) => message)).toContain(
+      'Pending beat "v-sign" needs whole frames with end after start.',
+    );
+  });
+
+  it("keeps unknown actors as errors even when the beat is marked pending", () => {
+    const text = "[KNUCKLES enters.] {#k}";
+    const result = compileRehearsal({
+      ...input(beats()),
+      screenplay: parseScreenplay(text, "scene.md", defaultSteps(), cast),
+      blocking: {
+        ...inspectionBlocking,
+        opening: {},
+        beats: {
+          k: { pending: "Knuckles", start: 0, end: 10 },
+        } as unknown as SceneBlocking["beats"],
+      },
+    });
+    expect(result.ok).toBe(false);
+  });
+
+  it("counts placeholder frames in the scene length", async () => {
+    const { sceneLength } = await import("../performance/evaluate");
+    const result = compileRehearsal(
+      input(beats({ freeze: { pending: "Freeze pose", start: 60, end: 120 } })),
+    );
+    expect(result.ok && sceneLength(result.cues)).toBe(120);
   });
 });

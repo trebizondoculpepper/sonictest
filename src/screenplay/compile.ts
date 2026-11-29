@@ -2,7 +2,7 @@ import type { SceneBlocking } from "../blocking/types";
 import { resolveMark, type MarkPosition } from "../sets/marks";
 import type { SetDefinition } from "../sets/types";
 import type { Frame } from "../blocking/types";
-import type { Cue, CueSource, DialogueCue, FreezeCue, MoveCue } from "./cues";
+import type { Cue, CueSource, DialogueCue, EscapeCue, FreezeCue, MoveCue } from "./cues";
 import { positionAt } from "./evaluate";
 import type { FieldType, ParsedBeat, ParsedScreenplay } from "./types";
 
@@ -18,6 +18,8 @@ export interface CompileDiagnostic {
 /** What the compiler needs to know about an actor: the animation cycles it publishes. */
 export interface ActorCapabilities {
   readonly cycles: ReadonlySet<string>;
+  /** Names of the capabilities the actor's traits offer, such as "escape-movement". */
+  readonly capabilities: ReadonlySet<string>;
 }
 
 export interface CompileInput {
@@ -156,6 +158,15 @@ export function compileScene(input: CompileInput): CompileResult {
       continue;
     }
 
+    const required = beat.step.requires;
+    if (required && !input.actors.get(beat.actor)!.capabilities.has(required)) {
+      diagnostics.push({
+        ...at,
+        message: `Beat "${beat.id}" needs ${beat.actor} to have ${required}, which it does not declare.`,
+      });
+      continue;
+    }
+
     const problems: string[] = [];
     const schema = beat.step.blocking;
     // Any wired cue may name a stand-in; rehearsal reports it.
@@ -250,6 +261,20 @@ function markAt(set: SetDefinition, position: MarkPosition) {
 
 /** Step handlers by step name. Each builds after its blocking has passed validation. */
 const stepHandlers: Record<string, StepHandler> = {
+  escape: {
+    build: ({ beat, entry, set, source }) => ({
+      type: "escape",
+      source,
+      beat: beat.id,
+      actor: beat.actor,
+      start: entry.start as number,
+      releaseMark: entry.release as string,
+      exitMark: entry.exit as string,
+      release: resolveMark(set, entry.release as string),
+      exit: resolveMark(set, entry.exit as string),
+    }),
+    frame: (cue) => (cue as EscapeCue).start,
+  },
   dialogue: {
     build: ({ beat, entry, source }) => ({
       type: "dialogue",

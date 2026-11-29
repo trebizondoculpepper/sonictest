@@ -1,6 +1,19 @@
 import type { CueBlocking, Frame, SceneBlocking } from "../blocking/types";
-import { compileScene, type CompileInput, type CompileResult } from "./compile";
-import type { Cue, DialogueCue, FreezeCue, MoveCue, PlaceholderCue, PlaceholderKind } from "./cues";
+import {
+  compileScene,
+  type CompileDiagnostic,
+  type CompileInput,
+  type CompileResult,
+} from "./compile";
+import type {
+  Cue,
+  DialogueCue,
+  EscapeCue,
+  FreezeCue,
+  MoveCue,
+  PlaceholderCue,
+  PlaceholderKind,
+} from "./cues";
 import type { ParsedBeat } from "./types";
 
 type Entry = Readonly<Record<string, unknown>>;
@@ -11,6 +24,7 @@ const spans: Record<Cue["type"], (cue: Cue) => readonly [Frame, Frame]> = {
   freeze: (cue) => [(cue as FreezeCue).at, (cue as FreezeCue).at + 1],
   entrance: (cue) => [(cue as MoveCue).start, (cue as MoveCue).arrive],
   exit: (cue) => [(cue as MoveCue).start, (cue as MoveCue).arrive],
+  escape: (cue) => [(cue as EscapeCue).start, (cue as EscapeCue).start + 1],
   placeholder: (cue) => [(cue as PlaceholderCue).start, (cue as PlaceholderCue).end],
 };
 
@@ -63,24 +77,38 @@ export function compileRehearsal(
     description,
   });
 
-  // Directions no step matches yet, which blocking marks as pending.
+  // Directions no step matches yet. Only these can be marked pending: unknown actors and
+  // ambiguous matches stay errors.
   const unmatched = new Map(
-    screenplay.diagnostics.filter(({ beat }) => beat !== undefined).map((d) => [d.beat!, d]),
+    screenplay.diagnostics.filter(({ code }) => code === "unmatched").map((d) => [d.beat!, d]),
   );
+  const pendingErrors: CompileDiagnostic[] = [];
+  /** Cues compiled with a stand-in cycle so their other fields are still validated. */
+  const missingCycles = new Map<string, string>();
 
   for (const [id, entry] of Object.entries(entries)) {
     const beat = beats.get(id);
     const pending = Object.hasOwn(entry, "pending");
     if (pending && (beat || unmatched.has(id))) {
       const line = beat?.line ?? unmatched.get(id)!.line;
+      const [start, end] = authoredSpan(entry);
+      if (!Number.isInteger(start) || !Number.isInteger(end) || start < 0 || end <= start) {
+        pendingErrors.push({
+          file: lines,
+          line,
+          blocking: `${blockingFile}#${id}`,
+          message: `Pending beat "${id}" needs whole frames with end after start.`,
+        });
+        continue;
+      }
       placeholders.push(
         placeholder(
           "pending",
           id,
           line,
-          beat?.source ?? "",
+          beat?.source ?? unmatched.get(id)!.source ?? "",
           beat?.actor,
-          authoredSpan(entry),
+          [start, end],
           String(entry.pending),
         ),
       );
@@ -88,18 +116,12 @@ export function compileRehearsal(
     }
     const cycle = entry.cycle;
     const capabilities = beat ? input.actors.get(beat.actor) : undefined;
-    if (beat && capabilities && typeof cycle === "string" && !capabilities.cycles.has(cycle)) {
-      placeholders.push(
-        placeholder(
-          "missing-animation",
-          id,
-          beat.line,
-          beat.source,
-          beat.actor,
-          authoredSpan(entry),
-          `${beat.actor} has no "${cycle}" animation yet (${beat.step.name})`,
-        ),
-      );
+    const available = capabilities ? [...capabilities.cycles][0] : undefined;
+    if (typeof cycle === "string" && available && !capabilities!.cycles.has(cycle)) {
+      // Validate everything else about the cue with a cycle the actor has, then show the
+      // missing animation as a placeholder over the cue's frames.
+      missingCycles.set(id, cycle);
+      kept[id] = { ...entry, cycle: available } as unknown as CueBlocking;
       continue;
     }
     kept[id] = entry as unknown as CueBlocking;
@@ -112,25 +134,44 @@ export function compileRehearsal(
       ...screenplay,
       beats: screenplay.beats.filter(({ id }) => !handled.has(id)),
       diagnostics: screenplay.diagnostics.filter(
-        ({ beat }) => beat === undefined || !handled.has(beat),
+        ({ beat, code }) => code !== "unmatched" || beat === undefined || !handled.has(beat),
       ),
     },
     blocking: { ...blocking, beats: kept } as SceneBlocking,
     blockingFile,
   });
-  if (!result.ok) return result;
+  if (!result.ok || pendingErrors.length > 0) {
+    return { ok: false, diagnostics: [...(result.ok ? [] : result.diagnostics), ...pendingErrors] };
+  }
 
+  const played: Cue[] = [];
   for (const cue of result.cues) {
+    const beat = beats.get(cue.beat)!;
+    const missing = missingCycles.get(cue.beat);
+    if (missing !== undefined) {
+      placeholders.push(
+        placeholder(
+          "missing-animation",
+          cue.beat,
+          beat.line,
+          beat.source,
+          beat.actor,
+          cueSpan(cue),
+          `${beat.actor} has no "${missing}" animation yet (${beat.step.name})`,
+        ),
+      );
+      continue;
+    }
+    played.push(cue);
     const standIn = entries[cue.beat]?.standIn;
     if (typeof standIn !== "string") continue;
-    const beat = beats.get(cue.beat)!;
     placeholders.push(
       placeholder("stand-in", cue.beat, beat.line, beat.source, beat.actor, cueSpan(cue), standIn),
     );
   }
 
   const order = (cue: Cue) => cue.source.line;
-  const cues = [...result.cues, ...placeholders].sort((a, b) => order(a) - order(b));
+  const cues = [...played, ...placeholders].sort((a, b) => order(a) - order(b));
   const notes = placeholders.sort((a, b) => a.source.line - b.source.line);
   return { ok: true, cues, notes };
 }

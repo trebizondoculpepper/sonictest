@@ -48,6 +48,19 @@ export interface MoveCue {
   readonly arrivalFacing?: Facing;
 }
 
+/** Release an animal at a mark; its Escape Movement trait carries it out to the exit mark. */
+export interface EscapeCue {
+  readonly type: "escape";
+  readonly source: CueSource;
+  readonly beat: string;
+  readonly actor: string;
+  readonly start: Frame;
+  readonly release: MarkPosition;
+  readonly exit: MarkPosition;
+  readonly releaseMark: string;
+  readonly exitMark: string;
+}
+
 /** Why a rehearsal shows a placeholder instead of (or alongside) a played cue. */
 export type PlaceholderKind = "pending" | "missing-animation" | "stand-in";
 
@@ -66,4 +79,4 @@ export interface PlaceholderCue {
   readonly description: string;
 }
 
-export type Cue = DialogueCue | FreezeCue | MoveCue | PlaceholderCue;
+export type Cue = DialogueCue | FreezeCue | MoveCue | EscapeCue | PlaceholderCue;
