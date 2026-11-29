@@ -273,6 +273,21 @@ describe("Paper Mario (local sheet)", async () => {
     expect([walk.loop, walk.frames.length]).toEqual([true, 3]);
   });
 
+  it("is in Dev One's gallery only with the sheet, with Standing and Walk to play and step", () => {
+    expect(devOneCatalogue.includes(mario)).toBe(Boolean(marioSheetUrl));
+    if (!marioSheetUrl) return;
+    const preview = session();
+    preview.selectObject(devOneCatalogue.indexOf(mario));
+    expect(preview.actions().map(({ label }) => label)).toEqual(["Standing (held)", "Walk"]);
+    preview.selectAction("walk");
+    const frames = [0, 1, 2, 3].map(() => {
+      const { index } = preview.playhead!.sample();
+      preview.run("next-frame");
+      return index;
+    });
+    expect(frames).toEqual([0, 1, 2, 0]);
+  });
+
   it("keeps every frame the same size on the same ground, so the walk doesn't slide", () => {
     for (const clip of marioClips) {
       expect(clip.baseline).toBe(74);
