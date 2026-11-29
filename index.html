@@ -9,11 +9,6 @@
     <main>
       <nav aria-label="Main"><a href="?room=rooms">Dev rooms</a></nav>
       <div id="app"><p id="status" role="status">Loading…</p></div>
-      <footer>
-        Sonic sprites by the Mod.Gen Project Team. Dr. Robotnik sprites by Dolphman, with front
-        views by Ace Spark and additional contributions by Voider the Bat and Paveldechev0604;
-        resources by SEGA &amp; Sonic Team. Scenery sprites from Sonic Mania.
-      </footer>
     </main>
     <template id="room-index">
       <header>
@@ -195,7 +190,7 @@
         <h1>Dev Four — Scene One rehearsal</h1>
         <p><kbd>Space</kbd> play/pause · <kbd>R</kbd> restart · <kbd>,</kbd> <kbd>.</kbd> step</p>
       </header>
-      <details class="report">
+      <details class="report" id="report">
         <summary id="report-summary">Rehearsal report</summary>
         <h2>Gaps</h2>
         <div id="report-panel"></div>
@@ -216,6 +211,7 @@
           >Frame <input id="shot-frame" type="range" min="0" max="0" value="0" disabled
         /></label>
         <output id="shot-counter"></output>
+        <button id="report-toggle" type="button">Rehearsal report</button>
       </section>
     </template>
     <p id="version" aria-label="Build version"></p>

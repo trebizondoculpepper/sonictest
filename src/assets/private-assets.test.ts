@@ -24,6 +24,7 @@ import * as badCop from "../objects/bad-cop";
 import * as badniks from "../objects/badniks";
 import * as effects from "../objects/effects";
 import * as mario from "../objects/mario";
+import * as ring from "../objects/ring";
 import * as robotnik from "../objects/robotnik";
 import * as sonic from "../objects/sonic";
 import * as waterfall from "../objects/waterfall";
@@ -156,7 +157,7 @@ function sheetAssets(value: unknown, depth = 0): string[] {
  * settings of each object definition's traits (some declare theirs only when the art is present).
  */
 const sheetIds = () =>
-  [animals, badCop, badniks, effects, mario, robotnik, sonic, waterfall].flatMap((module) =>
+  [animals, badCop, badniks, effects, mario, ring, robotnik, sonic, waterfall].flatMap((module) =>
     sheetAssets(Object.values(module)),
   );
 
