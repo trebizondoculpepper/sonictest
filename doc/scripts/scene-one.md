@@ -129,10 +129,12 @@ Your community of evil animal torturers?!
 
 You see what I mean officer? I reject that framing.
 
+[POLICE OFFICER turns.] {#officer-turns-to-sonic-trapped}
 **SONIC** {#sonic-trapped}
 
 You trapped a baby rabbit inside a robot of a larger rabbit.
 
+[POLICE OFFICER turns.] {#officer-turns-to-robotnik-hurtful}
 **ROBOTNIK** {#robotnik-hurtful}
 
 That's a very hurtful way of describing my work. I pay my taxes, I'm a doctor, i'm a pillar of this community.
@@ -141,6 +143,7 @@ That's a very hurtful way of describing my work. I pay my taxes, I'm a doctor, i
 
 Rocky the seal waddles in from the left and reaches Robotnik on "Look!".
 
+[POLICE OFFICER turns.] {#officer-turns-to-sonic-burrows}
 **SONIC** {#sonic-burrows}
 
 Officer, he literally goes into other peoples burrows, uses advanced technology and kidnaps animals to turn them into robotniks. Look!
@@ -154,6 +157,7 @@ Officer, he literally goes into other peoples burrows, uses advanced technology 
 
 Robotnik tries to shove Rocky the seal into the Caterkiller to turn him into a robot. They clock it. Turn back to the scene.
 
+[POLICE OFFICER turns.] {#officer-turns-to-rocky}
 **ROCKY** {#rocky-help}
 
 Help.
@@ -163,6 +167,7 @@ Help.
 
 Rocky wriggles free and flops away. Robotnik strolls back to his spot.
 
+[POLICE OFFICER turns.] {#officer-turns-to-sonic-see}
 **SONIC** {#sonic-see}
 
 See?!
@@ -183,10 +188,12 @@ Now, now Sonic, We all know that Green Hill Zone is the promised land of the Doc
 
 He arrived in 1991 in a giant flying egg.
 
+[POLICE OFFICER turns.] {#officer-turns-to-robotnik-rhetoric}
 **ROBOTNIK** {#robotnik-rhetoric}
 
 You see? This sort of rhetoric creates an environment where robot-builders no longer feel welcome.
 
+[POLICE OFFICER turns.] {#officer-turns-to-sonic-not-charging}
 **POLICE OFFICER** {#officer-not-charging}
 
 Ok Sonic. On this occasion We're not charging you. After all it would be barbaric to lock you up just for saying some words.
@@ -203,10 +210,12 @@ However, there will be a community resolution.
 
 What?
 
+[POLICE OFFICER turns.] {#officer-turns-to-robotnik-compensation}
 **ROBOTNIK** {#robotnik-compensation}
 
 Please, Officer. I don't want compensation. Though naturally I will accept it.
 
+[POLICE OFFICER turns.] {#officer-turns-to-sonic-fifty}
 **POLICE OFFICER** {#officer-fifty}
 
 Thirty-two rings. For distress caused.
@@ -219,10 +228,12 @@ Sonic groans and hands over thirty-two rings.
 
 Robotnik pockets the rings.
 
+[POLICE OFFICER turns.] {#officer-turns-to-robotnik-come-here}
 **ROBOTNIK** {#robotnik-come-here}
 
 Excellent. Come here little one-
 
+[POLICE OFFICER turns.] {#officer-turns-to-sonic-good-luck}
 **SONIC** {#sonic-good-luck}
 
 Good luck little guy, you 'gotta go fast'.
