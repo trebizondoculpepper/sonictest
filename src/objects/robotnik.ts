@@ -22,9 +22,27 @@ export const robotnikClips: readonly Clip[] = [
   {
     name: "idle",
     label: "Idle",
-    // The first standing frame under IDLE.
-    frames: [{ rect: { x: 17, y: 38, width: 36, height: 54 }, ticks: 60 }],
+    // The two IDLE frames, a slow breathing loop.
+    frames: cells(30, [17, 38, 36, 54], [55, 38, 36, 54]),
     loop: true,
+    facing: "right",
+    baseline: 92,
+  },
+  {
+    name: "idle-2",
+    label: "Idle 2",
+    // The two IDLE 2 frames, a second breathing loop.
+    frames: cells(30, [103, 117, 38, 51], [144, 117, 38, 51]),
+    loop: true,
+    facing: "right",
+    baseline: 168,
+  },
+  {
+    name: "stopped",
+    label: "Stopped",
+    // The first IDLE frame, held.
+    frames: cells(60, [17, 38, 36, 54]),
+    loop: false,
     facing: "right",
     baseline: 92,
   },

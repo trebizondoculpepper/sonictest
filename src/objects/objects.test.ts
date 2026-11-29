@@ -39,7 +39,18 @@ describe("Dev One objects", () => {
         "V-sign (stand-in: raised hand)",
         "Stopped",
       ],
-      ["Idle", "Walk", "Run", "Laugh", "Shocked", "Angry", "Tinkering", "Jump"],
+      [
+        "Idle",
+        "Idle 2",
+        "Stopped",
+        "Walk",
+        "Run",
+        "Laugh",
+        "Shocked",
+        "Angry",
+        "Tinkering",
+        "Jump",
+      ],
       ["Flow", "Still"],
     ]);
   });
@@ -127,9 +138,11 @@ describe("cast", () => {
 describe("Robotnik's expanded catalogue", () => {
   const clip = (name: string) => robotnikClips.find((c) => c.name === name)!;
 
-  it("loops movement and expressions, and plays the jump and shocked pose once", () => {
+  it("loops idles, movement and expressions, and holds Stopped, Shocked and the jump", () => {
     expect(robotnikClips.map(({ name, loop }) => [name, loop])).toEqual([
       ["idle", true],
+      ["idle-2", true],
+      ["stopped", false],
       ["walk", true],
       ["run", true],
       ["laugh", true],
@@ -142,6 +155,22 @@ describe("Robotnik's expanded catalogue", () => {
 
   it("keeps the run's heads level across frames", () => {
     expect(new Set(clip("run").frames.map(({ rect }) => rect.y)).size).toBe(1);
+  });
+
+  it("loops both idles over two frames and holds Stopped on one", () => {
+    const preview = session();
+    preview.selectObject(devOneCatalogue.findIndex(({ id }) => id === "robotnik"));
+    const steps = (action: string) => {
+      preview.selectAction(action);
+      return [0, 1, 2].map(() => {
+        const { index } = preview.playhead!.sample();
+        preview.run("next-frame");
+        return index;
+      });
+    };
+    expect(steps("idle")).toEqual([0, 1, 0]);
+    expect(steps("idle-2")).toEqual([0, 1, 0]);
+    expect(steps("stopped")).toEqual([0, 0, 0]);
   });
 
   it("holds the last jump frame after one pass", () => {
