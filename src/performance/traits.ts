@@ -1,0 +1,216 @@
+// Reusable traits for performance rooms. Each binds one control or view to a
+// PerformanceSession and owns its cleanup. A room declares them in its definition.
+import * as THREE from "three";
+import { sampleClip, TICKS_PER_SECOND } from "../animation/clip";
+import { createCamera } from "../camera";
+import { commandButtons, element, keyboardCommands, listen } from "../controls/commands";
+import { objectDefinitions } from "../objects";
+import { objectTraitRegistry } from "../objects/traits";
+import { addSetScenery } from "../sets/build";
+import type { SetDefinition } from "../sets/types";
+import { FrameTextures } from "../sprites/textures";
+import { CLIP_PLAYER, type ClipPlayer } from "../traits/animation-clips";
+import { ObjectInstance, type TraitDefinition, type TraitRegistry } from "../traits/host";
+import type { PerformanceSession } from "./session";
+
+/** What a performance room gives its traits. */
+export interface PerformanceContext {
+  readonly root: HTMLElement;
+  readonly session: PerformanceSession;
+  readonly set: SetDefinition;
+}
+
+/** A range input that shows and sets the playhead. */
+export const timelineScrubber: TraitDefinition<{ input: string }, PerformanceContext> = {
+  type: "timeline-scrubber",
+  mount({ input }, { root, session }) {
+    const slider = element<HTMLInputElement>(root, input);
+    slider.min = "0";
+    slider.max = String(session.length);
+    slider.disabled = false;
+    const stopInput = listen(slider, "input", () => session.seek(slider.valueAsNumber));
+    const stopSync = session.onChange(() => {
+      slider.value = String(session.frame);
+    });
+    return {
+      dispose() {
+        stopInput();
+        stopSync();
+      },
+    };
+  },
+};
+
+/** The frame counter and play/pause label. */
+export const timelineReadout: TraitDefinition<
+  { counter: string; playButton: string },
+  PerformanceContext
+> = {
+  type: "timeline-readout",
+  mount({ counter, playButton }, { root, session }) {
+    const output = element<HTMLOutputElement>(root, counter);
+    const play = element<HTMLButtonElement>(root, playButton);
+    const update = () => {
+      output.value = `Frame ${session.frame} / ${session.length}`;
+      play.textContent = session.playing ? "Pause" : "Play";
+    };
+    update();
+    return { dispose: session.onChange(update) };
+  },
+};
+
+/** Subtitle-style captions with the speaker label, including offscreen speakers. */
+export const captionOverlay: TraitDefinition<{ element: string }, PerformanceContext> = {
+  type: "caption-overlay",
+  mount(settings, { root, session }) {
+    const box = element<HTMLElement>(root, settings.element);
+    const update = () => {
+      box.replaceChildren(
+        ...session.state().captions.map(({ speaker, offscreen, text }) => {
+          const line = document.createElement("p");
+          const label = document.createElement("strong");
+          label.textContent = `${speaker}${offscreen ? " (O.S.)" : ""}`;
+          line.append(label, " ", text);
+          return line;
+        }),
+      );
+    };
+    update();
+    return { dispose: session.onChange(update) };
+  },
+};
+
+/** Advances the playhead from browser time while the room is mounted. */
+export const timelineClock: TraitDefinition<{ maxStepSeconds: number }, PerformanceContext> = {
+  type: "timeline-clock",
+  mount({ maxStepSeconds }, { session }) {
+    let previous = performance.now();
+    let frame = requestAnimationFrame(function tick(now) {
+      session.advance(Math.min(maxStepSeconds, Math.max(0, (now - previous) / 1000)));
+      previous = now;
+      frame = requestAnimationFrame(tick);
+    });
+    return { dispose: () => cancelAnimationFrame(frame) };
+  },
+};
+
+/**
+ * Draws the set and the evaluated actors through the set's fixed reference camera. Each actor
+ * is a sprite whose frame comes from its own clip player and sampleClip.
+ */
+export const shotStage: TraitDefinition<
+  { viewport: string; unitsPerPixel: number },
+  PerformanceContext
+> = {
+  type: "shot-stage",
+  mount(settings, { root, session, set }) {
+    const viewport = element<HTMLElement>(root, settings.viewport);
+    const renderer = new THREE.WebGLRenderer({ antialias: false });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.domElement.setAttribute("role", "img");
+    renderer.domElement.setAttribute("aria-label", "The shot at the current frame");
+    viewport.replaceChildren(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    const { referenceCamera } = set;
+    const rig = createCamera(referenceCamera);
+    rig.camera.aspect = referenceCamera.aspect;
+    rig.camera.updateProjectionMatrix();
+    rig.position(referenceCamera.truck, referenceCamera.dolly, referenceCamera.orbit);
+
+    const registry = objectTraitRegistry();
+    const textures = new FrameTextures();
+    const actors = new Map(
+      [...session.openings.keys()].map((id) => {
+        const definition = objectDefinitions.find((candidate) => candidate.id === id);
+        const instance = definition ? new ObjectInstance(definition, registry) : undefined;
+        const material = new THREE.SpriteMaterial({ alphaTest: 0.5 });
+        const sprite = new THREE.Sprite(material);
+        sprite.visible = false;
+        scene.add(sprite);
+        return [
+          id,
+          { instance, player: instance?.capability<ClipPlayer>(CLIP_PLAYER), sprite, material },
+        ];
+      }),
+    );
+
+    let scenery: Awaited<ReturnType<typeof addSetScenery>> | undefined;
+    let disposed = false;
+    void addSetScenery(scene, set).then((built) => {
+      if (disposed) built.dispose();
+      else {
+        scenery = built;
+        draw();
+      }
+    });
+
+    const resize = new ResizeObserver(() => {
+      const { clientWidth: width } = viewport;
+      if (width === 0) return;
+      renderer.setSize(width, width / referenceCamera.aspect, false);
+      draw();
+    });
+    resize.observe(viewport);
+
+    function draw() {
+      const state = session.state();
+      scenery?.update(state.frame / 24);
+      for (const [id, { player, sprite, material }] of actors) {
+        const pose = state.actors.get(id);
+        const clip = pose && player?.clip(pose.cycle);
+        sprite.visible = false;
+        if (!pose || !clip || !player?.sheet) continue;
+        const sample = sampleClip(clip, pose.tick, TICKS_PER_SECOND);
+        const { rect } = sample.frame;
+        const texture = textures.cached(player.sheet, rect);
+        if (!texture) {
+          void textures.load(player.sheet, rect, player.loadSheet?.bind(player)).then(draw);
+          continue;
+        }
+        const flip = pose.facing === clip.facing ? 1 : -1;
+        texture.repeat.x = flip;
+        texture.offset.x = flip < 0 ? 1 : 0;
+        material.map = texture;
+        material.needsUpdate = true;
+        sprite.visible = true;
+        sprite.scale.set(
+          rect.width * settings.unitsPerPixel,
+          rect.height * settings.unitsPerPixel,
+          1,
+        );
+        sprite.center.set(0.5, (rect.y + rect.height - sample.anchor.y) / rect.height);
+        sprite.position.set(pose.position.x, pose.position.y, pose.position.z);
+      }
+      renderer.render(scene, rig.camera);
+    }
+    const stop = session.onChange(draw);
+
+    return {
+      dispose() {
+        disposed = true;
+        stop();
+        resize.disconnect();
+        scenery?.dispose();
+        for (const { instance, material } of actors.values()) {
+          instance?.dispose();
+          material.dispose();
+        }
+        textures.dispose();
+        renderer.dispose();
+      },
+    };
+  },
+};
+
+/** Register every performance-room trait, including the shared command controls. */
+export function registerPerformanceTraits(registry: TraitRegistry<PerformanceContext>) {
+  return registry
+    .register(commandButtons)
+    .register(keyboardCommands)
+    .register(timelineScrubber)
+    .register(timelineReadout)
+    .register(captionOverlay)
+    .register(timelineClock)
+    .register(shotStage);
+}

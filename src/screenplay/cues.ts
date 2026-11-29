@@ -17,6 +17,8 @@ export interface DialogueCue {
   readonly actor: string;
   readonly start: Frame;
   readonly end: Frame;
+  /** The speaker's name as written in the screenplay, without (O.S.). */
+  readonly speaker: string;
   readonly text: string;
   readonly offscreen: boolean;
 }

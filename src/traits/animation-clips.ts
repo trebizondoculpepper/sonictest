@@ -33,6 +33,8 @@ export interface ClipPlayer {
   loadSheet?(): Promise<Pixels>;
   /** The clip the last invoked action started, when it has frame data. */
   active(): Clip | undefined;
+  /** A configured clip by name, when it has frame data. */
+  clip(name: string): Clip | undefined;
 }
 
 export const CLIP_PLAYER = "clip-player";
@@ -67,6 +69,10 @@ export function animationClips(
       const byName = new Map(clips.map((clip) => [clip.name, clip]));
       const player: ClipPlayer = {
         sheet,
+        clip(name) {
+          const clip = byName.get(name);
+          return clip && isPlayable(clip) ? clip : undefined;
+        },
         active() {
           const clip = playback.clip === undefined ? undefined : byName.get(playback.clip);
           return clip && isPlayable(clip) ? clip : undefined;

@@ -1,0 +1,57 @@
+import { greenHillDay } from "../sets/green-hill-day";
+import { formatDiagnostic } from "../screenplay/compile";
+import { ObjectInstance, TraitRegistry, type ObjectDefinition } from "../traits/host";
+import { compileInspection } from "./inspection";
+import { PerformanceSession } from "./session";
+import { registerPerformanceTraits, type PerformanceContext } from "./traits";
+
+/** The performance room as data: the controls and views it composes. */
+export const performanceRoom: ObjectDefinition = {
+  id: "performance",
+  label: "Performance",
+  traits: [
+    {
+      trait: "command-buttons",
+      settings: {
+        buttons: [
+          { selector: "#shot-play", command: "toggle-play" },
+          { selector: "#shot-restart", command: "restart" },
+          { selector: "#shot-previous", command: "previous-frame" },
+          { selector: "#shot-next", command: "next-frame" },
+        ],
+      },
+    },
+    {
+      trait: "keyboard-commands",
+      settings: {
+        keys: { " ": "toggle-play", r: "restart", ",": "previous-frame", ".": "next-frame" },
+      },
+    },
+    { trait: "timeline-scrubber", settings: { input: "#shot-frame" } },
+    { trait: "timeline-readout", settings: { counter: "#shot-counter", playButton: "#shot-play" } },
+    { trait: "caption-overlay", settings: { element: "#captions" } },
+    { trait: "shot-stage", settings: { viewport: "#viewport", unitsPerPixel: 2.45 / 48 } },
+    { trait: "timeline-clock", settings: { maxStepSeconds: 0.1 } },
+  ],
+};
+
+/**
+ * Wire the performance room: compile the shot, then mount the room's own definition. A shot
+ * that fails to compile shows its diagnostics instead and never plays.
+ */
+export function mountPerformance(root: HTMLElement) {
+  const { result, openings } = compileInspection();
+  if (!result.ok) {
+    const lines = result.diagnostics.map(formatDiagnostic);
+    for (const line of lines) console.error(line);
+    const panel = root.querySelector<HTMLElement>("#diagnostics")!;
+    panel.hidden = false;
+    panel.textContent = lines.join("\n");
+    return () => {};
+  }
+  const session = new PerformanceSession(result.cues, openings);
+  const traits = registerPerformanceTraits(new TraitRegistry<PerformanceContext>());
+  const room = new ObjectInstance(performanceRoom, traits, { root, session, set: greenHillDay });
+  session.seek(0);
+  return () => room.dispose();
+}

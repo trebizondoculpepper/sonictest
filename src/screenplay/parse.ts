@@ -96,7 +96,7 @@ export function parseScreenplay(
         source,
         step: steps.dialogue,
         actor,
-        dialogue: { text: paragraph.join("\n"), offscreen },
+        dialogue: { speaker: speakerName, text: paragraph.join("\n"), offscreen },
       });
     }
     // Consume the paragraph either way, so dialogue is never misread as prose.
