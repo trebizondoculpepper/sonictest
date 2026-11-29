@@ -66,6 +66,8 @@ export const signpost: ObjectDefinition = {
     { trait: "gesture", settings: {} },
     // Rehearsal rooms offer the spin as an action it plays in place.
     { trait: "in-place-action", settings: { cycle: "spin", label: "Spin" } },
+    // It stands on the rearmost layer, so the cast and badniks pass in front of it.
+    { trait: "stage-layer", settings: { layer: -1 } },
     { trait: "screenplay-names", settings: { names: ["Signpost", "Goal post", "Sign"] } },
   ],
 };
