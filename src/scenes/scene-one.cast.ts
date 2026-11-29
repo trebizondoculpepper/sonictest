@@ -23,6 +23,7 @@ const characters: readonly ObjectDefinition[] = [
   scriptOnly("mouse", "Mouse", ["Mouse"]),
   scriptOnly("motobug", "Motobug", ["Motobug", "Badnik"]),
   scriptOnly("mario", "Mario", ["Mario"]),
+  scriptOnly("signpost", "Signpost", ["Signpost"]),
 ];
 
 const declaresNames = (definition: ObjectDefinition) =>
