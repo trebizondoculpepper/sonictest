@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { publicObjectDefinitions } from "../objects";
+import { badCop } from "../objects/bad-cop";
 import { actorBehaviours, actorCapabilities } from "../objects/actors";
 import { rabbit } from "../objects/animals";
 import { castFromDefinitions } from "../objects/cast";
@@ -15,7 +16,7 @@ import { CommandBoard, RehearsalStage } from "./session";
 import { registerRehearsalTraits, type RehearsalContext } from "./traits";
 
 // The rabbit's definition doesn't depend on the local sheet, so these run everywhere.
-const definitions = [...publicObjectDefinitions, rabbit];
+const definitions = [...publicObjectDefinitions, badCop, rabbit];
 const behaviours = actorBehaviours(definitions).behaviours;
 const compile = () =>
   compileRehearsal(
@@ -117,7 +118,7 @@ describe("Dev Two escapes", () => {
           : trait,
       ),
     };
-    const defs = [...publicObjectDefinitions, broken];
+    const defs = [...publicObjectDefinitions, badCop, broken];
     const result = compileRehearsal(
       devTwoBlocking,
       greenHillDay,

@@ -101,8 +101,8 @@ describe("blocking compiler", () => {
   });
 
   it("fails on a cycle the actor does not have, and never falls back", () => {
-    expect(errors(compile(entrance, scene({ in: { ...walkIn, cycle: "run" } })))).toEqual([
-      `test.md:1: Blocking for "in" (entrance) cycle names cycle "run", which police-officer does not have. [${BLOCKING_FILE}#in]`,
+    expect(errors(compile(entrance, scene({ in: { ...walkIn, cycle: "spin" } })))).toEqual([
+      `test.md:1: Blocking for "in" (entrance) cycle names cycle "spin", which police-officer does not have. [${BLOCKING_FILE}#in]`,
     ]);
   });
 

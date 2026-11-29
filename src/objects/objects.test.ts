@@ -2,18 +2,18 @@ import { describe, expect, it } from "vitest";
 import { sampleClip, TICKS_PER_SECOND } from "../animation/clip";
 import { PreviewSession } from "../preview/session";
 import { fallingWaterStrip, waterCycleSteps } from "../traits/falling-water-preview";
-import { objectDefinitions, publicObjectDefinitions } from ".";
+import { devOneCatalogue, objectDefinitions, publicObjectDefinitions } from ".";
 import { badCop, badCopClips } from "./bad-cop";
 import { hasBadCopPack } from "../sprites/bad-cop-pack";
 import { castFromDefinitions } from "./cast";
 import { robotnikClips } from "./robotnik";
 import { objectTraitRegistry } from "./traits";
 
-const session = () => new PreviewSession(objectDefinitions, objectTraitRegistry());
+const session = () => new PreviewSession(devOneCatalogue, objectTraitRegistry());
 const publicSession = () => new PreviewSession(publicObjectDefinitions, objectTraitRegistry());
 
 describe("Dev One objects", () => {
-  it("offers Sonic, Robotnik, the officer placeholder and the waterfall, each with its configured actions", () => {
+  it("offers Sonic, Robotnik and the waterfall, each with its configured actions", () => {
     const preview = publicSession();
     const listed = publicObjectDefinitions.map((_, index) => {
       preview.selectObject(index);
@@ -22,7 +22,6 @@ describe("Dev One objects", () => {
     expect(publicObjectDefinitions.map(({ label }) => label)).toEqual([
       "Sonic",
       "Robotnik",
-      "Police officer (placeholder)",
       "Waterfall",
     ]);
     expect(listed).toEqual([
@@ -39,14 +38,13 @@ describe("Dev One objects", () => {
         "V-sign (stand-in: raised hand)",
       ],
       ["Idle", "Walk", "Run", "Laugh", "Shocked", "Angry", "Tinkering", "Jump"],
-      ["Idle", "Walk"],
       ["Flow", "Still"],
     ]);
   });
 
   it("gives every action of every object playable frames", () => {
     const preview = session();
-    objectDefinitions.forEach((_, index) => {
+    devOneCatalogue.forEach((_, index) => {
       preview.selectObject(index);
       for (const { name } of preview.actions()) {
         preview.selectAction(name);
@@ -116,7 +114,7 @@ describe("falling water strip", () => {
 
 describe("cast", () => {
   it("names the cast through their screenplay-names traits", () => {
-    expect(castFromDefinitions(publicObjectDefinitions)).toEqual([
+    expect(castFromDefinitions([...publicObjectDefinitions, badCop])).toEqual([
       { id: "sonic", names: ["Sonic"] },
       { id: "robotnik", names: ["Robotnik", "Dr. Robotnik", "Eggman"] },
       { id: "police-officer", names: ["Police Officer", "Officer"] },
@@ -153,8 +151,8 @@ describe("Robotnik's expanded catalogue", () => {
 });
 
 describe("Bad Cop (local pack)", () => {
-  it("is listed only when the local pack is present", () => {
-    expect(objectDefinitions.includes(badCop)).toBe(hasBadCopPack);
+  it("uses the same officer definition for the cast regardless of local artwork", () => {
+    expect(objectDefinitions.filter(({ id }) => id === "police-officer")).toEqual([badCop]);
     expect(publicObjectDefinitions.includes(badCop)).toBe(false);
   });
 
@@ -255,14 +253,9 @@ describe("Animal Friends (local sheet)", async () => {
 
 describe("Dev One audition catalogue", async () => {
   const { auditionCatalogue, devOneCatalogue } = await import(".");
-  const { policeOfficer } = await import("./police-officer");
   const { sonic } = await import("./sonic");
   const officers = (list: readonly { id: string }[]) =>
-    list.filter(({ id }) => id === "police-officer" || id === "bad-cop");
-
-  it("never lists the placeholder officer", () => {
-    expect(devOneCatalogue.includes(policeOfficer)).toBe(false);
-  });
+    list.filter(({ id }) => id === "police-officer");
 
   it("lists one officer, Bad Cop, when the local pack is present", () => {
     const withPack = auditionCatalogue([
@@ -284,9 +277,5 @@ describe("Dev One audition catalogue", async () => {
 
   it("matches this checkout's assets", () => {
     expect(officers(devOneCatalogue)).toEqual(hasBadCopPack ? [badCop] : []);
-  });
-
-  it("keeps the placeholder in the cast Dev Two and Performance Mode use", () => {
-    expect(objectDefinitions.includes(policeOfficer)).toBe(true);
   });
 });
