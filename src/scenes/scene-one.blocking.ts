@@ -163,7 +163,7 @@ export const sceneOneBlocking: SceneBlocking = {
     "officer-fifty": { start: 4620, hold: 69 }, // line 171
     "sonic-hands-rings": {
       pending:
-        "Sonic groans and hands over fifty rings. Needs a hand-over gesture and a ring prop (rings sheet is local).",
+        "Sonic groans and hands over thirty-two rings. Needs a hand-over gesture and a ring prop (rings sheet is local).",
       start: 4695,
       end: 4731,
     }, // line 173
