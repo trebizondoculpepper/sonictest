@@ -141,7 +141,7 @@ Rocky the seal waddles in from the left and reaches Robotnik on "Look!".
 Officer, he literally goes into other peoples burrows, uses advanced technology and kidnaps animals to turn them into robotniks. Look!
 
 [ROBOTNIK gestures.] {#robotnik-reaches}
-[ROBOTNIK holds.] {#robotnik-picks-up-rocky}
+[ROBOTNIK holds ROCKY.] {#robotnik-picks-up-rocky}
 [ROBOTNIK walks.] {#robotnik-carries-rocky}
 [ROBOTNIK turns his back to the camera.] {#robotnik-turns-away}
 [ROBOTNIK gestures.] {#robotnik-fidgets}

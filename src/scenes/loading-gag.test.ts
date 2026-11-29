@@ -93,7 +93,7 @@ describe("the loading gag", () => {
         ...loadingGagBlocking,
         beats: {
           ...loadingGagBlocking.beats,
-          "robotnik-picks-up-rocky": { start: 204, hold: 0, target: "seal" },
+          "robotnik-picks-up-rocky": { start: 204, hold: 0 },
         },
       },
     });
