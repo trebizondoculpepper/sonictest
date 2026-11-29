@@ -35,7 +35,7 @@ describe("Dev One objects", () => {
         "Tumble",
         "V-sign (stand-in: raised hand)",
       ],
-      ["Idle", "Walk"],
+      ["Idle", "Walk", "Run", "Laugh", "Shocked", "Angry", "Tinkering", "Jump"],
       ["Idle", "Walk"],
       ["Flow", "Still"],
     ]);
@@ -53,9 +53,11 @@ describe("Dev One objects", () => {
     });
   });
 
-  it("keeps Robotnik's feet on the ground, including the lower passing pose", () => {
+  it("keeps Robotnik's feet on the ground, except the run's airborne stride", () => {
     for (const clip of robotnikClips) {
       clip.frames.forEach((frame, index) => {
+        // The run's first frame is mid-air: its head lines up with the others instead.
+        if (clip.name === "run" && index === 0) return;
         const { anchor } = sampleClip(
           clip,
           clip.frames.slice(0, index).reduce((sum, f) => sum + f.ticks, 0),
@@ -116,5 +118,33 @@ describe("cast", () => {
       { id: "robotnik", names: ["Robotnik", "Dr. Robotnik", "Eggman"] },
       { id: "police-officer", names: ["Police Officer", "Officer"] },
     ]);
+  });
+});
+
+describe("Robotnik's expanded catalogue", () => {
+  const clip = (name: string) => robotnikClips.find((c) => c.name === name)!;
+
+  it("loops movement and expressions, and plays the jump and shocked pose once", () => {
+    expect(robotnikClips.map(({ name, loop }) => [name, loop])).toEqual([
+      ["idle", true],
+      ["walk", true],
+      ["run", true],
+      ["laugh", true],
+      ["shocked", false],
+      ["angry", true],
+      ["tinkering", true],
+      ["jump", false],
+    ]);
+  });
+
+  it("keeps the run's heads level across frames", () => {
+    expect(new Set(clip("run").frames.map(({ rect }) => rect.y)).size).toBe(1);
+  });
+
+  it("holds the last jump frame after one pass", () => {
+    const jump = clip("jump");
+    const end = sampleClip(jump, 600, TICKS_PER_SECOND);
+    expect(end.index).toBe(jump.frames.length - 1);
+    expect(end.finished).toBe(true);
   });
 });
