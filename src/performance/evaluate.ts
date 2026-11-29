@@ -1,7 +1,14 @@
 import { TICKS_PER_SECOND } from "../animation/clip";
 import { TIMELINE_FPS, type Facing, type Frame } from "../blocking/types";
 import type { MarkPosition } from "../sets/marks";
-import type { Cue, DialogueCue, FreezeCue, MoveCue } from "../screenplay/cues";
+import type {
+  Cue,
+  DialogueCue,
+  EscapeCue,
+  FreezeCue,
+  MoveCue,
+  PlaceholderCue,
+} from "../screenplay/cues";
 import { positionAt } from "../screenplay/evaluate";
 
 /** An actor at frame 0: where they stand and what they are doing, or offstage. */
@@ -142,6 +149,9 @@ const timingRules: ReadonlyMap<Cue["type"], TimingRule> = new Map<Cue["type"], T
   ["freeze", { span: (cue) => [(cue as FreezeCue).at, (cue as FreezeCue).at] }],
   ["entrance", { span: (cue) => [(cue as MoveCue).start, (cue as MoveCue).arrive] }],
   ["exit", { span: (cue) => [(cue as MoveCue).start, (cue as MoveCue).arrive] }],
+  ["escape", { span: (cue) => [(cue as EscapeCue).start, (cue as EscapeCue).start] }],
+  // Placeholders keep their authored frames, so the scene runs through them.
+  ["placeholder", { span: (cue) => [(cue as PlaceholderCue).start, (cue as PlaceholderCue).end] }],
 ]);
 
 /** Everything on stage at a frame. Depends only on the cues and the frame. */
