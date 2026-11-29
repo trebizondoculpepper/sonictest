@@ -29,10 +29,13 @@ export interface TraitAttachment {
   dispose?(): void;
 }
 
-/** A reusable trait definition. Each mount gets its own settings and runtime state. */
-export interface TraitDefinition<Settings> {
+/**
+ * A reusable trait definition. Each mount gets its own settings and runtime state. The context
+ * carries the technical services a host offers its traits, such as a room's DOM root.
+ */
+export interface TraitDefinition<Settings, Context = unknown> {
   readonly type: string;
-  mount(settings: Settings): TraitAttachment;
+  mount(settings: Settings, context: Context): TraitAttachment;
 }
 
 /** One attachment in an object definition: a trait type plus plain, serializable settings. */
@@ -49,14 +52,14 @@ export interface ObjectDefinition {
 }
 
 /** Trait definitions available to the host, keyed by type. */
-export class TraitRegistry {
-  readonly #definitions = new Map<string, TraitDefinition<unknown>>();
+export class TraitRegistry<Context = unknown> {
+  readonly #definitions = new Map<string, TraitDefinition<unknown, Context>>();
 
-  register<Settings>(definition: TraitDefinition<Settings>) {
+  register<Settings>(definition: TraitDefinition<Settings, Context>) {
     if (this.#definitions.has(definition.type)) {
       throw new Error(`Trait "${definition.type}" is already registered.`);
     }
-    this.#definitions.set(definition.type, definition as TraitDefinition<unknown>);
+    this.#definitions.set(definition.type, definition as TraitDefinition<unknown, Context>);
     return this;
   }
 
@@ -68,18 +71,19 @@ export class TraitRegistry {
 }
 
 /** A mounted object: its attachments and the actions they publish. */
-export class ObjectInstance {
+export class ObjectInstance<Context = unknown> {
   readonly #attachments: TraitAttachment[] = [];
   #disposed = false;
 
   constructor(
     readonly definition: ObjectDefinition,
-    registry: TraitRegistry,
+    registry: TraitRegistry<Context>,
+    context: Context = undefined as Context,
   ) {
     try {
       for (const { trait, settings } of definition.traits) {
         // Settings are plain data; each attachment gets its own copy to own and mutate.
-        this.#attachments.push(registry.resolve(trait).mount(structuredClone(settings)));
+        this.#attachments.push(registry.resolve(trait).mount(structuredClone(settings), context));
       }
       this.#owners();
     } catch (error) {

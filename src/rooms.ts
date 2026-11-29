@@ -1,4 +1,4 @@
-import { mountDevOne } from "./rooms/dev-one";
+import { mountDevOne } from "./dev-one/room";
 import { mountScene } from "./scene";
 
 /** A page the app can open by name with ?room=NAME. */
@@ -34,7 +34,7 @@ const devOne: Room = {
   title: "Dev One",
   async mount(root) {
     stamp(root, "room-dev1");
-    await mountDevOne(root);
+    mountDevOne(root);
   },
 };
 
