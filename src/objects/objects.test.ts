@@ -10,15 +10,21 @@ import { objectTraitRegistry } from "./traits";
 const session = () => new PreviewSession(objectDefinitions, objectTraitRegistry());
 
 describe("Dev One objects", () => {
-  it("offers Sonic, Robotnik and the waterfall, each with its configured actions", () => {
+  it("offers Sonic, Robotnik, the officer placeholder and the waterfall, each with its configured actions", () => {
     const preview = session();
     const listed = objectDefinitions.map((_, index) => {
       preview.selectObject(index);
       return preview.actions().map(({ label }) => label);
     });
-    expect(objectDefinitions.map(({ label }) => label)).toEqual(["Sonic", "Robotnik", "Waterfall"]);
+    expect(objectDefinitions.map(({ label }) => label)).toEqual([
+      "Sonic",
+      "Robotnik",
+      "Police officer (placeholder)",
+      "Waterfall",
+    ]);
     expect(listed).toEqual([
       ["Idle", "Walk", "Run", "Spinning ball"],
+      ["Idle", "Walk"],
       ["Idle", "Walk"],
       ["Flow", "Still"],
     ]);
@@ -93,10 +99,11 @@ describe("falling water strip", () => {
 });
 
 describe("cast", () => {
-  it("names Sonic and Robotnik through their screenplay-names traits", () => {
+  it("names the cast through their screenplay-names traits", () => {
     expect(castFromDefinitions(objectDefinitions)).toEqual([
       { id: "sonic", names: ["Sonic"] },
       { id: "robotnik", names: ["Robotnik", "Dr. Robotnik", "Eggman"] },
+      { id: "police-officer", names: ["Police Officer", "Officer"] },
     ]);
   });
 });

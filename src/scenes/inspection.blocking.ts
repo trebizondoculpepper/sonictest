@@ -6,6 +6,8 @@ export const inspectionBlocking: SceneBlocking = {
   set: "green-hill-day",
   camera: "wide",
   fps: TIMELINE_FPS,
+  // The officer stops just left of Sonic, who stands at Inspection (50%).
+  marks: { "officer-stop": 42 },
   opening: {
     sonic: { mark: "inspection", cycle: "idle", facing: "right" },
     "police-officer": "offstage",

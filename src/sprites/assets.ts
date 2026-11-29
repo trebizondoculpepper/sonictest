@@ -1,6 +1,7 @@
 import robotnikSheet from "../assets/dr-eggman-classic-expanded.png";
 import modgenSonic from "../assets/modgen-sonic.png";
 import type { Pixels } from "./isolate";
+import { officerPlaceholderSheet } from "./officer-placeholder";
 
 /** Decode an image file into pixels. */
 async function imagePixels(url: string): Promise<Pixels> {
@@ -21,4 +22,5 @@ const image = (url: string) => () => imagePixels(url);
 export const sheetSources: ReadonlyMap<string, () => Promise<Pixels>> = new Map([
   ["modgen-sonic", image(modgenSonic)],
   ["robotnik-classic", image(robotnikSheet)],
+  ["officer-placeholder", async () => officerPlaceholderSheet()],
 ]);

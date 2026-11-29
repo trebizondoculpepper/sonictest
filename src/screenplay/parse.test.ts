@@ -1,18 +1,12 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { castFromDefinitions } from "../objects/cast";
-import { sonic } from "../objects/sonic";
+import { objectDefinitions } from "../objects";
 import { inspectionBlocking } from "../scenes/inspection.blocking";
 import { parseScreenplay } from "./parse";
 import { Cast, defaultSteps, StepRegistry, dialogue, entrance } from "./steps";
 
-// Robotnik and the officer placeholder join the object definitions in #4 and #14; until
-// then their declared names are given here.
-const cast = new Cast([
-  ...castFromDefinitions([sonic]),
-  { id: "police-officer", names: ["Police Officer", "Officer"] },
-  { id: "robotnik", names: ["Robotnik", "Dr. Robotnik", "Eggman"] },
-]);
+const cast = new Cast(castFromDefinitions(objectDefinitions));
 const parse = (text: string) => parseScreenplay(text, "test.md", defaultSteps(), cast);
 
 describe("screenplay parser", () => {
