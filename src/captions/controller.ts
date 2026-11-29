@@ -61,15 +61,23 @@ export const captionController: TraitDefinition<CaptionControllerSettings, Capti
       const { subtitles, above } = layoutCaptions(session.state().captions, (actor) =>
         projector.project(actor),
       );
-      subtitleBox.replaceChildren(...subtitles.map(line));
-      aboveBox.replaceChildren(
-        ...above.map(({ caption, at }) => {
-          const p = line(caption);
-          p.style.left = `${at.x}px`;
-          p.style.top = `${at.y}px`;
-          return p;
-        }),
-      );
+      // Above-actor captions have a fixed width and are kept inside the frame horizontally.
+      // One that would still run off the top of the frame falls back to the subtitle area.
+      const width = host.clientWidth;
+      const fallbacks: Caption[] = [];
+      aboveBox.replaceChildren();
+      for (const { caption, at } of above) {
+        const p = line(caption);
+        const half = (width * 0.4) / 2;
+        p.style.left = `${Math.min(Math.max(at.x, half), width - half)}px`;
+        p.style.top = `${at.y}px`;
+        aboveBox.append(p);
+        if (at.y - p.offsetHeight - 6 < 0) {
+          p.remove();
+          fallbacks.push(caption);
+        }
+      }
+      subtitleBox.replaceChildren(...[...subtitles, ...fallbacks].map(line));
     };
     update();
     const stop = session.onChange(update);

@@ -170,7 +170,7 @@ select {
 }
 .caption-above p {
   position: absolute;
-  max-width: 40%;
+  width: 40%;
   transform: translate(-50%, calc(-100% - 6px));
   text-align: center;
 }
