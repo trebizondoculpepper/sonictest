@@ -11,8 +11,9 @@ export const loadingGagBlocking: SceneBlocking = {
   set: "green-hill-day",
   camera: "wide",
   fps: TIMELINE_FPS,
-  // Rocky stops just in front of Robotnik's Right Spot (65%).
-  marks: { "rocky-stop": 57 },
+  // Rocky stops directly in front of Robotnik's Right Spot (65%). Robotnik carries him to the
+  // loading mark just in front of the Caterkiller (75%), where Rocky drops from his hand.
+  marks: { "rocky-stop": 61, "robotnik-loading": 70, "rocky-drop": 74 },
   opening: { robotnik: "offstage", caterkiller: "offstage", seal: "offstage", sonic: "offstage" },
   beats: {
     "robotnik-enters": {
@@ -42,19 +43,34 @@ export const loadingGagBlocking: SceneBlocking = {
       arrivalFacing: "right",
     },
     "sonic-burrows": { start: 84, hold: 132 },
-    // From "Look!", Robotnik turns away and tries to load Rocky into the Caterkiller, using his
-    // Tinkering clip for the loading motion; the turn and loading poses he lacks are captioned.
-    "robotnik-turns-away": {
-      pending: "Robotnik turns away from the camera. Needs a back-view turn pose.",
-      start: 198,
-      end: 210,
+    // On "Look!" Robotnik crouches and reaches (his Jump's first frame) and picks Rocky up at
+    // frame 204, carrying him at his hand anchor. He walks right to the loading mark in front of
+    // the Caterkiller with Rocky held, and only once he has stopped does he turn his back (no
+    // rear-facing pose yet, so it's captioned) and tinker at loading Rocky. Rocky cries "Help.",
+    // slips free at 324 and bounces off to the right with his ground escape.
+    "robotnik-reaches": { start: 198, hold: 18, cycle: "reach" },
+    "robotnik-picks-up-rocky": { start: 204, hold: 120, target: "seal" },
+    "robotnik-carries-rocky": {
+      from: "right-spot",
+      to: "robotnik-loading",
+      start: 216,
+      arrive: 252,
+      cycle: "walk",
+      arrivalFacing: "right",
     },
-    "robotnik-fidgets": { start: 198, hold: 48, cycle: "tinkering" },
+    "robotnik-turns-away": {
+      pending:
+        "Robotnik turns his back to the camera. No rear-facing pose in his sheet; needs a back-view pose.",
+      start: 252,
+      end: 264,
+    },
+    "robotnik-fidgets": { start: 252, hold: 72, cycle: "tinkering" },
     "robotnik-loads-rocky": {
       pending: "Robotnik tries to load Rocky into the Caterkiller. Needs a loading pose.",
-      start: 198,
-      end: 246,
+      start: 252,
+      end: 324,
     },
-    "rocky-wriggles-free": { release: "rocky-stop", exit: "stage-left", start: 246 },
+    "rocky-help": { start: 294, hold: 24 },
+    "rocky-wriggles-free": { release: "rocky-drop", exit: "stage-right", start: 324 },
   },
 };

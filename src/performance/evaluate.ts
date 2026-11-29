@@ -12,6 +12,7 @@ import type {
   MoveCue,
   PlaceholderCue,
   ScatterCue,
+  HoldCue,
   FaceCue,
 } from "../screenplay/cues";
 import { positionAt } from "../screenplay/evaluate";
@@ -22,6 +23,7 @@ import type { Tumbler } from "../traits/tumble";
 import type { GesturePlayer } from "../traits/gesture";
 import type { Scatterer } from "../traits/scatter";
 import type { Releases } from "../traits/releases";
+import type { Hold } from "../traits/hold";
 import type { RingBalance } from "../traits/ring-balance";
 
 /** An actor at frame 0: where they stand and what they are doing, or offstage. */
@@ -108,6 +110,8 @@ export interface ActorBehaviours {
   readonly rest?: string;
   /** For a prop that can be released as a burst of copies. */
   readonly scatter?: Scatterer;
+  /** For an actor that can carry another: where it holds them. */
+  readonly hold?: Hold;
   /** For an actor that carries rings: the balance it starts the scene with. */
   readonly ringBalance?: RingBalance;
   /** For an actor that can release a prop, such as Sonic dropping rings. */
@@ -347,6 +351,7 @@ const timingRules: ReadonlyMap<Cue["type"], TimingRule> = new Map<Cue["type"], T
   ],
   ["gesture", { span: (cue) => [(cue as GestureCue).start, (cue as GestureCue).end] }],
   ["freeze", { span: (cue) => [(cue as FreezeCue).at, (cue as FreezeCue).at] }],
+  ["hold", { span: (cue) => [(cue as HoldCue).start, (cue as HoldCue).end] }],
   ["face", { span: (cue) => [(cue as FaceCue).at, (cue as FaceCue).at] }],
   ["deduct", { span: (cue) => [(cue as DeductCue).at, (cue as DeductCue).at] }],
   ["entrance", { span: (cue) => [(cue as MoveCue).start, (cue as MoveCue).arrive] }],
@@ -405,6 +410,15 @@ export function evaluateScene(
   for (const [actor, opening] of openings) {
     const pose = actorPoseAt(cues, actor, frame, opening, behaviours.get(actor));
     if (pose) actors.set(actor, pose);
+  }
+  // A carried actor goes where its carrier's Hold trait puts it.
+  for (const cue of cues) {
+    if (cue.type !== "hold") continue;
+    const carrier = actors.get(cue.actor);
+    const carried = actors.get(cue.target);
+    if (!carrier || !carried) continue;
+    const position = behaviours.get(cue.actor)?.hold?.sample(cue, frame, carrier);
+    if (position) actors.set(cue.target, { ...carried, position });
   }
   const captions = cues.flatMap((cue) => {
     const rule = timingRules.get(cue.type);

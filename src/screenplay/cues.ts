@@ -108,6 +108,19 @@ export interface ScatterCue {
   readonly release: MarkPosition;
 }
 
+/** One actor carries another at its hand anchor from `start` until `end`. */
+export interface HoldCue {
+  readonly type: "hold";
+  readonly source: CueSource;
+  readonly beat: string;
+  /** The carrier. */
+  readonly actor: string;
+  /** Who is carried. */
+  readonly target: string;
+  readonly start: Frame;
+  readonly end: Frame;
+}
+
 /** Take rings from an actor's balance at a frame, such as a fine paid. */
 export interface DeductCue {
   readonly type: "deduct";
@@ -132,6 +145,7 @@ export interface FaceCue {
 }
 
 export type Cue =
+  | HoldCue
   | DeductCue
   | FaceCue
   | DialogueCue

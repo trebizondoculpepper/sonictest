@@ -138,6 +138,14 @@ export const entrance: StepDefinition = {
   },
 };
 
+/** Walk an actor already on stage from one mark to another; it builds the same move as an entrance. */
+export const walk: StepDefinition = {
+  name: "entrance",
+  pattern: "{actor} walks",
+  meaning: "Walk the actor, already on stage, from one mark to another.",
+  blocking: entrance.blocking,
+};
+
 export const exit: StepDefinition = {
   name: "exit",
   pattern: "{actor} exits",
@@ -165,6 +173,14 @@ export const gesture: StepDefinition = {
   requires: GESTURE,
   meaning: "Play the actor's configured animation for a timed interval.",
   blocking: { start: "frame", hold: "frame", cycle: "cycle" },
+};
+
+export const holdStep: StepDefinition = {
+  name: "hold",
+  pattern: "{actor} holds",
+  requires: "hold",
+  meaning: "Pick up another actor and carry it at the hand anchor until the hold ends.",
+  blocking: { start: "frame", hold: "frame", target: "actor" },
 };
 
 export const pay: StepDefinition = {
@@ -218,8 +234,10 @@ export const escapeStep: StepDefinition = {
 export function defaultSteps() {
   return new StepRegistry(dialogue)
     .register(entrance)
+    .register(walk)
     .register(exit)
     .register(freeze)
+    .register(holdStep)
     .register(pay)
     .register(release)
     .register(load)

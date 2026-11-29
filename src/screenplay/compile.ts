@@ -11,6 +11,7 @@ import type {
   FreezeCue,
   GestureCue,
   MoveCue,
+  HoldCue,
   DeductCue,
   FaceCue,
   ScatterCue,
@@ -80,6 +81,12 @@ const fieldChecks: Record<
     value === "left" || value === "right" ? undefined : 'must be "left" or "right"',
   placement: (value) =>
     value === "subtitle" || value === "above" ? undefined : 'must be "subtitle" or "above"',
+  actor: (value, { input }) =>
+    typeof value !== "string"
+      ? "must be an actor ID"
+      : input.actors.has(value)
+        ? undefined
+        : `names "${value}", who isn't in the cast`,
   count: (value) =>
     Number.isInteger(value) && (value as number) > 0 ? undefined : "must be a whole number ≥ 1",
 };
@@ -90,6 +97,7 @@ const timingChecks: Record<string, (entry: Entry) => string | undefined> = {
   exit: (entry) => moveTiming(entry),
   dialogue: (entry) => holdTiming(entry),
   gesture: (entry) => holdTiming(entry),
+  hold: (entry) => holdTiming(entry),
 };
 
 function holdTiming(entry: Entry) {
@@ -365,6 +373,18 @@ const stepHandlers: Record<string, StepHandler> = {
     }),
     frame: (cue) => (cue as GestureCue).start,
   },
+  hold: {
+    build: ({ beat, entry, source }) => ({
+      type: "hold",
+      source,
+      beat: beat.id,
+      actor: beat.actor,
+      target: entry.target as string,
+      start: entry.start as number,
+      end: (entry.start as number) + (entry.hold as number),
+    }),
+    frame: (cue) => (cue as HoldCue).start,
+  },
   deduct: {
     build: ({ beat, entry, source }) => ({
       type: "deduct",
@@ -461,12 +481,25 @@ function resolveCues(
     const actor = cue.actor;
     const others = result.filter((_, i) => i !== index);
     const opening = positions.get(actor)?.position;
+    // A carried actor is shown at its carrier's hand, which only scene evaluation knows, so a
+    // cue that depends on where they stand can't take effect until they're set down.
+    let carriedBy: HoldCue | undefined;
     const resolved = resolve(cue, {
       set,
-      positionAt: (frame) => positionAt(others, actor, frame, opening, behaviours.get(actor)),
+      positionAt: (frame) => {
+        carriedBy ??= heldAt(others, actor, frame);
+        return positionAt(others, actor, frame, opening, behaviours.get(actor));
+      },
       actors,
     });
-    if (typeof resolved === "string") {
+    if (carriedBy) {
+      diagnostics.push({
+        file: cue.source.file,
+        line: cue.source.line,
+        blocking: `${blockingFile}#${cue.beat}`,
+        message: `Beat "${cue.beat}": ${actor} is being held by ${carriedBy.actor} (beat "${carriedBy.beat}") then; end the hold first.`,
+      });
+    } else if (typeof resolved === "string") {
       diagnostics.push({
         file: cue.source.file,
         line: cue.source.line,
@@ -478,6 +511,14 @@ function resolveCues(
     }
   }
   return diagnostics.length > 0 ? { ok: false, diagnostics } : { ok: true, cues: result };
+}
+
+/** The hold carrying an actor at a frame, if any. */
+function heldAt(cues: readonly Cue[], actor: string, frame: Frame) {
+  return cues.find(
+    (cue): cue is HoldCue =>
+      cue.type === "hold" && cue.target === actor && cue.start <= frame && frame < cue.end,
+  );
 }
 
 /** One line per diagnostic, for the console and rehearsal UI. */
