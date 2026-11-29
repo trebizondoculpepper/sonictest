@@ -7,6 +7,7 @@ import { animalsSheetUrl } from "../sprites/animals-sheet";
 import { marioSheetUrl } from "../sprites/mario-sheet";
 import { mario } from "./mario";
 import { ring } from "./ring";
+import { signpost } from "./signpost";
 import { impactStars } from "./effects";
 import { commonObjectsUrl, paperMarioExtrasUrl } from "../sprites/assets";
 import { bird, chicken, mouseStandIn, penguin, rabbit, seal, squirrel } from "./animals";
@@ -23,7 +24,7 @@ const localObjectDefinitions: readonly ObjectDefinition[] = [
   ...(animalsSheetUrl ? [rabbit, squirrel, mouseStandIn, bird, chicken, penguin, seal] : []),
   ...(marioSheetUrl ? [mario] : []),
   ...(paperMarioExtrasUrl ? [impactStars] : []),
-  ...(commonObjectsUrl ? [ring] : []),
+  ...(commonObjectsUrl ? [ring, signpost] : []),
 ];
 
 /** Scene objects, including cast members whose local artwork may be unavailable. */
@@ -62,4 +63,5 @@ export const devOneCatalogue: readonly ObjectDefinition[] = auditionCatalogue([
   { definition: mario, available: Boolean(marioSheetUrl) },
   { definition: impactStars, available: Boolean(paperMarioExtrasUrl) },
   { definition: ring, available: Boolean(commonObjectsUrl) },
+  { definition: signpost, available: Boolean(commonObjectsUrl) },
 ]);
