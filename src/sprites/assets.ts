@@ -5,13 +5,13 @@ import { badCopStrip, hasBadCopPack } from "./bad-cop-pack";
 import { animalsSheetUrl } from "./animals-sheet";
 import { badniksSheetUrl } from "./badniks-sheet";
 import { marioSheetUrl } from "./mario-sheet";
-import { privateAssetUrl } from "../assets/private";
+import { suppliedAssetUrl } from "../assets/supplied";
 
-/** The Paper Mario Battle Extras & HUD sheet (private demo asset), for the impact stars. */
-export const paperMarioExtrasUrl = privateAssetUrl("paper-mario-extras");
+/** The Paper Mario Battle Extras & HUD sheet (supplied demo asset), for the impact stars. */
+export const paperMarioExtrasUrl = suppliedAssetUrl("paper-mario-extras");
 
-/** The Sonic 1 Common Objects sheet (private demo asset), for rings and other stage objects. */
-export const commonObjectsUrl = privateAssetUrl("common-objects");
+/** The Sonic 1 Common Objects sheet (supplied demo asset), for rings and other stage objects. */
+export const commonObjectsUrl = suppliedAssetUrl("common-objects");
 
 /** Decode an image file into pixels. */
 async function imagePixels(url: string): Promise<Pixels> {
@@ -35,10 +35,10 @@ export const publicSheets: ReadonlyMap<string, () => Promise<Pixels>> = new Map(
 ]);
 
 /**
- * Sheets from the private demo assets (#99), keyed by the same asset IDs as
- * src/assets/private-assets.json; each is present only when staged in this build.
+ * Sheets from the supplied assets (#99), keyed by the same asset IDs as
+ * src/assets/supplied-assets.json; each is present once promoted.
  */
-export const privateSheets: ReadonlyMap<string, (() => Promise<Pixels>) | undefined> = new Map([
+export const suppliedSheets: ReadonlyMap<string, (() => Promise<Pixels>) | undefined> = new Map([
   ["bad-cop", hasBadCopPack ? badCopStrip : undefined],
   ["badniks", badniksSheetUrl ? image(badniksSheetUrl) : undefined],
   ["animals", animalsSheetUrl ? image(animalsSheetUrl) : undefined],
@@ -50,5 +50,5 @@ export const privateSheets: ReadonlyMap<string, (() => Promise<Pixels>) | undefi
 /** Sprite sheets by the asset key that object settings use, for the sheets this build has. */
 export const sheetSources: ReadonlyMap<string, () => Promise<Pixels>> = new Map([
   ...publicSheets,
-  ...[...privateSheets].flatMap(([id, load]) => (load ? [[id, load] as const] : [])),
+  ...[...suppliedSheets].flatMap(([id, load]) => (load ? [[id, load] as const] : [])),
 ]);
