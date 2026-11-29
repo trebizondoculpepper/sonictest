@@ -125,7 +125,7 @@ describe("the loading gag", () => {
       .captions.map(({ text }) => text)
       .join("\n");
     expect(texts).toMatch(/turns his back/);
-    expect(texts).toMatch(/load Rocky/);
+    expect(texts).toMatch(/ROBOTNIK loads ROCKY into CATERKILLER/);
     expect(scene(turn).actors.get("robotnik")?.cycle).toBe("tinkering");
     expect(scene(beats["rocky-help"].start).captions).toContainEqual(
       expect.objectContaining({ speaker: "ROCKY", text: "Help." }),

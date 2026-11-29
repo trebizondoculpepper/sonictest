@@ -15,7 +15,9 @@ const note = (line: number, kind: PlaceholderCue["kind"], start: number): Placeh
   beat: `beat-${line}`,
   start,
   end: start + 24,
+  action: `action at ${line}`,
   description: `gap at ${line}`,
+  caption: kind === "pending" ? `action at ${line}` : `gap at ${line}`,
 });
 
 describe("rehearsal report", () => {
@@ -42,7 +44,7 @@ describe("rehearsal report", () => {
       const gap = notes.find(({ beat }) => beat === row.beat)!;
       if (gap.start > length) continue;
       const texts = evaluateScene(result.cues, openings, gap.start).captions.map((c) => c.text);
-      expect(texts).toContain(row.description);
+      expect(texts).toContain(gap.caption);
     }
   });
 });

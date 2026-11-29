@@ -143,11 +143,11 @@ Officer, he literally goes into other peoples burrows, uses advanced technology 
 [ROBOTNIK gestures.] {#robotnik-reaches}
 [ROBOTNIK holds ROCKY.] {#robotnik-picks-up-rocky}
 [ROBOTNIK walks.] {#robotnik-carries-rocky}
-[ROBOTNIK gestures.] {#robotnik-turns-away}
+[ROBOTNIK turns his back to the camera.] {#robotnik-turns-away}
 [ROBOTNIK gestures.] {#robotnik-fidgets}
 [ROBOTNIK loads ROCKY into CATERKILLER.] {#robotnik-loads-rocky}
 
-Rocky the seal is being forcibly transformed into Caterkiller. They clock it. Turn back to the scene.
+Robotnik tries to shove Rocky the seal into the Caterkiller to turn him into a robot. They clock it. Turn back to the scene.
 
 **ROCKY** {#rocky-help}
 

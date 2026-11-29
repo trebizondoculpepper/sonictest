@@ -91,7 +91,12 @@ export interface PlaceholderCue {
   readonly actor?: string;
   readonly start: Frame;
   readonly end: Frame;
+  /** What happens, from the Markdown: the direction (or speaker line) without brackets or ID. */
+  readonly action: string;
+  /** Why it is a placeholder: what is missing, or what stands in. */
   readonly description: string;
+  /** The rehearsal caption: the action for a pending beat, otherwise the description. */
+  readonly caption: string;
 }
 
 /**

@@ -59,14 +59,13 @@ export const loadingGagBlocking: SceneBlocking = {
       arrivalFacing: "right",
     },
     "robotnik-turns-away": {
-      pending:
-        "Robotnik turns his back to the camera. No rear-facing pose in his sheet; needs a back-view pose.",
+      pending: "No rear-facing pose in his sheet; needs a back-view pose.",
       start: 252,
       end: 264,
     },
     "robotnik-fidgets": { start: 252, hold: 72, cycle: "tinkering" },
     "robotnik-loads-rocky": {
-      pending: "Robotnik tries to load Rocky into the Caterkiller. Needs a loading pose.",
+      pending: "Needs a loading pose.",
       start: 252,
       end: 324,
     },

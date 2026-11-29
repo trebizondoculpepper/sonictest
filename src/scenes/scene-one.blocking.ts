@@ -55,7 +55,7 @@ export const sceneOneBlocking: SceneBlocking = {
       badniksSheetUrl,
       { from: "stage-left", to: "badnik-impact", start: 12, arrive: 84, cycle: "trundle" },
       {
-        pending: "Motobug trundles in from the left. Motobug artwork unavailable.",
+        pending: "Motobug artwork unavailable.",
         start: 12,
         end: 66,
       },
@@ -82,7 +82,7 @@ export const sceneOneBlocking: SceneBlocking = {
       badniksSheetUrl,
       { start: 84, hold: 10, cycle: "destruction" },
       {
-        pending: "Motobug is destroyed at impact. Motobug artwork unavailable.",
+        pending: "Motobug artwork unavailable.",
         start: 84,
         end: 94,
       },
@@ -93,7 +93,7 @@ export const sceneOneBlocking: SceneBlocking = {
       // moment the smoke clears and never shows intact in between.
       { to: "badnik-impact", start: 84, arrive: 94, cycle: "hold" },
       {
-        pending: "Motobug disappears at impact. Motobug artwork unavailable.",
+        pending: "Motobug artwork unavailable.",
         start: 84,
         end: 94,
       },
@@ -107,7 +107,7 @@ export const sceneOneBlocking: SceneBlocking = {
         start: 96,
       },
       {
-        pending: "Rabbit pops free from Motobug and escapes. Rabbit artwork unavailable.",
+        pending: "Rabbit artwork unavailable.",
         start: 96,
         end: 120,
       },
@@ -221,14 +221,13 @@ export const sceneOneBlocking: SceneBlocking = {
       arrivalFacing: "right",
     },
     "robotnik-turns-away": {
-      pending:
-        "Robotnik turns his back to the camera. No rear-facing pose in his sheet; needs a back-view pose.",
+      pending: "No rear-facing pose in his sheet; needs a back-view pose.",
       start: LOOK + 36,
       end: LOOK + 48,
     },
     "robotnik-fidgets": { start: LOOK + 36, hold: 42, cycle: "tinkering" },
     "robotnik-loads-rocky": {
-      pending: "Robotnik tries to load Rocky into the Caterkiller. Needs a loading pose.",
+      pending: "Needs a loading pose.",
       start: LOOK + 36,
       end: LOOK + 78,
     },
@@ -238,7 +237,7 @@ export const sceneOneBlocking: SceneBlocking = {
       animalsSheetUrl,
       { release: "rocky-drop", exit: "stage-right", start: LOOK + 78 },
       {
-        pending: "Rocky wriggles free and flops away. Supplied animals artwork unavailable.",
+        pending: "Supplied animals artwork unavailable.",
         start: LOOK + 78,
         end: LOOK + 102,
       },
@@ -296,8 +295,7 @@ export const sceneOneBlocking: SceneBlocking = {
     "sonic-face-palms": { start: 5199, hold: 36, cycle: "crouch" }, // line 195
     "officer-pipe-diving": { start: 5241, hold: 78 }, // line 199
     "officer-beats-mario": {
-      pending:
-        "The officer beats Mario to a pulp with his truncheon. Bad Cop's Baton Smack is the candidate; needs Mario and a hit reaction.",
+      pending: "Bad Cop's Baton Smack is the candidate; needs Mario and a hit reaction.",
       start: 5325,
       end: 5385,
     }, // line 201
