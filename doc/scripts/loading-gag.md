@@ -24,7 +24,7 @@ Robotnik turns away from the camera.
 
 [ROBOTNIK gestures.] {#robotnik-fidgets}
 
-[ROBOTNIK gestures.] {#robotnik-loads-rocky}
+[ROBOTNIK loads ROCKY into CATERKILLER.] {#robotnik-loads-rocky}
 
 Robotnik tries to load Rocky into the Caterkiller.
 

@@ -10,7 +10,12 @@ interface CompiledStep {
 }
 
 export type StepMatch =
-  | { readonly ok: true; readonly step: StepDefinition; readonly actor: string }
+  | {
+      readonly ok: true;
+      readonly step: StepDefinition;
+      readonly actor: string;
+      readonly references: Readonly<Record<string, string>>;
+    }
   | { readonly ok: false; readonly message: string; readonly code: DiagnosticCode };
 
 /**
@@ -29,10 +34,18 @@ export class StepRegistry {
     if (!definition.pattern.includes("{actor}")) {
       throw new Error(`Step "${definition.name}" needs an {actor} placeholder.`);
     }
+    const placeholders = [...definition.pattern.matchAll(/\{(\w+)\}/g)].map(([, name]) => name);
+    if (new Set(placeholders).size !== placeholders.length) {
+      throw new Error(`Step "${definition.name}" repeats a placeholder.`);
+    }
+    // Each {name} placeholder becomes a named group; the rest is matched literally.
     const body = definition.pattern
-      .split("{actor}")
-      .map((part) => escape(part).replace(/\s+/g, "\\s+"))
-      .join("(?<actor>.+?)");
+      .split(/(\{\w+\})/)
+      .map((part) => {
+        const placeholder = /^\{(\w+)\}$/.exec(part);
+        return placeholder ? `(?<${placeholder[1]}>.+?)` : escape(part).replace(/\s+/g, "\\s+");
+      })
+      .join("");
     this.#steps.push({ definition, regex: new RegExp(`^\\s*${body}\\s*\\.?\\s*$`, "i") });
     return this;
   }
@@ -45,7 +58,7 @@ export class StepRegistry {
   match(direction: string, cast: Cast): StepMatch {
     const candidates = this.#steps.flatMap(({ definition, regex }) => {
       const found = regex.exec(direction);
-      return found?.groups ? [{ definition, name: found.groups.actor }] : [];
+      return found?.groups ? [{ definition, groups: found.groups }] : [];
     });
     if (candidates.length === 0) {
       return {
@@ -63,16 +76,24 @@ export class StepRegistry {
         message: `"[${direction}]" is ambiguous: it matches ${steps}.`,
       };
     }
-    const [{ definition, name }] = candidates;
-    const actor = cast.resolve(name);
-    if (!actor) {
-      return {
-        ok: false,
-        code: "unknown-actor",
-        message: `Unknown actor "${name}" in "[${direction}]".`,
-      };
+    const [{ definition, groups }] = candidates;
+    const resolved: Record<string, string> = {};
+    for (const [placeholder, name] of Object.entries(groups)) {
+      const id = cast.resolve(name);
+      if (!id) {
+        return {
+          ok: false,
+          code: "unknown-actor",
+          message:
+            placeholder === "actor"
+              ? `Unknown actor "${name}" in "[${direction}]".`
+              : `Unknown ${placeholder} "${name}" in "[${direction}]".`,
+        };
+      }
+      resolved[placeholder] = id;
     }
-    return { ok: true, step: definition, actor };
+    const { actor, ...references } = resolved;
+    return { ok: true, step: definition, actor, references };
   }
 }
 
@@ -164,6 +185,18 @@ export const release: StepDefinition = {
   blocking: { at: "frame" },
 };
 
+/**
+ * The actor tries to load one actor into another, such as Robotnik loading Rocky into the
+ * Caterkiller: the first multi-object direction. Its instruction names both; a cue handler joins
+ * it to blocking in #154, so until then its blocking is marked pending.
+ */
+export const load: StepDefinition = {
+  name: "load",
+  pattern: "{actor} loads {target} into {container}",
+  meaning: "The actor tries to load one actor (the target) into another (the container).",
+  blocking: { start: "frame", end: "frame" },
+};
+
 export const turn: StepDefinition = {
   // Named for the cue it builds, as the other steps are.
   name: "face",
@@ -189,6 +222,7 @@ export function defaultSteps() {
     .register(freeze)
     .register(pay)
     .register(release)
+    .register(load)
     .register(turn)
     .register(gesture)
     .register(escapeStep);

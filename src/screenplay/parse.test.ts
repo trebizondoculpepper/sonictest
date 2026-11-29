@@ -4,7 +4,7 @@ import { castFromDefinitions } from "../objects/cast";
 import { objectDefinitions } from "../objects";
 import { inspectionBlocking } from "../scenes/inspection.blocking";
 import { parseScreenplay } from "./parse";
-import { Cast, defaultSteps, StepRegistry, dialogue, entrance } from "./steps";
+import { Cast, defaultSteps, StepRegistry, dialogue, entrance, load } from "./steps";
 
 const cast = new Cast(castFromDefinitions(objectDefinitions));
 const parse = (text: string) => parseScreenplay(text, "test.md", defaultSteps(), cast);
@@ -141,5 +141,87 @@ describe("screenplay parser", () => {
     const { beats } = parse("**SONIC** {#line}\nSay what?\n[SONIC exits.] {#exit}\n");
     expect(beats.map(({ id }) => id)).toEqual(["line", "exit"]);
     expect(beats[0].dialogue?.text).toBe("Say what?");
+  });
+});
+
+describe("typed screenplay instructions", () => {
+  it("gives each beat its ID, action kind, actor, other references and source", () => {
+    const file = "doc/scripts/loading-gag.md";
+    const { instructions, diagnostics } = parseScreenplay(
+      readFileSync(file, "utf8"),
+      file,
+      defaultSteps(),
+      cast,
+    );
+    expect(diagnostics).toEqual([]);
+    const loading = instructions.find(({ beat }) => beat === "robotnik-loads-rocky");
+    expect(loading).toEqual({
+      beat: "robotnik-loads-rocky",
+      kind: "load",
+      actor: "robotnik",
+      references: { target: "seal", container: "caterkiller" },
+      source: {
+        file,
+        line: expect.any(Number),
+        text: "[ROBOTNIK loads ROCKY into CATERKILLER.] {#robotnik-loads-rocky}",
+      },
+    });
+    const lines = readFileSync(file, "utf8").split("\n");
+    expect(lines[loading!.source.line - 1]).toBe(loading!.source.text);
+    const line = instructions.find(({ kind }) => kind === "dialogue")!;
+    expect(line).toMatchObject({ actor: "sonic", references: {}, dialogue: { speaker: "SONIC" } });
+  });
+
+  it("changes the instruction when the action or its target is edited", () => {
+    const one = (direction: string) => parse(`${direction} {#beat}`).instructions[0];
+    expect(one("[ROBOTNIK loads ROCKY into CATERKILLER.]").references).toEqual({
+      target: "seal",
+      container: "caterkiller",
+    });
+    expect(one("[ROBOTNIK loads POCKY into CATERKILLER.]").references).toEqual({
+      target: "rabbit",
+      container: "caterkiller",
+    });
+    expect(one("[Eggman loads Rocky into Motobug]")).toMatchObject({
+      actor: "robotnik",
+      references: { target: "seal", container: "motobug" },
+    });
+    expect(one("[ROBOTNIK enters.]")).toMatchObject({ kind: "entrance", references: {} });
+  });
+
+  it("reports an unknown or ambiguous reference with its Markdown line", () => {
+    const { instructions, diagnostics } = parse(
+      ["Prose.", "[ROBOTNIK loads KNUCKLES into CATERKILLER.] {#unknown}"].join("\n"),
+    );
+    expect(instructions).toEqual([]);
+    expect(diagnostics).toEqual([
+      expect.objectContaining({
+        line: 2,
+        beat: "unknown",
+        code: "unknown-actor",
+        message: 'Unknown target "KNUCKLES" in "[ROBOTNIK loads KNUCKLES into CATERKILLER.]".',
+      }),
+    ]);
+    const steps = new StepRegistry(dialogue)
+      .register(load)
+      .register({ ...load, name: "load-badnik", pattern: "{actor} loads {target} into a badnik" });
+    const ambiguous = parseScreenplay(
+      "\n[ROBOTNIK loads ROCKY into a badnik.] {#x}",
+      "test.md",
+      steps,
+      cast,
+    );
+    expect(ambiguous.diagnostics).toEqual([
+      expect.objectContaining({ line: 2, code: "ambiguous" }),
+    ]);
+  });
+
+  it("rejects a pattern that repeats a placeholder", () => {
+    expect(() =>
+      new StepRegistry(dialogue).register({
+        ...load,
+        pattern: "{actor} swaps {target} and {target}",
+      }),
+    ).toThrow(/repeats a placeholder/);
   });
 });

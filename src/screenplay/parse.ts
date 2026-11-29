@@ -1,5 +1,5 @@
 import type { Cast, StepRegistry } from "./steps";
-import type { Diagnostic, ParsedBeat, ParsedScreenplay } from "./types";
+import type { Diagnostic, ParsedBeat, ParsedScreenplay, ScreenplayInstruction } from "./types";
 
 const ID = /\s*\{#([^}\s]+)\}\s*$/;
 const DIRECTION = /^\[(.+)\]$/;
@@ -68,8 +68,10 @@ export function parseScreenplay(
 
     if (direction) {
       const match = steps.match(direction[1], cast);
-      if (match.ok) beats.push({ id, line, source, step: match.step, actor: match.actor });
-      else
+      if (match.ok) {
+        const { step, actor, references } = match;
+        beats.push({ id, line, source, step, actor, references });
+      } else
         diagnostics.push({
           file,
           line,
@@ -104,6 +106,7 @@ export function parseScreenplay(
         source,
         step: steps.dialogue,
         actor,
+        references: {},
         dialogue: { speaker: speakerName, text: paragraph.join("\n"), offscreen },
       });
     }
@@ -111,5 +114,15 @@ export function parseScreenplay(
     if (paragraph.length > 0) index = end - 1;
   }
 
-  return { file, beats, prose, diagnostics };
+  const instructions = beats.map(
+    ({ id, line, source, step, actor, references, dialogue }): ScreenplayInstruction => ({
+      beat: id,
+      kind: step.name,
+      actor,
+      references,
+      source: { file, line, text: source },
+      ...(dialogue ? { dialogue } : {}),
+    }),
+  );
+  return { file, beats, instructions, prose, diagnostics };
 }
