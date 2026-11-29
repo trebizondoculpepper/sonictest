@@ -17,6 +17,11 @@ const withArtwork = (artwork: string | undefined, cue: CueBlocking, fallback: Pe
  * 225 s) to be retimed against the scratch read; each comment gives the line in
  * doc/scripts/sonic-the-hedgemony.md.
  */
+
+/** The frames Sonic pays each fine: his balance drops and his rings scatter on the same frame. */
+const FIRST_FINE = 4695;
+const SECOND_FINE = 5094;
+
 export const sceneOneBlocking: SceneBlocking = {
   screenplay: "doc/scripts/scene-one.md",
   set: "green-hill-day",
@@ -192,14 +197,10 @@ export const sceneOneBlocking: SceneBlocking = {
     "sonic-what": { start: 4440, hold: 36 }, // line 163
     "robotnik-compensation": { start: 4482, hold: 132 }, // line 167
     "officer-fifty": { start: 4620, hold: 69 }, // line 171
-    "sonic-hands-rings": {
-      pending:
-        "Sonic groans and hands over thirty-two rings. Needs a hand-over gesture and a ring prop.",
-      start: 4695,
-      end: 4731,
-    }, // line 173
-    // Sonic starts with 65 rings (his Ring Balance); each fine takes 32 on the frame he pays.
-    "sonic-pays-first-fine": { at: 4695, amount: 32 },
+    // Sonic starts with 65 rings (his Ring Balance). On each fine's frame he pays 32 and drops a
+    // burst of rings from where he stands; they bounce and despawn after four seconds.
+    "sonic-hands-rings": { at: FIRST_FINE }, // line 173
+    "sonic-pays-first-fine": { at: FIRST_FINE, amount: 32 },
     "robotnik-pockets": {
       pending: "Robotnik pockets the rings. Needs a pocket gesture.",
       start: 4737,
@@ -220,7 +221,8 @@ export const sceneOneBlocking: SceneBlocking = {
     }, // line 179
     "sonic-good-luck": { start: 4914, hold: 96 }, // line 183
     "officer-another-fifty": { start: 5016, hold: 78 }, // line 187
-    "sonic-pays-second-fine": { at: 5094, amount: 32 },
+    "sonic-drops-second-fine": { at: SECOND_FINE },
+    "sonic-pays-second-fine": { at: SECOND_FINE, amount: 32 },
     "mario-enters": {
       from: "stage-left",
       to: "mario-stop",

@@ -1,3 +1,4 @@
+import { SCATTER } from "../traits/scatter";
 import type { SceneBlocking } from "../blocking/types";
 import { resolveMark, type MarkPosition } from "../sets/marks";
 import type { SetDefinition } from "../sets/types";
@@ -12,6 +13,7 @@ import type {
   MoveCue,
   DeductCue,
   FaceCue,
+  ScatterCue,
 } from "./cues";
 import { positionAt, type MotionBehaviours } from "./evaluate";
 import type { FieldType, ParsedBeat, ParsedScreenplay } from "./types";
@@ -30,6 +32,8 @@ export interface ActorCapabilities {
   readonly cycles: ReadonlySet<string>;
   /** Names of the capabilities the actor's traits offer, such as "escape-movement". */
   readonly capabilities: ReadonlySet<string>;
+  /** The prop the actor's Releases trait drops, such as "ring", when it has one. */
+  readonly releases?: string;
 }
 
 export interface CompileInput {
@@ -242,7 +246,7 @@ export function compileScene(input: CompileInput): CompileResult {
 
   return diagnostics.length > 0
     ? { ok: false, diagnostics }
-    : resolveCues(cues, positions, set, blockingFile, input.behaviours);
+    : resolveCues(cues, positions, set, blockingFile, input.actors, input.behaviours);
 }
 
 type Positions = Map<string, { mark: string; position: MarkPosition } | undefined>;
@@ -258,6 +262,8 @@ interface ResolveContext {
   readonly set: SetDefinition;
   /** Where the cue's actor is at a frame, from every other cue (already resolved if earlier). */
   readonly positionAt: (frame: Frame) => MarkPosition | undefined;
+  /** Every cast member's cycles and capabilities, such as which prop an actor releases. */
+  readonly actors: ReadonlyMap<string, ActorCapabilities>;
 }
 
 /**
@@ -291,6 +297,33 @@ function markAt(set: SetDefinition, position: MarkPosition) {
 
 /** Step handlers by step name. Each builds after its blocking has passed validation. */
 const stepHandlers: Record<string, StepHandler> = {
+  // The actor releases a burst of the prop its own Releases trait names; the prop's Scatter trait
+  // flies the copies. The burst starts wherever the actor is on its frame, which depends on the
+  // actor's other cues. Until resolved, the cue is the emitter's, so its position is looked up.
+  scatter: {
+    build: ({ beat, entry, source }) => ({
+      type: "scatter",
+      source,
+      beat: beat.id,
+      actor: beat.actor,
+      emitter: beat.actor,
+      start: entry.at as number,
+      release: { x: 0, y: 0, z: 0 },
+    }),
+    frame: (cue) => (cue as ScatterCue).start,
+    resolve: (cue, { positionAt: at, actors }) => {
+      const release = cue as ScatterCue;
+      const prop = actors.get(release.emitter)?.releases;
+      if (!prop)
+        return `Beat "${release.beat}": ${release.emitter}'s Releases trait names no prop.`;
+      if (!actors.get(prop)?.capabilities.has(SCATTER)) {
+        return `Beat "${release.beat}": ${release.emitter} releases "${prop}", which isn't in the cast with a Scatter trait.`;
+      }
+      const from = at(release.start);
+      if (!from) return `Beat "${release.beat}": ${release.emitter} cannot release while offstage.`;
+      return { ...release, actor: prop, release: from };
+    },
+  },
   escape: {
     build: ({ beat, entry, set, source }) => ({
       type: "escape",
@@ -413,6 +446,7 @@ function resolveCues(
   positions: Positions,
   set: SetDefinition,
   blockingFile: string,
+  actors: ReadonlyMap<string, ActorCapabilities>,
   behaviours: ReadonlyMap<string, MotionBehaviours> = new Map(),
 ): CompileResult {
   const result = [...cues];
@@ -430,6 +464,7 @@ function resolveCues(
     const resolved = resolve(cue, {
       set,
       positionAt: (frame) => positionAt(others, actor, frame, opening, behaviours.get(actor)),
+      actors,
     });
     if (typeof resolved === "string") {
       diagnostics.push({
