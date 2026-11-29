@@ -210,7 +210,9 @@ That's another thirty-two rings. Mr Hedgehog
 
 It’s-a me, Mario!
 
-[SONIC face palms.] {#sonic-face-palms}
+[SONIC gestures.] {#sonic-face-palms}
+
+Sonic sinks into a crouch in dismay.
 
 **OFFICER** {#officer-pipe-diving}
 
