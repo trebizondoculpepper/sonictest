@@ -121,6 +121,25 @@ describe("Dev Two compile", () => {
 });
 
 describe("Dev Two rehearsal", () => {
+  it("crawls Caterkiller in to the far right spot and holds his compact pose there", () => {
+    const rehearsal = session();
+    const stop = resolveMark(greenHillDay, "far-right-spot");
+    rehearsal.run("bringOn:caterkiller");
+    frames(rehearsal, 36);
+    expect(rehearsal.state().actors.get("caterkiller")?.cycle).toBe("crawl");
+    frames(rehearsal, 36);
+    const arrived = rehearsal.state().actors.get("caterkiller")!;
+    expect(arrived).toMatchObject({ position: stop, cycle: "compact" });
+    // Robotnik's Right Spot is free beside him.
+    expect(rehearsal.canStart("robotnik", "bringOn")).toBe(true);
+    for (const exit of ["sendOffLeft", "sendOffRight"]) {
+      expect(rehearsal.canStart("caterkiller", exit)).toBe(true);
+    }
+    rehearsal.run("sendOffRight:caterkiller");
+    frames(rehearsal, 72);
+    expect(rehearsal.state().actors.has("caterkiller")).toBe(false);
+  });
+
   it("releases rings from wherever Sonic is, and clears them after four seconds", () => {
     const rehearsal = session();
     if (!commonObjectsUrl) {

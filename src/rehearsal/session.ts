@@ -72,9 +72,9 @@ export class RehearsalStage {
     readonly behaviours: ReadonlyMap<string, ActorBehaviours> = new Map(),
   ) {
     this.openings = new Map(
-      [...moves.keys()].map((actor) => [
+      [...moves].map(([actor, { rest }]) => [
         actor,
-        { position: undefined, cycle: "idle", facing: "right" as const },
+        { position: undefined, cycle: rest ?? "idle", facing: "right" as const },
       ]),
     );
   }

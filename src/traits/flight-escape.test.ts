@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { caterkiller } from "../objects/badniks";
 import { bird, flightEscape, rabbit } from "../objects/animals";
 import { publicObjectDefinitions } from "../objects";
 import { badCop } from "../objects/bad-cop";
@@ -74,7 +75,7 @@ describe("flight escape", () => {
   });
 
   it("comes up in Dev Two beside the rabbit, with the same Escape Left and Right controls", () => {
-    const definitions = [...publicObjectDefinitions, badCop, rabbit, bird];
+    const definitions = [...publicObjectDefinitions, badCop, caterkiller, rabbit, bird];
     const owned = actorBehaviours(definitions);
     const { behaviours } = owned;
     const result = compileRehearsal(
