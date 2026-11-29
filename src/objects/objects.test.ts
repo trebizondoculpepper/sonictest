@@ -2,21 +2,24 @@ import { describe, expect, it } from "vitest";
 import { sampleClip, TICKS_PER_SECOND } from "../animation/clip";
 import { PreviewSession } from "../preview/session";
 import { fallingWaterStrip, waterCycleSteps } from "../traits/falling-water-preview";
-import { objectDefinitions } from ".";
+import { objectDefinitions, publicObjectDefinitions } from ".";
+import { badCop, badCopClips } from "./bad-cop";
+import { hasBadCopPack } from "../sprites/bad-cop-pack";
 import { castFromDefinitions } from "./cast";
 import { robotnikClips } from "./robotnik";
 import { objectTraitRegistry } from "./traits";
 
 const session = () => new PreviewSession(objectDefinitions, objectTraitRegistry());
+const publicSession = () => new PreviewSession(publicObjectDefinitions, objectTraitRegistry());
 
 describe("Dev One objects", () => {
   it("offers Sonic, Robotnik, the officer placeholder and the waterfall, each with its configured actions", () => {
-    const preview = session();
-    const listed = objectDefinitions.map((_, index) => {
+    const preview = publicSession();
+    const listed = publicObjectDefinitions.map((_, index) => {
       preview.selectObject(index);
       return preview.actions().map(({ label }) => label);
     });
-    expect(objectDefinitions.map(({ label }) => label)).toEqual([
+    expect(publicObjectDefinitions.map(({ label }) => label)).toEqual([
       "Sonic",
       "Robotnik",
       "Police officer (placeholder)",
@@ -113,7 +116,7 @@ describe("falling water strip", () => {
 
 describe("cast", () => {
   it("names the cast through their screenplay-names traits", () => {
-    expect(castFromDefinitions(objectDefinitions)).toEqual([
+    expect(castFromDefinitions(publicObjectDefinitions)).toEqual([
       { id: "sonic", names: ["Sonic"] },
       { id: "robotnik", names: ["Robotnik", "Dr. Robotnik", "Eggman"] },
       { id: "police-officer", names: ["Police Officer", "Officer"] },
@@ -146,5 +149,31 @@ describe("Robotnik's expanded catalogue", () => {
     const end = sampleClip(jump, 600, TICKS_PER_SECOND);
     expect(end.index).toBe(jump.frames.length - 1);
     expect(end.finished).toBe(true);
+  });
+});
+
+describe("Bad Cop (local pack)", () => {
+  it("is listed only when the local pack is present", () => {
+    expect(objectDefinitions.includes(badCop)).toBe(hasBadCopPack);
+    expect(publicObjectDefinitions.includes(badCop)).toBe(false);
+  });
+
+  it.skipIf(!hasBadCopPack)(
+    "offers idle, the full 12-frame walk loop, a one-shot Baton Smack and run",
+    () => {
+      expect(badCopClips.map(({ name, frames, loop }) => [name, frames.length, loop])).toEqual([
+        ["idle", 7, true],
+        ["walk", 12, true],
+        ["baton-smack", 12, false],
+        ["run", 8, true],
+      ]);
+    },
+  );
+
+  it.skipIf(!hasBadCopPack)("gives every frame its own slot on the strip", () => {
+    const xs = badCopClips.flatMap(({ frames }) => frames.map(({ rect }) => rect.x / 128));
+    expect(new Set(xs).size).toBe(xs.length);
+    expect(Math.min(...xs)).toBe(0);
+    expect(Math.max(...xs)).toBe(xs.length - 1);
   });
 });
