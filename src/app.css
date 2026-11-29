@@ -261,3 +261,37 @@ nav a,
 .ring-counter-label {
   color: #f8e000;
 }
+
+/* Compact rehearsal controls (Dev Two): the shot keeps its 16:9 frame but never takes more than
+   most of the viewport's height, and actor rows sit side by side where there is room, so the
+   stage and its controls fit on a laptop screen together. */
+.compact-shot #viewport {
+  width: min(100%, calc(52vh * 16 / 9));
+  margin-inline: auto;
+}
+.move-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr));
+  gap: 4px 20px;
+  margin-top: 8px;
+}
+.move-grid section {
+  margin-top: 0;
+  gap: 6px 8px;
+}
+.move-grid strong {
+  flex: 0 0 6.5rem;
+  font-size: 0.9rem;
+}
+.move-grid button {
+  padding: 5px 9px;
+  font-size: 0.85rem;
+  min-height: 30px;
+}
+/* Touch screens keep full-size targets. */
+@media (pointer: coarse) {
+  .move-grid button {
+    min-height: 44px;
+    padding: 8px 12px;
+  }
+}
