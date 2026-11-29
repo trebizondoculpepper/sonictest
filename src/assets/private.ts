@@ -20,7 +20,7 @@ export function privateAssetUrl(id: string): string | undefined {
   return files[root + entry(id).file];
 }
 
-/** A folder asset's files as {name: URL}, sorted by name; empty when not staged. */
+/** A folder asset's files as {relative path: URL}, sorted by path; empty when not staged. */
 export function privateAssetFolder(id: string): Readonly<Record<string, string>> {
   const prefix = `${root}${entry(id).file}/`;
   return Object.fromEntries(

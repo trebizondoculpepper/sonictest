@@ -1,10 +1,21 @@
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   fileView,
   intakeReferences,
   manifestProblems,
+  stage,
   type FileView,
   type PrivateManifest,
 } from "../../scripts/private-assets";
@@ -93,6 +104,32 @@ describe("private asset checks", () => {
       'a.ts:1: const f = import.meta.glob("/local-assets/x/*.png");',
       'b.ts:1: import url from "../../local-assets/x.png";',
     ]);
+  });
+});
+
+describe("staging", () => {
+  it("replaces a staged folder from the intake, keeping subfolders and dropping removed files", () => {
+    const dir = mkdtempSync(join(tmpdir(), "private-assets-"));
+    try {
+      const write = (path: string) => {
+        mkdirSync(join(dir, path, ".."), { recursive: true });
+        writeFileSync(join(dir, path), "x");
+      };
+      write("local-assets/takes/session-1/officer.wav");
+      write("local-assets/takes/notes.txt");
+      write("src/assets/private/takes/removed.wav");
+      const takes = {
+        ...asset("takes", "takes"),
+        source: "local-assets/takes",
+        include: "\\.wav$",
+      };
+      expect(stage(dir, fixture([takes]))).toEqual([]);
+      expect(existsSync(join(dir, "src/assets/private/takes/session-1/officer.wav"))).toBe(true);
+      expect(existsSync(join(dir, "src/assets/private/takes/removed.wav"))).toBe(false);
+      expect(existsSync(join(dir, "src/assets/private/takes/notes.txt"))).toBe(false);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
 

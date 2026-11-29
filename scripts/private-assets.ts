@@ -7,8 +7,16 @@
  * Run `node scripts/private-assets.ts stage` to stage from the intake folder, and
  * `node scripts/private-assets.ts check` to verify every required asset is staged.
  */
-import { copyFileSync, existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from "node:fs";
-import { dirname, isAbsolute, join, normalize, relative, sep } from "node:path";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
+import { basename, dirname, isAbsolute, join, normalize, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export interface PrivateAsset {
@@ -18,7 +26,7 @@ export interface PrivateAsset {
   readonly file: string;
   /** The intake copy in local-assets/: a file, or a folder with `include`. */
   readonly source: string;
-  /** For a folder: a regular expression the staged file names must match. */
+  /** For a folder: a regular expression the staged file names must match, in any subfolder. */
   readonly include?: string;
   /** Not every checkout has it yet, such as recordings before any take is chosen. */
   readonly optional?: boolean;
@@ -117,6 +125,14 @@ export function fileView(root: string): FileView {
   };
 }
 
+/** Every file under a folder, as paths relative to it, including subfolders. */
+function filesUnder(folder: string, prefix = ""): string[] {
+  return readdirSync(join(folder, prefix), { withFileTypes: true }).flatMap((entry) => {
+    const path = join(prefix, entry.name);
+    return entry.isDirectory() ? filesUnder(folder, path) : [path];
+  });
+}
+
 /** Copy each asset's intake copy into the private directory, and write the credits beside them. */
 export function stage(root: string, manifest: PrivateManifest): string[] {
   const missing: string[] = [];
@@ -130,10 +146,12 @@ export function stage(root: string, manifest: PrivateManifest): string[] {
       continue;
     }
     if (asset.include) {
+      // Replace the staged folder, so files removed or renamed in the intake don't linger.
+      rmSync(target, { recursive: true, force: true });
       const pattern = new RegExp(asset.include);
-      mkdirSync(target, { recursive: true });
-      for (const name of readdirSync(source).filter((name) => pattern.test(name))) {
-        copyFileSync(join(source, name), join(target, name));
+      for (const path of filesUnder(source).filter((path) => pattern.test(basename(path)))) {
+        mkdirSync(dirname(join(target, path)), { recursive: true });
+        copyFileSync(join(source, path), join(target, path));
       }
     } else {
       mkdirSync(dirname(target), { recursive: true });
