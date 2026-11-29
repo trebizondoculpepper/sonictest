@@ -12,6 +12,8 @@ import { rooms } from "../rooms";
 import { sceneOneBlocking } from "../scenes/scene-one.blocking";
 import type { PlaceholderCue } from "../screenplay/cues";
 import { compileSceneOne } from "./scene-one";
+import { signpostClips } from "../objects/signpost";
+import { sampleClip, TICKS_PER_SECOND } from "../animation/clip";
 import { marioSheetUrl } from "../sprites/mario-sheet";
 import { resolveMark } from "../sets/marks";
 import { greenHillDay } from "../sets/green-hill-day";
@@ -209,6 +211,39 @@ describe("Dev Four", () => {
     const sonicSpot = resolveMark(set, "left-spot").x;
     expect(signpost!.position.x).toBeLessThan(sonicSpot);
     expect(signpost!.position.x).toBeGreaterThan(resolveMark(set, "mario-stop").x);
+  });
+
+  it('spins the signpost to Sonic\'s V-sign before "this?" and holds it through the line', () => {
+    const owned = actorBehaviours(sceneOneCast);
+    try {
+      const sign = (frame: number) =>
+        evaluateScene(cues, openings, frame, owned.behaviours).actors.get("signpost")!;
+      const line = beats["sonic-this"].start;
+      const spin = beats["signpost-spins"].start;
+      expect(sign(spin - 1).cycle).toBe("eggman");
+      expect(sign(spin).cycle).toBe("spin");
+      const clip = signpostClips.find(({ name }) => name === "spin")!;
+      const sonicFace = signpostClips.find(({ name }) => name === "sonic")!.frames[0].rect;
+      const shown = (frame: number) => {
+        const { cycle, tick } = sign(frame);
+        const source = signpostClips.find(({ name }) => name === cycle)!;
+        return sampleClip(source, tick, TICKS_PER_SECOND).frame.rect;
+      };
+      // The V-sign is up on the line's first frame and stays for the rest of the scene.
+      for (const frame of [line, line + 20, line + 400, 5000])
+        expect(shown(frame)).toEqual(sonicFace);
+      const eggmanFace = signpostClips.find(({ name }) => name === "eggman")!.frames[0].rect;
+      expect(shown(spin)).toEqual(eggmanFace);
+      expect(clip.loop).toBe(false);
+      // The officer stands at 55%.
+      const set = { ...greenHillDay, marks: { ...greenHillDay.marks, ...sceneOneBlocking.marks } };
+      expect(
+        evaluateScene(cues, openings, line, owned.behaviours).actors.get("police-officer")
+          ?.position,
+      ).toEqual(resolveMark(set, "officer-stop"));
+    } finally {
+      owned.dispose();
+    }
   });
 
   it("captions an offscreen line as a subtitle with its speaker", () => {

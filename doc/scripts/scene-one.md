@@ -73,11 +73,11 @@ It's a slogan about running.
 **POLICE OFFICER** {#officer-sign}
 
 Again, that's your interpretation. And the intollerant sign you made with your hand?
-
+[SIGNPOST gestures.] {#signpost-spins}
 **SONIC** {#sonic-this}
 
 this?
-
+[SIGNPOST freezes.] {#signpost-holds-v-sign}
 [SONIC gestures.] {#sonic-holds-v-sign}
 
 **POLICE OFFICER** {#officer-pushing}

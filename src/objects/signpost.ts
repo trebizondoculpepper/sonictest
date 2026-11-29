@@ -62,6 +62,8 @@ export const signpost: ObjectDefinition = {
   label: "Goal signpost (local)",
   traits: [
     { trait: "animation-clips", settings: { sheet: commonObjectsSheet, clips: signpostClips } },
+    // Scenes cue the spin as a gesture.
+    { trait: "gesture", settings: {} },
     { trait: "screenplay-names", settings: { names: ["Signpost", "Goal post", "Sign"] } },
   ],
 };
