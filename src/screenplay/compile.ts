@@ -89,6 +89,7 @@ const timingChecks: Record<string, (entry: Entry) => string | undefined> = {
   exit: (entry) => moveTiming(entry),
   dialogue: (entry) => holdTiming(entry),
   gesture: (entry) => holdTiming(entry),
+  hold: (entry) => holdTiming(entry),
 };
 
 function holdTiming(entry: Entry) {

@@ -71,6 +71,21 @@ describe("the loading gag", () => {
     expect(scene(pickup.start - 1).actors.get("seal")?.position).toEqual(mark("rocky-stop"));
   });
 
+  it("reports a hold that lasts no frames before playback", () => {
+    const { result: held } = compileRehearsalScene({
+      ...loadingGag,
+      blocking: {
+        ...loadingGagBlocking,
+        beats: {
+          ...loadingGagBlocking.beats,
+          "robotnik-picks-up-rocky": { start: 204, hold: 0, target: "seal" },
+        },
+      },
+    });
+    if (held.ok) throw new Error("a zero-frame hold must not compile");
+    expect(held.diagnostics.map(({ message }) => message).join("\n")).toMatch(/at least 1 frame/);
+  });
+
   it("captions the missing turn and loading poses while Robotnik tinkers, and Rocky cries for help", () => {
     const turn = beats["robotnik-turns-away"].start;
     const texts = scene(turn)

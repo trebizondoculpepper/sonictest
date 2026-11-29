@@ -377,22 +377,14 @@ export function evaluateScene(
     const pose = actorPoseAt(cues, actor, frame, opening, behaviours.get(actor));
     if (pose) actors.set(actor, pose);
   }
-  // A carried actor is placed at its carrier's hand anchor, mirrored to the way the carrier faces.
+  // A carried actor goes where its carrier's Hold trait puts it.
   for (const cue of cues) {
-    if (cue.type !== "hold" || frame < cue.start || frame >= cue.end) continue;
+    if (cue.type !== "hold") continue;
     const carrier = actors.get(cue.actor);
     const carried = actors.get(cue.target);
-    const anchor = behaviours.get(cue.actor)?.hold?.anchor;
-    if (!carrier || !carried || !anchor) continue;
-    const forward = carrier.facing === "left" ? -anchor.forward : anchor.forward;
-    actors.set(cue.target, {
-      ...carried,
-      position: {
-        x: carrier.position.x + forward,
-        y: carrier.position.y + anchor.up,
-        z: carrier.position.z + 0.01,
-      },
-    });
+    if (!carrier || !carried) continue;
+    const position = behaviours.get(cue.actor)?.hold?.sample(cue, frame, carrier);
+    if (position) actors.set(cue.target, { ...carried, position });
   }
   const captions = cues.flatMap((cue) => {
     const rule = timingRules.get(cue.type);
