@@ -1,7 +1,7 @@
 import { hasBadCopPack } from "../sprites/bad-cop-pack";
 import type { ObjectDefinition } from "../traits/host";
 import { badCop } from "./bad-cop";
-import { buzzBomber, motobug } from "./badniks";
+import { buzzBomber, caterkiller, motobug } from "./badniks";
 import { badniksSheetUrl } from "../sprites/badniks-sheet";
 import { animalsSheetUrl } from "../sprites/animals-sheet";
 import { marioSheetUrl } from "../sprites/mario-sheet";
@@ -18,7 +18,7 @@ export const publicObjectDefinitions: readonly ObjectDefinition[] = [sonic, robo
 
 /** Objects whose assets are local-only; listed only when the asset is present. */
 const localObjectDefinitions: readonly ObjectDefinition[] = [
-  ...(badniksSheetUrl ? [motobug, buzzBomber] : []),
+  ...(badniksSheetUrl ? [motobug, buzzBomber, caterkiller] : []),
   ...(animalsSheetUrl ? [rabbit, squirrel, mouseStandIn, bird, chicken, penguin, seal] : []),
   ...(marioSheetUrl ? [mario] : []),
   ...(paperMarioExtrasUrl ? [impactStars] : []),
@@ -52,6 +52,7 @@ export const devOneCatalogue: readonly ObjectDefinition[] = auditionCatalogue([
   { definition: waterfall, available: true },
   { definition: motobug, available: Boolean(badniksSheetUrl) },
   { definition: buzzBomber, available: Boolean(badniksSheetUrl) },
+  { definition: caterkiller, available: Boolean(badniksSheetUrl) },
   ...[rabbit, squirrel, mouseStandIn, bird, chicken, penguin, seal].map((definition) => ({
     definition,
     available: Boolean(animalsSheetUrl),

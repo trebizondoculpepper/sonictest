@@ -7,6 +7,8 @@ import { CLIP_PLAYER, type ClipPlayer } from "../traits/animation-clips";
 import { ObjectInstance } from "../traits/host";
 import { burstStrip } from "../traits/particle-burst";
 import { burstAt, type BurstSettings } from "./particle-burst";
+import { sampleClip } from "../animation/clip";
+import { Playhead } from "../preview/playhead";
 
 const ring: BurstSettings = {
   count: 4,
@@ -82,6 +84,23 @@ describe("impact stars", () => {
   it("is in Dev One only with its local sheet", () => {
     expect(objectDefinitions.includes(impactStars)).toBe(Boolean(paperMarioExtrasUrl));
     expect(devOneCatalogue.includes(impactStars)).toBe(Boolean(paperMarioExtrasUrl));
+  });
+
+  it("steps and plays through every burst frame at 24 fps, in order, with no skips", () => {
+    const instance = new ObjectInstance(impactStars, objectTraitRegistry());
+    instance.invoke("burst");
+    const clip = instance.capability<ClipPlayer>(CLIP_PLAYER)!.active()!;
+    const frames = impactStarsSettings.burst.duration + 1;
+    const playhead = new Playhead(clip);
+    const stepped = Array.from({ length: frames }, () => {
+      const { index } = playhead.sample();
+      playhead.step(1);
+      return index;
+    });
+    expect(stepped).toEqual(Array.from({ length: frames }, (_, i) => i));
+    const sampled = Array.from({ length: frames + 3 }, (_, f) => sampleClip(clip, f, 24).index);
+    expect(sampled).toEqual([...stepped, frames - 1, frames - 1, frames - 1]);
+    instance.dispose();
   });
 
   it("plays its burst once, frame by frame, and holds the cleared frame", () => {
