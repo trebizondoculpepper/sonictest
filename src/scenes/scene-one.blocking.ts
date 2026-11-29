@@ -266,10 +266,15 @@ export const sceneOneBlocking: SceneBlocking = {
     // burst of rings from where he stands; they bounce and despawn after four seconds.
     "sonic-hands-rings": { at: FIRST_FINE }, // line 173
     "sonic-pays-first-fine": { at: FIRST_FINE, amount: 32 },
+    // Just after the first payment, one short pass of Robotnik's Tinkering. It shows his back with
+    // his hands busy, which doesn't read as pocketing in the wide shot, so it stands in.
     "robotnik-pockets": {
-      pending: "Needs a pocket gesture.",
-      start: 4737,
-      end: 4761,
+      start: FIRST_FINE + 6,
+      hold: 24,
+      cycle: "tinkering",
+      standIn:
+        "Robotnik pockets the rings. Tinkering stands in; needs a small front-facing pocketing pose (hand to coat pocket), or rings moving into his hand.",
+      standInHold: 24,
     }, // line 173
     "robotnik-come-here": { start: 4785, hold: 69 }, // line 177
     "sonic-good-luck": { start: 4914, hold: 96 }, // line 183
