@@ -2,6 +2,15 @@
 
 This project stages a scripted comedy sketch with 2D sprites in a Three.js world. Three.js produces the shots. DaVinci Resolve is where the final cut, voiceover, and mix happen. These principles guide changes to the prototype.
 
+## Automatic Codex code review
+
+**Architectural conformance is the primary review criterion.** For every code change, trace the changed behavior to the applicable principles in this file. Report concrete violations introduced or extended by the diff even if the feature works and checks pass.
+
+- **Behavior ownership.** Flag behavior selected by object identity, object kind, or mode, including identity-keyed tables and conditional attachment of traits. Object definitions declare their configured traits. Controllers cue those capabilities. The entry point wires the system together.
+- **Dev modes follow the same rule.** Dev One and its preview objects compose traits. Pickers, action selection, and playback controls bring their own behavior and configuration as reusable traits. The action chooser discovers the selected object's capabilities. Preview playback uses the same frame evaluator as Performance Mode.
+- **Frame evaluation and dependency boundaries.** Flag authored motion or effects whose result depends on browser time, playback history, or preview-only logic. Script handlers compile directions into typed cues. Technical services apply requests through narrow interfaces, and the browser-based Three.js renderer draws the evaluated state.
+- **Actionable findings.** Cite the relevant principle and changed line, explain the concrete effect, and suggest where the behavior should live. If a change intentionally revises an architectural principle, require the proposed decision to be documented explicitly for maintainer review. Assess correctness and regressions as part of the same review.
+
 ## Golden rule
 
 **No special cases. No if/else chains.** Dispatch behavior through configured traits or registered handlers. Object IDs are for references and lookup. Branching on names, IDs, kinds, or scene labels to select behavior violates this rule, including through identity-keyed side tables. When a shot needs a new behavior, define a reusable trait or handler and configure it on the object that needs it. Ordinary guards for invalid input or missing resources are allowed.
