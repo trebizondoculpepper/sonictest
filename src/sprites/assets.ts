@@ -4,6 +4,7 @@ import type { Pixels } from "./isolate";
 import { badCopStrip, hasBadCopPack } from "./bad-cop-pack";
 import { animalsSheetUrl } from "./animals-sheet";
 import { badniksSheetUrl } from "./badniks-sheet";
+import { marioSheetUrl } from "./mario-sheet";
 
 /** Decode an image file into pixels. */
 async function imagePixels(url: string): Promise<Pixels> {
@@ -27,4 +28,5 @@ export const sheetSources: ReadonlyMap<string, () => Promise<Pixels>> = new Map(
   ...(hasBadCopPack ? [["bad-cop", badCopStrip] as const] : []),
   ...(badniksSheetUrl ? [["badniks", image(badniksSheetUrl)] as const] : []),
   ...(animalsSheetUrl ? [["animals", image(animalsSheetUrl)] as const] : []),
+  ...(marioSheetUrl ? [["mario", image(marioSheetUrl)] as const] : []),
 ]);
