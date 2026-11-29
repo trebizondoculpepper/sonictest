@@ -140,8 +140,17 @@ describe("Dev Four", () => {
         const lifted = actorsAt(release.start + 8).get("rabbit")!;
         expect(lifted.position.x).toBe(takeoff.position.x);
         expect(lifted.position.y).toBeGreaterThan(takeoff.position.y);
-        expect(at(release.start + 12)).toEqual(
-          expect.arrayContaining([expect.objectContaining({ speaker: "[STAND-IN]" })]),
+        // Pocky tumbles in his freed pose through the pop, then hops in the usual way.
+        expect(lifted).toMatchObject({ cycle: "freed" });
+        expect(lifted.rotation).toBeLessThan(0);
+        expect(actorsAt(release.start + 16).get("rabbit")?.rotation).toBeUndefined();
+        expect(at(release.start + 12).map(({ speaker }) => speaker)).not.toContain("[STAND-IN]");
+        const session = new PerformanceSession(cues, openings, "wide", ownedActors.behaviours);
+        session.seek(release.start + 2);
+        session.run("toggle-play");
+        session.advance(0.25);
+        expect(session.state()).toEqual(
+          evaluateScene(cues, openings, session.frame, ownedActors.behaviours),
         );
         expect(actorsAt(beats["rabbit-free"].start).has("rabbit")).toBe(true);
       } else {

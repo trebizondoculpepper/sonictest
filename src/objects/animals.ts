@@ -144,6 +144,8 @@ export const rabbit: ObjectDefinition = {
         },
       },
     },
+    // He tumbles once in his freed pose through the release pop, then hops away.
+    { trait: "tumble", settings: { clip: "freed", frames: 16, turns: 1 } },
     { trait: "screenplay-names", settings: { names: ["Rabbit", "Pocky"] } },
   ],
 };
