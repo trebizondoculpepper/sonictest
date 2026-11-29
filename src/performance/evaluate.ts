@@ -187,10 +187,24 @@ export function actorPoseAt(
     .sort((a, b) => a.at - b.at);
   const events = started.filter(({ rule }) => !rule.overlay);
   const overlays = started.filter(({ rule }) => rule.overlay);
+  // The latest overlay (a gesture) started by `at` that is still showing then, if any, shown
+  // over the state. Overlays started before `since` are already part of a held pose.
+  const showOverlay = (at: Frame, since: Frame) => {
+    for (const overlay of overlays.toReversed()) {
+      if (overlay.at > at) continue;
+      if (overlay.at < since) return;
+      const shown = overlay.rule.overlay!(overlay.cue, at, behaviours);
+      if (!shown) continue;
+      Object.assign(state, shown);
+      state.heldTick = undefined;
+      return;
+    }
+  };
   // A cue that decides the whole pose (an escape) is evaluated up to the next cue, which then
   // either holds that pose (a freeze) or takes over from the usual state.
   let decided: ActorPose | null | undefined;
-  events.forEach(({ cue, rule }, index) => {
+  let lastHold = -Infinity;
+  events.forEach(({ cue, rule, at }, index) => {
     const until = Math.min(index + 1 < events.length ? events[index + 1].at : frame, frame);
     const pose = rule.pose?.(cue, until, behaviours);
     if (pose !== undefined) {
@@ -199,23 +213,17 @@ export function actorPoseAt(
     }
     if (decided !== undefined && rule.holdsDecidedPose) return;
     decided = undefined;
+    // A held pose (a freeze) holds whatever is showing at its frame, including a gesture.
+    if (rule.holdsDecidedPose) {
+      showOverlay(at, lastHold);
+      lastHold = at;
+    }
     rule.begin(cue, state);
     rule.settle?.(cue, state, until, opening.cycle, behaviours);
   });
   if (decided !== undefined) return decided ?? undefined;
   // The latest active overlay shows its pose, unless a held pose (a freeze) began after it.
-  const lastHold = Math.max(
-    -Infinity,
-    ...events.filter(({ rule }) => rule.holdsDecidedPose).map(({ at }) => at),
-  );
-  for (const { cue, rule, at } of overlays.toReversed()) {
-    if (at < lastHold) break;
-    const shown = rule.overlay!(cue, frame, behaviours);
-    if (!shown) continue;
-    Object.assign(state, shown);
-    state.heldTick = undefined;
-    break;
-  }
+  showOverlay(frame, lastHold);
   const position = positionAt(cues, actor, frame, opening.position, behaviours);
   if (!position) return undefined;
   return { position, facing: state.facing, cycle: state.cycle, tick: ticksAt(state, frame) };

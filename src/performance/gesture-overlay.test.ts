@@ -1,0 +1,38 @@
+import { describe, expect, it } from "vitest";
+import type { Cue } from "../screenplay/cues";
+import { gesture, type GesturePlayer } from "../traits/gesture";
+import { actorPoseAt } from "./evaluate";
+
+const source = { file: "scene.md", line: 1, text: "" };
+const opening = { position: { x: 0, y: 0, z: 0 }, cycle: "idle", facing: "right" as const };
+const player = gesture.mount({}, undefined).capabilities!.gesture as GesturePlayer;
+const behaviours = { gesture: player };
+
+const spin: Cue = {
+  type: "gesture",
+  source,
+  beat: "spin",
+  actor: "sonic",
+  start: 10,
+  end: 30,
+  cycle: "spin",
+};
+const freeze: Cue = { type: "freeze", source, beat: "freeze", actor: "sonic", at: 20 };
+const pose = (cues: Cue[], frame: number) =>
+  actorPoseAt(cues, "sonic", frame, opening, behaviours)!;
+
+describe("gestures over the blocking", () => {
+  it("show the gesture while it plays, then the blocking pose again", () => {
+    expect(pose([spin], 9).cycle).toBe("idle");
+    expect(pose([spin], 10).cycle).toBe("spin");
+    expect(pose([spin], 29).cycle).toBe("spin");
+    expect(pose([spin], 30).cycle).toBe("idle");
+  });
+
+  it("let a freeze during a gesture hold the gesture's pose at the freeze frame", () => {
+    const atFreeze = pose([spin, freeze], 20);
+    expect(atFreeze.cycle).toBe("spin");
+    expect(pose([spin, freeze], 19).cycle).toBe("spin");
+    for (const frame of [25, 30, 60]) expect(pose([spin, freeze], frame)).toEqual(atFreeze);
+  });
+});
