@@ -76,7 +76,8 @@ export class ObjectInstance {
   ) {
     try {
       for (const { trait, settings } of definition.traits) {
-        this.#attachments.push(registry.resolve(trait).mount(settings));
+        // Settings are plain data; each attachment gets its own copy to own and mutate.
+        this.#attachments.push(registry.resolve(trait).mount(structuredClone(settings)));
       }
       this.#owners();
     } catch (error) {
@@ -105,8 +106,18 @@ export class ObjectInstance {
   dispose() {
     if (this.#disposed) return;
     this.#disposed = true;
-    for (const attachment of this.#attachments.reverse()) attachment.dispose?.();
+    const errors: unknown[] = [];
+    for (const attachment of this.#attachments.reverse()) {
+      try {
+        attachment.dispose?.();
+      } catch (error) {
+        errors.push(error);
+      }
+    }
     this.#attachments.length = 0;
+    if (errors.length > 0) {
+      throw new AggregateError(errors, `Disposing "${this.definition.id}" failed.`);
+    }
   }
 
   get disposed() {

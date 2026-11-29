@@ -112,4 +112,58 @@ describe("trait host", () => {
         ),
     ).toThrow(/publishes action "idle" twice/);
   });
+
+  it("gives each attachment its own copy of the settings", () => {
+    const seen: { clips: string[] }[] = [];
+    const registry = new TraitRegistry().register<{ clips: string[] }>({
+      type: "mutating",
+      mount: (settings) => {
+        seen.push(settings);
+        settings.clips.push("changed");
+        return {};
+      },
+    });
+    const definition: ObjectDefinition = {
+      id: "m",
+      label: "M",
+      traits: [{ trait: "mutating", settings: { clips: ["idle"] } }],
+    };
+    new ObjectInstance(definition, registry);
+    new ObjectInstance(definition, registry);
+
+    expect(seen.map(({ clips }) => clips)).toEqual([
+      ["idle", "changed"],
+      ["idle", "changed"],
+    ]);
+    expect(definition.traits[0].settings).toEqual({ clips: ["idle"] });
+  });
+
+  it("finishes disposing every attachment when one cleanup throws", () => {
+    const events: string[] = [];
+    const registry = new TraitRegistry()
+      .register<null>({ type: "a", mount: () => ({ dispose: () => events.push("dispose a") }) })
+      .register<null>({
+        type: "b",
+        mount: () => ({
+          dispose: () => {
+            throw new Error("b failed");
+          },
+        }),
+      });
+    const instance = new ObjectInstance(
+      {
+        id: "x",
+        label: "X",
+        traits: [
+          { trait: "a", settings: null },
+          { trait: "b", settings: null },
+        ],
+      },
+      registry,
+    );
+
+    expect(() => instance.dispose()).toThrow(AggregateError);
+    expect(events).toEqual(["dispose a"]);
+    expect(instance.disposed).toBe(true);
+  });
 });
