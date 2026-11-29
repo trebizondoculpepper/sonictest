@@ -303,7 +303,7 @@ describe("Paper Mario (local sheet)", async () => {
 
   it("offers a held standing pose and a looping three-frame walk through its clips", () => {
     const actions = new ObjectInstance(mario, objectTraitRegistry()).actions();
-    expect(actions.map(({ name }) => name)).toEqual(["idle", "walk", "fall-over"]);
+    expect(actions.map(({ name }) => name)).toEqual(["idle", "walk", "hurt", "fall-over"]);
     const [idle, walk] = marioClips;
     expect([idle.loop, idle.frames.length]).toEqual([false, 1]);
     expect([walk.loop, walk.frames.length]).toEqual([true, 3]);
@@ -317,6 +317,7 @@ describe("Paper Mario (local sheet)", async () => {
     expect(preview.actions().map(({ label }) => label)).toEqual([
       "Standing (held)",
       "Walk",
+      "Hurt",
       "Fall Over",
     ]);
     preview.selectAction("walk");
@@ -326,6 +327,22 @@ describe("Paper Mario (local sheet)", async () => {
       return index;
     });
     expect(frames).toEqual([0, 1, 2, 0]);
+  });
+
+  it("recoils once with Hurt and holds the stunned pose, independently of Fall Over", () => {
+    const hurt = marioClips.find(({ name }) => name === "hurt")!;
+    expect(hurt.loop).toBe(false);
+    const ticks = hurt.frames.reduce((sum, { ticks }) => sum + ticks, 0);
+    expect(sampleClip(hurt, 0, TICKS_PER_SECOND).index).toBe(0);
+    expect(sampleClip(hurt, ticks * 5, TICKS_PER_SECOND).index).toBe(1);
+    for (const frame of hurt.frames) expect(frame.ground).toBe(211);
+    const preview = session();
+    preview.selectObject(devOneCatalogue.indexOf(mario));
+    preview.selectAction("hurt");
+    preview.run("next-frame");
+    expect(preview.playhead!.sample().index).toBe(1);
+    preview.run("next-frame");
+    expect(preview.playhead!.sample().index).toBe(1);
   });
 
   it("falls over once and holds the fallen frame on the floor until another cue", () => {
@@ -341,7 +358,7 @@ describe("Paper Mario (local sheet)", async () => {
   });
 
   it("keeps the standing and walk frames the same size on the same ground, so the walk doesn't slide", () => {
-    for (const clip of marioClips.filter(({ name }) => name !== "fall-over")) {
+    for (const clip of marioClips.filter(({ name }) => name === "idle" || name === "walk")) {
       expect(clip.baseline).toBe(74);
       for (const { rect } of clip.frames)
         expect([rect.y, rect.width, rect.height]).toEqual([20, 32, 56]);
