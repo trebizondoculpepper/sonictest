@@ -3,7 +3,7 @@ import { caterkiller } from "../objects/badniks";
 import { publicObjectDefinitions } from "../objects";
 import { badCop } from "../objects/bad-cop";
 import { actorBehaviours, actorCapabilities } from "../objects/actors";
-import { rabbit } from "../objects/animals";
+import { rabbit, seal } from "../objects/animals";
 import { castFromDefinitions } from "../objects/cast";
 import { evaluateScene } from "../performance/evaluate";
 import { devTwoBlocking } from "../scenes/dev-two.blocking";
@@ -16,8 +16,8 @@ import { devTwoRoom } from "./room";
 import { CommandBoard, RehearsalStage } from "./session";
 import { registerRehearsalTraits, type RehearsalContext } from "./traits";
 
-// The rabbit's definition doesn't depend on the local sheet, so these run everywhere.
-const definitions = [...publicObjectDefinitions, badCop, caterkiller, rabbit];
+// The animals' definitions don't depend on the sheet being present, so these run everywhere.
+const definitions = [...publicObjectDefinitions, badCop, caterkiller, rabbit, seal];
 const behaviours = actorBehaviours(definitions).behaviours;
 const compile = () =>
   compileRehearsal(
@@ -66,6 +66,41 @@ describe("Dev Two escapes", () => {
     expect([rising.cycle, rising.tick, rising.facing]).toEqual(["hop", 0, "right"]);
     step(8);
     expect(stage.state().actors.get("rabbit")!.cycle).toBe("hop");
+  });
+
+  it("lets Rocky flop away to either side from the release mark in his own poses", () => {
+    const { moves, stage, board, step } = rehearsal();
+    expect([...moves.get("seal")!.moves.keys()]).toEqual(["escapeLeft", "escapeRight"]);
+    for (const [move, direction] of [
+      ["escapeLeft", -1],
+      ["escapeRight", 1],
+    ] as const) {
+      board.get(`${move}:seal`)!.run();
+      step(1);
+      const start = stage.state().actors.get("seal")!;
+      expect(start.position.x).toBe(inspection.x);
+      step(40);
+      const away = stage.state().actors.get("seal")!;
+      expect(away.cycle).toBe("hop");
+      expect(Math.sign(away.position.x - inspection.x)).toBe(direction);
+      expect(away.facing).toBe(direction < 0 ? "left" : "right");
+      step(400);
+      expect(stage.state().actors.has("seal")).toBe(false);
+    }
+  });
+
+  it("gives Rocky lower, shorter flops than Pocky's hops", () => {
+    const { moves } = rehearsal();
+    const peak = (actor: string) => {
+      const cue = moves.get(actor)!.moves.get("escapeRight") as EscapeCue;
+      const escape = behaviours.get(actor)!.escape!;
+      const heights = Array.from(
+        { length: 40 },
+        (_, f) => escape.sample(cue, cue.start + 20 + f).position.y,
+      );
+      return Math.max(...heights) - inspection.y;
+    };
+    expect(peak("seal")).toBeLessThan(peak("rabbit"));
   });
 
   it("holds the release spot for one actor at a time, then leaves the rabbit offstage", () => {

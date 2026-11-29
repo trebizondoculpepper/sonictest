@@ -179,5 +179,31 @@ export const bird: ObjectDefinition = {
 };
 export const chicken = animal("chicken", "Chicken: Cucky (local)", chickenClips);
 export const penguin = animal("penguin", "Penguin: Pecky (local)", penguinClips);
-export const seal = animal("seal", "Seal: Rocky (local)", sealClips);
+/** Rocky's escape: the same release pop, then low, shorter flops, the way a seal humps along. */
+export const sealEscape: EscapeMovementSettings = {
+  pop: { height: 1.2, frames: 14 },
+  hop: { height: 0.25, frames: 8, distance: 0.6 },
+};
+
+/** Rocky the seal: his clips, a ground escape, and the poses that escape uses. */
+export const seal: ObjectDefinition = {
+  id: "seal",
+  label: "Seal: Rocky (local)",
+  traits: [
+    { trait: "animation-clips", settings: { sheet: animalsSheet, clips: sealClips } },
+    { trait: "escape-movement", settings: sealEscape },
+    // Released in the freed pose; the hop's first frame rising, its second landing.
+    {
+      trait: "escape-animation",
+      settings: {
+        poses: {
+          waiting: { clip: "freed", tick: 0 },
+          rising: { clip: "hop", tick: 0 },
+          falling: { clip: "hop", tick: 8 },
+        },
+      },
+    },
+    { trait: "screenplay-names", settings: { names: ["Seal", "Rocky"] } },
+  ],
+};
 export const mouseStandIn = animal("mouse-stand-in", "Picky the Pig (local)", mouseStandInClips);
