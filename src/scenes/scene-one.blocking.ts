@@ -87,9 +87,8 @@ export const sceneOneBlocking: SceneBlocking = {
       {
         release: "badnik-impact",
         exit: "stage-right",
+        // Pocky's Tumble trait spins him once in his freed pose through the pop.
         start: 96,
-        standInHold: 24,
-        standIn: "Rabbit pops free and hops away; tumble pose pending.",
       },
       {
         pending: "Rabbit pops free from Motobug and escapes. Local rabbit artwork unavailable.",

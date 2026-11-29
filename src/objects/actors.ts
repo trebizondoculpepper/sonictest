@@ -1,3 +1,4 @@
+import { TUMBLE, type Tumbler } from "../traits/tumble";
 import type { ActorCapabilities } from "../screenplay/compile";
 import { ObjectInstance, type ObjectDefinition } from "../traits/host";
 import { objectTraitRegistry } from "./traits";
@@ -51,6 +52,7 @@ export function actorBehaviours(definitions: readonly ObjectDefinition[]): Owned
           gesture: instance.capability<GesturePlayer>(GESTURE),
           escape: instance.capability<EscapeTrajectory>(ESCAPE_MOVEMENT),
           escapePose: instance.capability<EscapeAnimator>(ESCAPE_ANIMATION),
+          tumble: instance.capability<Tumbler>(TUMBLE),
           scatter: instance.capability<Scatterer>(SCATTER),
           releases: instance.capability<Releases>(RELEASES),
           ringBalance: instance.capability<RingBalance>(RING_BALANCE),

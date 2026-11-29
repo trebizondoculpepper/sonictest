@@ -1,3 +1,4 @@
+import { tumble } from "../traits/tumble";
 import { animationClips } from "../traits/animation-clips";
 import { TraitRegistry } from "../traits/host";
 import { screenplayNames } from "../traits/screenplay-names";
@@ -22,6 +23,7 @@ export function objectTraitRegistry() {
     .register(fallingWaterPreview)
     .register(escapeMovement)
     .register(escapeAnimation)
+    .register(tumble)
     .register(gesture)
     .register(turnTrait)
     .register(scatter)

@@ -17,6 +17,7 @@ import type {
 import { positionAt } from "../screenplay/evaluate";
 import type { EscapeAnimator } from "../traits/escape-animation";
 import type { EscapeTrajectory } from "../traits/escape-movement";
+import type { Tumbler } from "../traits/tumble";
 
 import type { GesturePlayer } from "../traits/gesture";
 import type { Scatterer } from "../traits/scatter";
@@ -37,6 +38,8 @@ export interface ActorPose {
   readonly cycle: string;
   /** Ticks (60 Hz) into the cycle, for sampleClip. */
   readonly tick: number;
+  /** Radians counter-clockwise about the sprite's centre, while a trait spins it. */
+  readonly rotation?: number;
 }
 
 export interface Caption {
@@ -111,6 +114,8 @@ export interface ActorBehaviours {
   readonly releases?: Releases;
   readonly escape?: EscapeTrajectory;
   readonly escapePose?: EscapeAnimator;
+  /** For an object that spins as it is released. */
+  readonly tumble?: Tumbler;
 }
 
 /** How each kind of cue changes an actor's pose, by cue type. Dialogue has no pose rule. */
@@ -176,16 +181,23 @@ const moveRule: PoseRule = {
   },
 };
 
-/** An escape: the actor's Escape Movement places it and its Escape Animation poses it. */
+/**
+ * An escape: the actor's Escape Movement places it and its Escape Animation poses it. An actor
+ * with a Tumble trait spins in its tumble pose for the first frames of the release.
+ */
 const escapeRule: PoseRule = {
   at: (cue) => (cue as EscapeCue).start,
   begin: () => {},
-  pose: (cue, frame, { escape, escapePose }) => {
+  pose: (cue, frame, { escape, escapePose, tumble }) => {
     if (!escape || !escapePose) return undefined;
-    const sample = escape.sample(cue as EscapeCue, frame);
+    const escapeCue = cue as EscapeCue;
+    const sample = escape.sample(escapeCue, frame);
     if (sample.phase === "gone") return null;
+    const { position, facing } = sample;
+    const rotation = tumble?.sample(frame - escapeCue.start, facing);
+    if (rotation !== undefined) return { position, facing, cycle: tumble!.clip, tick: 0, rotation };
     const { clip, tick } = escapePose.pose(sample);
-    return { position: sample.position, facing: sample.facing, cycle: clip, tick };
+    return { position, facing, cycle: clip, tick };
   },
 };
 
