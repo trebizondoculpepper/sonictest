@@ -19,6 +19,11 @@ export interface RehearsalBlocking {
   readonly onstage: MarkName;
   readonly exits: { readonly left: MarkName; readonly right: MarkName };
   readonly actors: readonly RehearsalActor[];
+  /**
+   * The visible mark escapes are released from. Any actor whose traits declare Escape Movement
+   * and Escape Animation gets Escape Left and Escape Right.
+   */
+  readonly escapeRelease: MarkName;
 }
 
 /** Dev Two: entrances and exits for the cast. A fourth actor is one more entry. */
@@ -32,4 +37,5 @@ export const devTwoBlocking: RehearsalBlocking = {
     { actor: "robotnik", entrance: "stage-right", cycle: "walk", walkFrames: 72 },
     { actor: "police-officer", entrance: "stage-left", cycle: "walk", walkFrames: 54 },
   ],
+  escapeRelease: "inspection",
 };

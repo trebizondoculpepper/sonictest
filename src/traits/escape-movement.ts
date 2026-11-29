@@ -29,8 +29,14 @@ export interface EscapeSample {
   readonly progress: number;
 }
 
-/** Samples an escape cue at a frame; other traits on the object (such as Escape Animation) use it. */
-export type EscapeTrajectory = (cue: EscapeCue, frame: Frame) => EscapeSample;
+/**
+ * An object's escape path: where it is at a frame, and the frame it finishes. Other traits on
+ * the object (such as Escape Animation) and the scene controller use it.
+ */
+export interface EscapeTrajectory {
+  sample(cue: EscapeCue, frame: Frame): EscapeSample;
+  end(cue: EscapeCue): Frame;
+}
 export const ESCAPE_MOVEMENT = "escape-movement";
 
 /** Height of a ballistic arc at progress t (0 to 1). */
@@ -102,7 +108,10 @@ export function escapeEnd(settings: EscapeMovementSettings, cue: EscapeCue): Fra
 export const escapeMovement: TraitDefinition<EscapeMovementSettings> = {
   type: "escape-movement",
   mount(settings) {
-    const trajectory: EscapeTrajectory = (cue, frame) => sampleEscape(settings, cue, frame);
+    const trajectory: EscapeTrajectory = {
+      sample: (cue, frame) => sampleEscape(settings, cue, frame),
+      end: (cue) => escapeEnd(settings, cue),
+    };
     return { capabilities: { [ESCAPE_MOVEMENT]: trajectory } };
   },
 };
