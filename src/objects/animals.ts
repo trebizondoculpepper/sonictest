@@ -203,6 +203,7 @@ export const seal: ObjectDefinition = {
         },
       },
     },
+    { trait: "rest-pose", settings: { cycle: "freed" } },
     { trait: "screenplay-names", settings: { names: ["Seal", "Rocky"] } },
   ],
 };

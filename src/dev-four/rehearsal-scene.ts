@@ -42,9 +42,9 @@ export function compileRehearsalScene(scene: RehearsalScene) {
     actors: actorCapabilities(cast),
   });
   const set = { ...greenHillDay, marks: { ...greenHillDay.marks, ...blocking.marks } };
-  // Everyone in the cast starts offstage unless the blocking places them, resting in the clip
-  // the blocking names for them (idle by default). Built only once the scene compiles, since it
-  // resolves marks the compiler has checked.
+  // Everyone in the cast starts offstage unless the blocking places them; an actor's own Rest
+  // Pose trait decides what it holds while standing. Built only once the scene compiles, since
+  // it resolves marks the compiler has checked.
   if (!result.ok) return { result, openings: new Map<string, OpeningPose>() };
   const openings = new Map<string, OpeningPose>(
     cast.map(({ id }) => {
@@ -57,7 +57,7 @@ export function compileRehearsalScene(scene: RehearsalScene) {
               cycle: opening.cycle,
               facing: opening.facing,
             }
-          : { position: undefined, cycle: blocking.rest?.[id] ?? "idle", facing: "right" as const },
+          : { position: undefined, cycle: "idle", facing: "right" as const },
       ];
     }),
   );

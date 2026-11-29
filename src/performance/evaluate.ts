@@ -93,6 +93,8 @@ function shown(state: PoseState, frame: Frame) {
 /** What an actor's traits contribute to evaluation, looked up by capability by the caller. */
 export interface ActorBehaviours {
   readonly gesture?: GesturePlayer;
+  /** The clip the actor holds while standing, when it isn't the scene's default. */
+  readonly rest?: string;
   /** For a prop that can be released as a burst of copies. */
   readonly scatter?: Scatterer;
   readonly escape?: EscapeTrajectory;
@@ -210,8 +212,10 @@ export function actorPoseAt(
   opening: OpeningPose,
   behaviours: ActorBehaviours = {},
 ): ActorPose | undefined {
+  // The actor's own rest pose, when it declares one, replaces the default resting clip.
+  const rest = behaviours.rest ?? opening.cycle;
   const state: PoseState = {
-    cycle: opening.cycle,
+    cycle: opening.position ? opening.cycle : rest,
     since: 0,
     heldTick: undefined,
     facing: opening.facing,
@@ -271,7 +275,7 @@ export function actorPoseAt(
     if (decided !== undefined && rule.holdsDecidedPose) continue;
     decided = undefined;
     rule.begin(cue, state);
-    rule.settle?.(cue, state, until, opening.cycle, behaviours);
+    rule.settle?.(cue, state, until, rest, behaviours);
   }
   if (decided !== undefined) return decided ?? undefined;
   const position = positionAt(cues, actor, frame, opening.position, behaviours);

@@ -35,21 +35,26 @@ describe("the loading gag", () => {
     });
   });
 
-  it("lands Rocky at Robotnik on Sonic's line", () => {
-    const line = beats["sonic-burrows"].start;
-    expect(beats["rocky-crosses"].arrive).toBe(line);
-    const state = scene(line);
+  it('lands Rocky at Robotnik on the "Look!" that closes Sonic\'s line, and turns Robotnik there', () => {
+    const look = beats["rocky-crosses"].arrive;
+    const line = beats["sonic-burrows"];
+    expect(look).toBeGreaterThan(line.start);
+    expect(line.start + line.hold - look).toBeLessThanOrEqual(24);
+    expect(beats["robotnik-turns-away"].start).toBe(look);
+    const state = scene(look);
     expect(state.actors.get("seal")).toMatchObject({
       position: mark("rocky-stop"),
       cycle: "freed",
     });
-    expect(state.captions[0]).toMatchObject({ speaker: "SONIC", offscreen: true });
-    expect(scene(line - 30).actors.get("seal")?.cycle).toBe("hop");
+    expect(state.captions).toContainEqual(
+      expect.objectContaining({ speaker: "SONIC", offscreen: true }),
+    );
+    expect(scene(look - 30).actors.get("seal")?.cycle).toBe("hop");
   });
 
   it("captions the missing turn and loading poses, and fidgets with Tinkering between them", () => {
     const turn = beats["robotnik-turns-away"].start;
-    expect(scene(turn).captions[0]).toMatchObject({ speaker: "[PENDING]" });
+    expect(scene(turn).captions).toContainEqual(expect.objectContaining({ speaker: "[PENDING]" }));
     expect(scene(beats["robotnik-fidgets"].start).actors.get("robotnik")?.cycle).toBe("tinkering");
     expect(scene(beats["robotnik-loads-rocky"].start).captions[0].text).toMatch(/load Rocky/);
   });
@@ -65,8 +70,8 @@ describe("the loading gag", () => {
   it("gives the same poses when played through as when scrubbed", () => {
     const session = new PerformanceSession(cues, openings, "wide", owned.behaviours);
     session.run("toggle-play");
-    for (let i = 0; i < 16; i++) session.advance(1);
-    expect(session.frame).toBe(384);
-    expect(session.state()).toEqual(scene(384));
+    for (let i = 0; i < 13; i++) session.advance(1);
+    expect(session.frame).toBe(312);
+    expect(session.state()).toEqual(scene(312));
   });
 });

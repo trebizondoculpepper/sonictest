@@ -124,6 +124,7 @@ export const caterkiller: ObjectDefinition = {
   label: "Caterkiller (local)",
   traits: [
     { trait: "animation-clips", settings: { sheet: badniksSheet, clips: caterkillerClips } },
+    { trait: "rest-pose", settings: { cycle: "compact" } },
     { trait: "screenplay-names", settings: { names: ["Caterkiller", "Nal"] } },
   ],
 };
