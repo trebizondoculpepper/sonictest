@@ -14,13 +14,13 @@ const cue = (exitMark: "stage-left" | "stage-right"): EscapeCue => ({
   beat: "b",
   actor: "rabbit",
   start: 10,
-  releaseMark: "inspection",
+  releaseMark: "centre",
   exitMark,
-  release: resolveMark(greenHillDay, "inspection"),
+  release: resolveMark(greenHillDay, "centre"),
   exit: resolveMark(greenHillDay, exitMark),
 });
 const sample = (c: EscapeCue, frame: number) => sampleEscape(groundEscape, c, frame);
-const ground = resolveMark(greenHillDay, "inspection").y;
+const ground = resolveMark(greenHillDay, "centre").y;
 
 describe("Escape Movement", () => {
   it("waits at the release mark until its start frame", () => {

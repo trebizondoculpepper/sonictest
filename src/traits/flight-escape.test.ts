@@ -19,12 +19,12 @@ const cue = (exitMark: "stage-left" | "stage-right"): EscapeCue => ({
   beat: "b",
   actor: "bird",
   start: 0,
-  releaseMark: "inspection",
+  releaseMark: "centre",
   exitMark,
-  release: resolveMark(greenHillDay, "inspection"),
+  release: resolveMark(greenHillDay, "centre"),
   exit: resolveMark(greenHillDay, exitMark),
 });
-const ground = resolveMark(greenHillDay, "inspection").y;
+const ground = resolveMark(greenHillDay, "centre").y;
 const sample = (c: EscapeCue, frame: number) => sampleEscape(flightEscape, c, frame);
 
 describe("flight escape", () => {

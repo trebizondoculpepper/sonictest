@@ -16,6 +16,8 @@ import type { CastMember } from "../screenplay/types";
 /** An actor's rehearsable moves by name, compiled once and replayed at any frame. */
 export interface ActorMoves {
   readonly label: string;
+  /** The spot the actor holds while on stage or moving; one actor per spot. */
+  readonly mark: string;
   readonly moves: ReadonlyMap<string, Cue>;
 }
 
@@ -88,11 +90,15 @@ export function compileRehearsal(
       beat: SceneBlocking["beats"][string],
     ) => compileOne(entry.actor, name, file, direction, id, opening, beat);
     const walk = { start: 0, arrive: entry.walkFrames, cycle: entry.cycle };
-    const onstage = { mark: blocking.onstage, cycle: "idle", facing: "right" as const };
+    const onstage = {
+      mark: entry.mark,
+      cycle: "idle",
+      facing: entry.arrivalFacing ?? ("right" as const),
+    };
     const bringOn = scene("enters", "on", "offstage", {
       ...walk,
       from: entry.entrance,
-      to: blocking.onstage,
+      to: entry.mark,
       ...(entry.arrivalFacing ? { arrivalFacing: entry.arrivalFacing } : {}),
     });
     const sendOffLeft = scene("exits", "off-left", onstage, { ...walk, to: blocking.exits.left });
@@ -103,6 +109,7 @@ export function compileRehearsal(
     if (bringOn && sendOffLeft && sendOffRight) {
       moves.set(entry.actor, {
         label: name,
+        mark: entry.mark,
         moves: new Map([
           ["bringOn", bringOn],
           ["sendOffLeft", sendOffLeft],
@@ -141,6 +148,7 @@ export function compileRehearsal(
     const existing = moves.get(actor);
     moves.set(actor, {
       label: existing?.label ?? name,
+      mark: existing?.mark ?? blocking.escapeRelease,
       moves: new Map([...(existing?.moves ?? []), ["escapeLeft", left], ["escapeRight", right]]),
     });
   }

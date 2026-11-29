@@ -8,7 +8,7 @@ import { resolveMark } from "../sets/marks";
 // subtitle area because he is offstage. Frames are at 24 fps.
 
 const source = (line: number, text: string) => ({ file: "src/dev-three/fixture.ts", line, text });
-const inspection = resolveMark(greenHillDay, "inspection");
+const leftSpot = resolveMark(greenHillDay, "left-spot");
 const stageRight = resolveMark(greenHillDay, "stage-right");
 
 export const captionFixture: readonly Cue[] = [
@@ -43,9 +43,9 @@ export const captionFixture: readonly Cue[] = [
     actor: "sonic",
     start: 110,
     arrive: 170,
-    from: inspection,
+    from: leftSpot,
     to: stageRight,
-    fromMark: "inspection",
+    fromMark: "left-spot",
     toMark: "stage-right",
     cycle: "walk",
   },
@@ -64,5 +64,5 @@ export const captionFixture: readonly Cue[] = [
 ];
 
 export const captionFixtureOpenings: ReadonlyMap<string, OpeningPose> = new Map([
-  ["sonic", { position: inspection, cycle: "idle", facing: "right" }],
+  ["sonic", { position: leftSpot, cycle: "idle", facing: "right" }],
 ]);

@@ -42,7 +42,7 @@ Blocking is a TypeScript module under `src/scenes/`, typed by `SceneBlocking` in
 | Entrance | `from`, `to`, `start`, `arrive`, `cycle`, optional `arrivalFacing` | Walk from mark `from` to mark `to`, leaving on `start` and arriving on `arrive`. The authored arrival wins: speed comes from distance over time. |
 | Exit     | `to`, `start`, `arrive`, `cycle`                                   | Walk from the actor's current mark to `to`.                                                                                                      |
 
-Cue entries carry no `kind` field. The step definition a direction matches declares which shape it needs, and the compiler (#13) validates the entry against that shape. Marks are names only here. The set (#18) resolves them to positions, and a scene can use scene-specific marks such as `officer-stop`.
+Cue entries carry no `kind` field. The step definition a direction matches declares which shape it needs, and the compiler (#13) validates the entry against that shape. Marks are names only here. The set (#18) resolves them to positions. Green Hill Day has `stage-left` and `stage-right` just off each edge of the frame, and three default spots in the rough middle: `left-spot` (35%), `centre` (50%) and `right-spot` (65%). A scene can add its own marks in its blocking's `marks`.
 
 ## Two actors, one entrance
 
@@ -57,8 +57,8 @@ Officer.
 ```
 
 ```ts
-"officer-enters": { from: "stage-left", to: "officer-stop", start: 24, arrive: 72, cycle: "walk" },
-"robotnik-enters": { from: "stage-right", to: "robotnik-stop", start: 30, arrive: 102, cycle: "walk", arrivalFacing: "left" },
+"officer-enters": { from: "stage-right", to: "centre", start: 24, arrive: 72, cycle: "walk", arrivalFacing: "left" },
+"robotnik-enters": { from: "stage-right", to: "right-spot", start: 30, arrive: 102, cycle: "walk", arrivalFacing: "left" },
 ```
 
 The officer walks in from the left in two seconds. Robotnik walks in from the right in three seconds and ends facing left. Both use the same step definition, and only the data differs.

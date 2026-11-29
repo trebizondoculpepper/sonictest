@@ -43,7 +43,7 @@ function rehearsal() {
   return { stage, board, step, moves: result.moves };
 }
 
-const inspection = resolveMark(greenHillDay, "inspection");
+const inspection = resolveMark(greenHillDay, "centre");
 
 describe("Dev Two escapes", () => {
   it("compiles Escape Left and Escape Right for the rabbit", () => {
@@ -67,14 +67,16 @@ describe("Dev Two escapes", () => {
     expect(stage.state().actors.get("rabbit")!.cycle).toBe("hop");
   });
 
-  it("holds the stage for one actor at a time, then leaves the rabbit offstage", () => {
+  it("holds the release spot for one actor at a time, then leaves the rabbit offstage", () => {
     const { stage, board, step } = rehearsal();
     board.get("escapeLeft:rabbit")!.run();
-    expect(board.get("bringOn:sonic")!.enabled()).toBe(false);
+    // The rabbit is released at Centre, the officer's spot; Sonic's Left Spot stays free.
+    expect(board.get("bringOn:police-officer")!.enabled()).toBe(false);
+    expect(board.get("bringOn:sonic")!.enabled()).toBe(true);
     expect(board.get("escapeRight:rabbit")!.enabled()).toBe(false);
     step(200);
     expect(stage.state().actors.has("rabbit")).toBe(false);
-    expect(board.get("bringOn:sonic")!.enabled()).toBe(true);
+    expect(board.get("bringOn:police-officer")!.enabled()).toBe(true);
     expect(board.get("escapeRight:rabbit")!.enabled()).toBe(true);
   });
 
@@ -186,9 +188,9 @@ describe("Dev Two escapes", () => {
         set: "green-hill-day",
         camera: "wide",
         fps: 24,
-        opening: { rabbit: { mark: "inspection", cycle: "freed", facing: "right" } },
+        opening: { rabbit: { mark: "centre", cycle: "freed", facing: "right" } },
         beats: {
-          run: { release: "inspection", exit: "stage-right", start: 0 },
+          run: { release: "centre", exit: "stage-right", start: 0 },
           out: { to: "stage-left", start: 32, arrive: 80, cycle: "hop" },
         },
       },
