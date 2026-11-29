@@ -70,11 +70,13 @@ export function sampleClip(clip: Clip, frame: number, fps: number): ClipSample {
   if (clip.frames.length === 0) throw new Error(`Clip "${clip.name}" has no frames.`);
   if (!(fps > 0)) throw new Error(`Frame rate must be positive, got ${fps}.`);
   const total = clipTicks(clip);
-  const elapsed = Math.max(0, Math.floor((frame * TICKS_PER_SECOND) / fps + 1e-9));
+  // Ticks may be fractional (a 24 fps frame lasts 2.5 ticks), so frame boundaries are compared
+  // exactly; the small epsilon only absorbs floating-point error at a boundary.
+  const elapsed = Math.max(0, (frame * TICKS_PER_SECOND) / fps + 1e-9);
   const finished = !clip.loop && elapsed >= total;
-  let tick = clip.loop ? elapsed % total : Math.min(elapsed, total - 1);
+  let tick = clip.loop ? elapsed % total : elapsed;
   let index = 0;
-  while (tick >= clip.frames[index].ticks) {
+  while (index < clip.frames.length - 1 && tick >= clip.frames[index].ticks) {
     tick -= clip.frames[index].ticks;
     index += 1;
   }

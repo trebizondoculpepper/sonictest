@@ -33,8 +33,7 @@ p {
 h1 {
   font-size: clamp(1.5rem, 4vw, 2.4rem);
 }
-header p,
-footer {
+header p {
   color: #b6cec4;
 }
 kbd {
@@ -82,11 +81,6 @@ label {
 input {
   accent-color: #a9e986;
 }
-footer {
-  margin-top: 16px;
-  font-size: 0.85rem;
-}
-
 #orbit-angle {
   min-width: 3ch;
   font-variant-numeric: tabular-nums;
@@ -224,4 +218,31 @@ select {
   border-bottom: 1px solid #2c4a40;
   text-align: left;
   vertical-align: top;
+}
+
+nav[aria-label="Main"] {
+  margin-bottom: 12px;
+  font-size: 0.9rem;
+}
+nav a,
+.room-index a {
+  color: #a9e986;
+}
+.room-index {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  list-style: none;
+}
+.room-index li {
+  padding: 12px 16px;
+  border: 1px solid #2c4a40;
+  border-radius: 8px;
+}
+.room-index a {
+  font-weight: 650;
+}
+.room-index p {
+  margin-top: 4px;
+  color: #b6cec4;
 }

@@ -6,6 +6,8 @@ import { escapeMovement } from "../traits/escape-movement";
 import { escapeAnimation } from "../traits/escape-animation";
 
 import { gesture } from "../traits/gesture";
+import { particleBurst } from "../traits/particle-burst";
+import { sheetSources } from "../sprites/assets";
 
 /** Every trait an object definition may declare. */
 export function objectTraitRegistry() {
@@ -15,5 +17,6 @@ export function objectTraitRegistry() {
     .register(fallingWaterPreview)
     .register(escapeMovement)
     .register(escapeAnimation)
-    .register(gesture);
+    .register(gesture)
+    .register(particleBurst((asset) => sheetSources.get(asset)));
 }

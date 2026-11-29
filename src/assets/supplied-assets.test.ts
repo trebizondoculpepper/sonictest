@@ -22,12 +22,13 @@ import {
 import * as animals from "../objects/animals";
 import * as badCop from "../objects/bad-cop";
 import * as badniks from "../objects/badniks";
+import * as effects from "../objects/effects";
 import * as mario from "../objects/mario";
+import * as ring from "../objects/ring";
 import * as robotnik from "../objects/robotnik";
 import * as sonic from "../objects/sonic";
 import * as waterfall from "../objects/waterfall";
 import { suppliedSheets, publicSheets } from "../sprites/assets";
-import type { ObjectDefinition } from "../traits/host";
 import manifest from "./supplied-assets.json";
 
 const root = join(import.meta.dirname, "../..");
@@ -143,22 +144,22 @@ function sources(dir: string): { path: string; text: string }[] {
   });
 }
 
+/** Every sheet setting (an object with a string `asset`) anywhere inside a value. */
+function sheetAssets(value: unknown, depth = 0): string[] {
+  if (depth > 6 || value === null || typeof value !== "object") return [];
+  const { asset } = value as { asset?: unknown };
+  if (typeof asset === "string") return [asset];
+  return Object.values(value).flatMap((child) => sheetAssets(child, depth + 1));
+}
+
 /**
- * Every sheet asset ID the game's objects configure: each exported sheet setting, and each sheet
- * an object definition declares (some declare theirs only when the artwork is present).
+ * Every sheet asset ID the game's objects configure: in exported sheet settings, and in the
+ * settings of each object definition's traits (some declare theirs only when the art is present).
  */
 const sheetIds = () =>
-  [animals, badCop, badniks, mario, robotnik, sonic, waterfall]
-    .flatMap((module) => Object.values(module) as unknown[])
-    .flatMap((value) => {
-      const sheet = value as { asset?: unknown };
-      if (typeof sheet?.asset === "string") return [sheet.asset];
-      const traits = (value as ObjectDefinition | undefined)?.traits ?? [];
-      return traits.flatMap(({ settings }) => {
-        const declared = (settings as { sheet?: { asset?: string } } | null)?.sheet;
-        return declared?.asset ? [declared.asset] : [];
-      });
-    });
+  [animals, badCop, badniks, effects, mario, ring, robotnik, sonic, waterfall].flatMap((module) =>
+    sheetAssets(Object.values(module)),
+  );
 
 describe("the game's runtime assets", () => {
   it("never read the intake folder directly", () => {

@@ -5,6 +5,13 @@ import { badCopStrip, hasBadCopPack } from "./bad-cop-pack";
 import { animalsSheetUrl } from "./animals-sheet";
 import { badniksSheetUrl } from "./badniks-sheet";
 import { marioSheetUrl } from "./mario-sheet";
+import { suppliedAssetUrl } from "../assets/supplied";
+
+/** The Paper Mario Battle Extras & HUD sheet (supplied demo asset), for the impact stars. */
+export const paperMarioExtrasUrl = suppliedAssetUrl("paper-mario-extras");
+
+/** The Sonic 1 Common Objects sheet (supplied demo asset), for rings and other stage objects. */
+export const commonObjectsUrl = suppliedAssetUrl("common-objects");
 
 /** Decode an image file into pixels. */
 async function imagePixels(url: string): Promise<Pixels> {
@@ -36,6 +43,8 @@ export const suppliedSheets: ReadonlyMap<string, (() => Promise<Pixels>) | undef
   ["badniks", badniksSheetUrl ? image(badniksSheetUrl) : undefined],
   ["animals", animalsSheetUrl ? image(animalsSheetUrl) : undefined],
   ["mario", marioSheetUrl ? image(marioSheetUrl) : undefined],
+  ["paper-mario-extras", paperMarioExtrasUrl ? image(paperMarioExtrasUrl) : undefined],
+  ["common-objects", commonObjectsUrl ? image(commonObjectsUrl) : undefined],
 ]);
 
 /** Sprite sheets by the asset key that object settings use, for the sheets this build has. */
