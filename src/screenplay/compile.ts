@@ -62,6 +62,8 @@ const fieldChecks: Record<
         : `names cycle "${value}", which ${actor} does not have`,
   facing: (value) =>
     value === "left" || value === "right" ? undefined : 'must be "left" or "right"',
+  placement: (value) =>
+    value === "subtitle" || value === "above" ? undefined : 'must be "subtitle" or "above"',
 };
 
 /** Timing rules beyond field types, by step name. */
@@ -286,6 +288,7 @@ const stepHandlers: Record<string, StepHandler> = {
       speaker: beat.dialogue!.speaker,
       text: beat.dialogue!.text,
       offscreen: beat.dialogue!.offscreen,
+      ...(entry.placement ? { placement: entry.placement as "subtitle" | "above" } : {}),
     }),
     frame: (cue) => (cue as DialogueCue).start,
   },

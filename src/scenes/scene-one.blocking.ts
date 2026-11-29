@@ -39,7 +39,7 @@ export const sceneOneBlocking: SceneBlocking = {
       end: 120,
     }, // line 7
     "rabbit-free": { start: 126, hold: 51 }, // line 11
-    "sonic-safe": { start: 183, hold: 51 }, // line 15
+    "sonic-safe": { start: 183, hold: 51, placement: "above" }, // line 15
     "sonic-v-sign": {
       pending:
         "Sonic throws a V-sign. No V-sign step yet; Dev One has a raised-hand stand-in clip (v-sign) awaiting real art.",
@@ -57,7 +57,7 @@ export const sceneOneBlocking: SceneBlocking = {
       cycle: "walk",
       arrivalFacing: "right",
     }, // line 27
-    "officer-ask": { start: 453, hold: 123 }, // line 31
+    "officer-ask": { start: 453, hold: 123, placement: "above" }, // line 31
     "sonic-say-what": { start: 582, hold: 42 }, // line 35
     "officer-outlawed": { start: 630, hold: 87 }, // line 39
     "sonic-catchphrase-quote": { start: 723, hold: 78 }, // line 43

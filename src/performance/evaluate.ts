@@ -133,6 +133,13 @@ export function actorPoseAt(
   return { position, facing: state.facing, cycle: state.cycle, tick: ticksAt(state, frame) };
 }
 
+/** The label a rehearsal caption gives each kind of placeholder. */
+const placeholderLabels: Record<PlaceholderCue["kind"], string> = {
+  pending: "[PENDING]",
+  "missing-animation": "[MISSING ANIMATION]",
+  "stand-in": "[STAND-IN]",
+};
+
 /** When each kind of cue is active, and the caption it shows, by cue type. */
 interface TimingRule {
   readonly span: (cue: Cue) => readonly [Frame, Frame];
@@ -154,8 +161,24 @@ const timingRules: ReadonlyMap<Cue["type"], TimingRule> = new Map<Cue["type"], T
   ["entrance", { span: (cue) => [(cue as MoveCue).start, (cue as MoveCue).arrive] }],
   ["exit", { span: (cue) => [(cue as MoveCue).start, (cue as MoveCue).arrive] }],
   ["escape", { span: (cue) => [(cue as EscapeCue).start, (cue as EscapeCue).start] }],
-  // Placeholders keep their authored frames, so the scene runs through them.
-  ["placeholder", { span: (cue) => [(cue as PlaceholderCue).start, (cue as PlaceholderCue).end] }],
+  // Placeholders keep their authored frames, so the scene runs through them, and caption what
+  // is missing or standing in for the length of the beat.
+  [
+    "placeholder",
+    {
+      span: (cue) => [(cue as PlaceholderCue).start, (cue as PlaceholderCue).end],
+      caption: (cue) => {
+        const { kind, description, actor } = cue as PlaceholderCue;
+        return {
+          speaker: placeholderLabels[kind],
+          offscreen: false,
+          text: description,
+          actor: actor ?? "",
+          placement: "subtitle",
+        };
+      },
+    },
+  ],
 ]);
 
 /** Everything on stage at a frame. Depends only on the cues and the frame. */

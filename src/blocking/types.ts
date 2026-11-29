@@ -15,6 +15,8 @@ export type Facing = "left" | "right";
 export interface DialogueBlocking {
   readonly start: Frame;
   readonly hold: Frame;
+  /** Show the line above the visible speaker instead of as a subtitle. */
+  readonly placement?: "subtitle" | "above";
 }
 
 /** Hold the actor's evaluated pose and position until a later cue changes it. */
