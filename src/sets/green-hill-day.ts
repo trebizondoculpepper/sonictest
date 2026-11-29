@@ -45,5 +45,13 @@ export const greenHillDay: SetDefinition = {
   walkingLine: { y: -2, z: 0.08 },
   // Stage Left and Stage Right sit off the frame edges. With the widest current sprites (about
   // 2 world units) both leave the actor fully out of shot, so they stay at −10% and 110%.
-  marks: { "stage-left": -10, "stage-right": 110, inspection: 50 },
+  // Three spots in the rough centre of the frame give the cast default places to stand: Left
+  // Spot, Centre (the absolute middle) and Right Spot, a sprite's width or so apart.
+  marks: {
+    "stage-left": -10,
+    "stage-right": 110,
+    "left-spot": 35,
+    centre: 50,
+    "right-spot": 65,
+  },
 };

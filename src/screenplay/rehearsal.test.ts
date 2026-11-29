@@ -28,7 +28,7 @@ const beats = (extra: Partial<Record<string, unknown>> = {}) =>
   ({
     line: { start: 0, hold: 24 },
     "v-sign": { pending: "Sonic's V-sign gesture", start: 24, end: 48 },
-    "cop-in": { from: "stage-left", to: "officer-stop", start: 30, arrive: 78, cycle: "walk" },
+    "cop-in": { from: "stage-left", to: "centre", start: 30, arrive: 78, cycle: "walk" },
     freeze: { at: 60 },
     ...extra,
   }) as unknown as SceneBlocking["beats"];
@@ -38,7 +38,7 @@ const input = (b: SceneBlocking["beats"]) => ({
   blocking: {
     ...inspectionBlocking,
     opening: {
-      sonic: { mark: "inspection", cycle: "idle", facing: "right" as const },
+      sonic: { mark: "centre", cycle: "idle", facing: "right" as const },
       "police-officer": "offstage" as const,
     },
     beats: b,
@@ -78,7 +78,7 @@ describe("rehearsal compile", () => {
         beats({
           "cop-in": {
             from: "stage-left",
-            to: "officer-stop",
+            to: "centre",
             start: 30,
             arrive: 78,
             cycle: "salute",
@@ -123,7 +123,7 @@ describe("rehearsal compile", () => {
     const bad = compileRehearsal(
       input(
         beats({
-          "cop-in": { from: "nowhere", to: "officer-stop", start: 80, arrive: 40, cycle: "walk" },
+          "cop-in": { from: "nowhere", to: "centre", start: 80, arrive: 40, cycle: "walk" },
         }),
       ),
     );
@@ -141,7 +141,7 @@ describe("rehearsal compile", () => {
     const bad = compileRehearsal(
       input(
         beats({
-          "cop-in": { from: "nowhere", to: "officer-stop", start: 80, arrive: 40, cycle: "salute" },
+          "cop-in": { from: "nowhere", to: "centre", start: 80, arrive: 40, cycle: "salute" },
         }),
       ),
     );

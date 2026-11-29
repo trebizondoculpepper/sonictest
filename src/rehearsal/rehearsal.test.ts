@@ -22,8 +22,8 @@ const compile = (blocking: RehearsalBlocking) =>
 const behaviours = actorBehaviours(objectDefinitions).behaviours;
 
 /** Dev Two's stage with only its controller trait mounted (no DOM or WebGL needed). */
-function session() {
-  const result = compile(devTwoBlocking);
+function session(blocking: RehearsalBlocking = devTwoBlocking) {
+  const result = compile(blocking);
   if (!result.ok) throw new Error(result.diagnostics.map(({ message }) => message).join("\n"));
   const stage = new RehearsalStage(result.moves, devTwoBlocking.camera, behaviours);
   const board = new CommandBoard();
@@ -52,7 +52,8 @@ const frames = (rehearsal: Rehearsal, count: number) => {
   for (let i = 0; i < count; i++) rehearsal.advance(1 / 24);
 };
 
-const inspection = resolveMark(greenHillDay, "inspection");
+const leftSpot = resolveMark(greenHillDay, "left-spot");
+const centre = resolveMark(greenHillDay, "centre");
 
 describe("Dev Two compile", () => {
   it("compiles entrances and both exits for Sonic, Robotnik and the officer", () => {
@@ -68,8 +69,14 @@ describe("Dev Two compile", () => {
     const bad = compile({
       ...devTwoBlocking,
       actors: [
-        { actor: "sonic", entrance: "wings", cycle: "walk", walkFrames: 24 },
-        { actor: "robotnik", entrance: "stage-right", cycle: "moonwalk", walkFrames: 24 },
+        { actor: "sonic", entrance: "wings", mark: "left-spot", cycle: "walk", walkFrames: 24 },
+        {
+          actor: "robotnik",
+          entrance: "stage-right",
+          mark: "right-spot",
+          cycle: "moonwalk",
+          walkFrames: 24,
+        },
       ],
     });
     expect(bad.ok).toBe(false);
@@ -85,7 +92,13 @@ describe("Dev Two compile", () => {
       ...devTwoBlocking,
       actors: [
         ...devTwoBlocking.actors,
-        { actor: "robotnik", entrance: "stage-left", cycle: "idle", walkFrames: 10 },
+        {
+          actor: "robotnik",
+          entrance: "stage-left",
+          mark: "centre",
+          cycle: "idle",
+          walkFrames: 10,
+        },
       ],
     });
     expect(result.ok).toBe(true);
@@ -93,7 +106,7 @@ describe("Dev Two compile", () => {
 });
 
 describe("Dev Two rehearsal", () => {
-  it("brings an actor to Inspection on the authored frame, facing their travel", () => {
+  it("brings Sonic from Stage Left to the Left Spot on the authored frame", () => {
     const rehearsal = session();
     rehearsal.run("bringOn:sonic");
     frames(rehearsal, 18);
@@ -102,7 +115,7 @@ describe("Dev Two rehearsal", () => {
     expect(walking?.facing).toBe("right");
     frames(rehearsal, 18);
     const arrived = rehearsal.state().actors.get("sonic");
-    expect(arrived?.position).toEqual(inspection);
+    expect(arrived?.position).toEqual(leftSpot);
     expect(arrived?.facing).toBe("right");
   });
 
@@ -113,8 +126,25 @@ describe("Dev Two rehearsal", () => {
     expect(rehearsal.state().actors.get("robotnik")?.facing).toBe("left");
   });
 
-  it("allows one actor at a time and only the right moves in each phase", () => {
+  it("puts each actor on their own spot, so the cast can share the stage", () => {
     const rehearsal = session();
+    rehearsal.run("bringOn:sonic");
+    rehearsal.run("bringOn:police-officer");
+    rehearsal.run("bringOn:robotnik");
+    frames(rehearsal, 72);
+    const at = (actor: string) => rehearsal.state().actors.get(actor);
+    expect(at("sonic")?.position).toEqual(leftSpot);
+    expect(at("police-officer")?.position).toEqual(centre);
+    expect(at("police-officer")?.facing).toBe("left");
+    expect(at("robotnik")?.position).toEqual(resolveMark(greenHillDay, "right-spot"));
+  });
+
+  it("allows one actor per spot and only the right moves in each phase", () => {
+    const shared = {
+      ...devTwoBlocking,
+      actors: devTwoBlocking.actors.map((entry) => ({ ...entry, mark: "left-spot" })),
+    };
+    const rehearsal = session(shared);
     expect(rehearsal.canStart("sonic", "sendOffLeft")).toBe(false);
     rehearsal.run("bringOn:sonic");
     expect(rehearsal.canStart("robotnik", "bringOn")).toBe(false);
@@ -130,12 +160,12 @@ describe("Dev Two rehearsal", () => {
     expect(rehearsal.canStart("robotnik", "bringOn")).toBe(true);
   });
 
-  it("can be repeated, and exits left face left", () => {
+  it("enters the officer from Stage Right, can be repeated, and exits left face left", () => {
     const rehearsal = session();
     for (let round = 0; round < 2; round++) {
       rehearsal.run("bringOn:police-officer");
       frames(rehearsal, 54);
-      expect(rehearsal.state().actors.get("police-officer")?.position).toEqual(inspection);
+      expect(rehearsal.state().actors.get("police-officer")?.position).toEqual(centre);
       rehearsal.run("sendOffLeft:police-officer");
       frames(rehearsal, 10);
       expect(rehearsal.state().actors.get("police-officer")?.facing).toBe("left");

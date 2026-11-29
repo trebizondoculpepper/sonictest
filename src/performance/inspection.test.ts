@@ -11,10 +11,7 @@ if (!result.ok) throw new Error("The inspection fixture must compile.");
 const cues = result.cues;
 const at = (frame: number) => evaluateScene(cues, openings, frame);
 const beats = inspectionBlocking.beats as unknown as Record<string, Record<string, number>>;
-const officerStop = resolveMark(
-  { ...greenHillDay, marks: { ...greenHillDay.marks, ...inspectionBlocking.marks } },
-  "officer-stop",
-);
+const centre = resolveMark(greenHillDay, "centre");
 
 describe("the officer's entrance", () => {
   it("keeps the officer offstage during the opening line, with an (O.S.) caption", () => {
@@ -32,8 +29,8 @@ describe("the officer's entrance", () => {
     ]);
   });
 
-  it("starts with Sonic standing at Inspection", () => {
-    expect(at(0).actors.get("sonic")?.position).toEqual(resolveMark(greenHillDay, "inspection"));
+  it("starts with Sonic standing on the Left Spot", () => {
+    expect(at(0).actors.get("sonic")?.position).toEqual(resolveMark(greenHillDay, "left-spot"));
     expect(at(0).actors.get("sonic")?.cycle).toBe("idle");
   });
 
@@ -42,11 +39,11 @@ describe("the officer's entrance", () => {
     expect(at(freeze + 40).actors.get("sonic")).toEqual(at(freeze).actors.get("sonic"));
   });
 
-  it("brings the officer to Officer Stop on the authored arrival frame, then rests", () => {
+  it("brings the officer from Stage Right to Centre on the arrival frame, facing Sonic", () => {
     const { arrive } = beats["officer-enters"];
     const officer = at(arrive).actors.get("police-officer");
-    expect(officer?.position).toEqual(officerStop);
-    expect(officer?.facing).toBe("right");
+    expect(officer?.position).toEqual(centre);
+    expect(officer?.facing).toBe("left");
     expect(officer?.cycle).toBe("idle");
     expect(at(arrive - 1).actors.get("police-officer")?.cycle).toBe("walk");
   });

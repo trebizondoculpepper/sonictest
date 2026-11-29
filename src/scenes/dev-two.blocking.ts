@@ -5,8 +5,10 @@ export interface RehearsalActor {
   readonly actor: string;
   /** The mark they enter from. */
   readonly entrance: MarkName;
+  /** Their onstage spot. Only one actor may hold a spot at a time. */
+  readonly mark: MarkName;
   readonly cycle: string;
-  /** Frames to walk between the onstage mark and an exit mark. */
+  /** Frames to walk between their spot and an exit mark. */
   readonly walkFrames: Frame;
   /** Facing to hold on arrival onstage, when it should differ from the travel direction. */
   readonly arrivalFacing?: Facing;
@@ -15,8 +17,6 @@ export interface RehearsalActor {
 export interface RehearsalBlocking {
   readonly set: string;
   readonly camera: string;
-  /** The one onstage mark actors are brought to; only one actor may hold it at a time. */
-  readonly onstage: MarkName;
   readonly exits: { readonly left: MarkName; readonly right: MarkName };
   readonly actors: readonly RehearsalActor[];
   /**
@@ -30,12 +30,25 @@ export interface RehearsalBlocking {
 export const devTwoBlocking: RehearsalBlocking = {
   set: "green-hill-day",
   camera: "wide",
-  onstage: "inspection",
   exits: { left: "stage-left", right: "stage-right" },
   actors: [
-    { actor: "sonic", entrance: "stage-left", cycle: "walk", walkFrames: 36 },
-    { actor: "robotnik", entrance: "stage-right", cycle: "walk", walkFrames: 72 },
-    { actor: "police-officer", entrance: "stage-left", cycle: "walk", walkFrames: 54 },
+    { actor: "sonic", entrance: "stage-left", mark: "left-spot", cycle: "walk", walkFrames: 36 },
+    {
+      actor: "robotnik",
+      entrance: "stage-right",
+      mark: "right-spot",
+      cycle: "walk",
+      walkFrames: 72,
+      arrivalFacing: "left",
+    },
+    {
+      actor: "police-officer",
+      entrance: "stage-right",
+      mark: "centre",
+      cycle: "walk",
+      walkFrames: 54,
+      arrivalFacing: "left",
+    },
   ],
-  escapeRelease: "inspection",
+  escapeRelease: "centre",
 };

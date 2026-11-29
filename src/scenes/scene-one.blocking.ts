@@ -12,10 +12,9 @@ export const sceneOneBlocking: SceneBlocking = {
   set: "green-hill-day",
   camera: "wide",
   fps: TIMELINE_FPS,
-  // The officer stops left of Sonic, Robotnik to his right.
-  marks: { "officer-stop": 42, "robotnik-stop": 62 },
+  // The set's default spots: Sonic on the left, the officer in the middle, Robotnik on the right.
   opening: {
-    sonic: { mark: "inspection", cycle: "idle", facing: "right" },
+    sonic: { mark: "left-spot", cycle: "idle", facing: "right" },
     "police-officer": "offstage",
     robotnik: "offstage",
   },
@@ -50,12 +49,12 @@ export const sceneOneBlocking: SceneBlocking = {
     "officer-calls": { start: 327, hold: 60 }, // line 25
     "sonic-freezes": { at: 393 }, // line 27
     "officer-enters": {
-      from: "stage-left",
-      to: "officer-stop",
+      from: "stage-right",
+      to: "centre",
       start: 399,
       arrive: 447,
       cycle: "walk",
-      arrivalFacing: "right",
+      arrivalFacing: "left",
     }, // line 27
     "officer-ask": { start: 453, hold: 123, placement: "above" }, // line 31
     "sonic-say-what": { start: 582, hold: 42 }, // line 35
@@ -84,7 +83,7 @@ export const sceneOneBlocking: SceneBlocking = {
     }, // line 89
     "robotnik-enters": {
       from: "stage-right",
-      to: "robotnik-stop",
+      to: "right-spot",
       start: 1872,
       arrive: 1944,
       cycle: "walk",
