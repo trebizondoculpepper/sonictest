@@ -128,6 +128,7 @@ export const escapeStep: StepDefinition = {
   pattern: "{actor} escapes",
   meaning: "Release an animal at a mark; its Escape Movement trait carries it to the exit mark.",
   blocking: { release: "mark", exit: "mark", start: "frame" },
+  requires: "escape-movement",
 };
 
 /** A registry with the first step definitions. */

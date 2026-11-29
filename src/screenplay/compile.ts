@@ -18,6 +18,8 @@ export interface CompileDiagnostic {
 /** What the compiler needs to know about an actor: the animation cycles it publishes. */
 export interface ActorCapabilities {
   readonly cycles: ReadonlySet<string>;
+  /** Names of the capabilities the actor's traits offer, such as "escape-movement". */
+  readonly capabilities: ReadonlySet<string>;
 }
 
 export interface CompileInput {
@@ -145,6 +147,15 @@ export function compileScene(input: CompileInput): CompileResult {
       diagnostics.push({
         ...at,
         message: `Beat "${beat.id}" names unknown actor "${beat.actor}".`,
+      });
+      continue;
+    }
+
+    const required = beat.step.requires;
+    if (required && !input.actors.get(beat.actor)!.capabilities.has(required)) {
+      diagnostics.push({
+        ...at,
+        message: `Beat "${beat.id}" needs ${beat.actor} to have ${required}, which it does not declare.`,
       });
       continue;
     }

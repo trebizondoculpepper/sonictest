@@ -192,10 +192,23 @@ describe("blocking compiler", () => {
 });
 
 describe("escape cue", () => {
-  it("compiles a release mark, start frame and exit mark into a typed cue", async () => {
-    const { compileScene } = await import("./compile");
-    const result = compileScene({
-      screenplay: parseScreenplay("[ROBOTNIK escapes.] {#run}", "test.md", defaultSteps(), cast),
+  const rabbitCast = new Cast([
+    ...castFromDefinitions(objectDefinitions),
+    { id: "rabbit", names: ["Rabbit"] },
+  ]);
+  const withRabbit = new Map([
+    ...actors,
+    [
+      "rabbit",
+      {
+        cycles: new Set(["freed", "hop"]),
+        capabilities: new Set(["clip-player", "escape-movement"]),
+      },
+    ],
+  ]);
+  const compileEscape = (line: string) =>
+    compileScene({
+      screenplay: parseScreenplay(line, "test.md", defaultSteps(), rabbitCast),
       blocking: {
         ...inspectionBlocking,
         opening: {},
@@ -203,8 +216,12 @@ describe("escape cue", () => {
       },
       blockingFile: BLOCKING_FILE,
       set: greenHillDay,
-      actors,
+      actors: withRabbit,
     });
+
+  it("compiles a release mark, start frame and exit mark into a typed cue", () => {
+    const result = compileEscape("[RABBIT escapes.] {#run}");
+    expect(errors(result)).toEqual([]);
     expect(result.ok && result.cues[0]).toMatchObject({
       type: "escape",
       start: 12,
@@ -212,5 +229,11 @@ describe("escape cue", () => {
       exitMark: "stage-left",
       exit: resolveMark(greenHillDay, "stage-left"),
     });
+  });
+
+  it("rejects an escape for an actor without Escape Movement", () => {
+    expect(errors(compileEscape("[ROBOTNIK escapes.] {#run}"))).toEqual([
+      `test.md:1: Beat "run" needs robotnik to have escape-movement, which it does not declare. [${BLOCKING_FILE}#run]`,
+    ]);
   });
 });
