@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Licensed or uncleared assets supplied locally; never commit them.
+/local-assets

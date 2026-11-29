@@ -1,8 +1,8 @@
-import { objectDefinitions } from "../objects";
+import { devOneCatalogue } from "../objects";
 import { PreviewSession } from "../preview/session";
-import { animationClips } from "../traits/animation-clips";
 import { ObjectInstance, TraitRegistry, type ObjectDefinition } from "../traits/host";
 import { registerRoomTraits, type RoomContext } from "./traits";
+import { objectTraitRegistry } from "../objects/traits";
 
 /** Dev One as data: the controls it composes and how each is configured. */
 export const devOneRoom: ObjectDefinition = {
@@ -59,8 +59,8 @@ export const devOneRoom: ObjectDefinition = {
 
 /** Wire Dev One: services and registries in, then mount the room's own definition. */
 export function mountDevOne(root: HTMLElement) {
-  const objects = new TraitRegistry().register(animationClips());
-  const session = new PreviewSession(objectDefinitions, objects);
+  const objects = objectTraitRegistry();
+  const session = new PreviewSession(devOneCatalogue, objects);
   const traits = registerRoomTraits(new TraitRegistry<RoomContext>());
   const room = new ObjectInstance(devOneRoom, traits, { root, session });
   session.selectObject(0);

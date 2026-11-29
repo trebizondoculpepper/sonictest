@@ -6,20 +6,21 @@ export const inspectionBlocking: SceneBlocking = {
   set: "green-hill-day",
   camera: "wide",
   fps: TIMELINE_FPS,
+  // Sonic stands on the Left Spot; the officer comes in from the right to Centre.
   opening: {
-    sonic: { mark: "inspection", cycle: "stopped", facing: "right" },
+    sonic: { mark: "left-spot", cycle: "stopped", facing: "right" },
     "police-officer": "offstage",
   },
   beats: {
     "officer-calls": { start: 0, hold: 36 },
     "sonic-freezes": { at: 12 },
     "officer-enters": {
-      from: "stage-left",
-      to: "officer-stop",
+      from: "stage-right",
+      to: "centre",
       start: 24,
       arrive: 72,
       cycle: "walk",
-      arrivalFacing: "right",
+      arrivalFacing: "left",
     },
     "officer-first-line": { start: 80, hold: 72 },
   },

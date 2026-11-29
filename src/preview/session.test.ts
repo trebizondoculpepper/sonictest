@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { sonic } from "../objects/sonic";
-import { animationClips } from "../traits/animation-clips";
-import { TraitRegistry, type ObjectDefinition } from "../traits/host";
+import type { ObjectDefinition } from "../traits/host";
 import { PreviewSession } from "./session";
+import { objectTraitRegistry } from "../objects/traits";
 
 const prop: ObjectDefinition = {
   id: "prop",
@@ -11,7 +11,7 @@ const prop: ObjectDefinition = {
 };
 
 function session() {
-  return new PreviewSession([sonic, prop], new TraitRegistry().register(animationClips()));
+  return new PreviewSession([sonic, prop], objectTraitRegistry());
 }
 
 describe("preview session", () => {

@@ -1,0 +1,54 @@
+import type { ActorCapabilities } from "../screenplay/compile";
+import { ObjectInstance, type ObjectDefinition } from "../traits/host";
+import { objectTraitRegistry } from "./traits";
+import type { ActorBehaviours } from "../performance/evaluate";
+import { ESCAPE_ANIMATION, type EscapeAnimator } from "../traits/escape-animation";
+import { ESCAPE_MOVEMENT, type EscapeTrajectory } from "../traits/escape-movement";
+
+/** Each definition's animation cycles (the actions its traits publish) and capability names. */
+export function actorCapabilities(
+  definitions: readonly ObjectDefinition[],
+): Map<string, ActorCapabilities> {
+  const registry = objectTraitRegistry();
+  return new Map(
+    definitions.map((definition) => {
+      const instance = new ObjectInstance(definition, registry);
+      const cycles = new Set(instance.actions().map(({ name }) => name));
+      const capabilities = instance.capabilityNames();
+      instance.dispose();
+      return [definition.id, { cycles, capabilities }];
+    }),
+  );
+}
+
+/** Behaviours for a scene, owning the trait instances they come from. */
+export interface OwnedBehaviours {
+  readonly behaviours: ReadonlyMap<string, ActorBehaviours>;
+  /** Dispose every mounted trait instance; call when the room or session ends. */
+  dispose(): void;
+}
+
+/**
+ * What each definition's traits contribute to scene evaluation, by capability. The instances
+ * stay mounted for the session that uses them and are disposed through the returned owner.
+ */
+export function actorBehaviours(definitions: readonly ObjectDefinition[]): OwnedBehaviours {
+  const registry = objectTraitRegistry();
+  const instances = definitions.map(
+    (definition) => [definition.id, new ObjectInstance(definition, registry)] as const,
+  );
+  return {
+    behaviours: new Map(
+      instances.map(([id, instance]) => [
+        id,
+        {
+          escape: instance.capability<EscapeTrajectory>(ESCAPE_MOVEMENT),
+          escapePose: instance.capability<EscapeAnimator>(ESCAPE_ANIMATION),
+        },
+      ]),
+    ),
+    dispose() {
+      for (const [, instance] of instances) instance.dispose();
+    },
+  };
+}

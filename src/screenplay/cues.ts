@@ -1,0 +1,87 @@
+import type { Facing, Frame } from "../blocking/types";
+import type { MarkPosition } from "../sets/marks";
+
+/** Where a cue came from in the screenplay. */
+export interface CueSource {
+  readonly file: string;
+  readonly line: number;
+  /** The source line, exactly as written. */
+  readonly text: string;
+}
+
+/** Subtitle at the bottom of the frame, or a caption above the speaking actor. */
+export type CaptionPlacement = "subtitle" | "above";
+
+/** Typed, frame-indexed instructions for the scene controller. */
+export interface DialogueCue {
+  readonly type: "dialogue";
+  readonly source: CueSource;
+  readonly beat: string;
+  readonly actor: string;
+  readonly start: Frame;
+  readonly end: Frame;
+  /** The speaker's name as written in the screenplay, without (O.S.). */
+  readonly speaker: string;
+  readonly text: string;
+  readonly offscreen: boolean;
+  /** Where to show the line: as a subtitle (default) or above the speaking actor. */
+  readonly placement?: CaptionPlacement;
+}
+
+export interface FreezeCue {
+  readonly type: "freeze";
+  readonly source: CueSource;
+  readonly beat: string;
+  readonly actor: string;
+  readonly at: Frame;
+}
+
+export interface MoveCue {
+  readonly type: "entrance" | "exit";
+  readonly source: CueSource;
+  readonly beat: string;
+  readonly actor: string;
+  readonly start: Frame;
+  readonly arrive: Frame;
+  /** Where the move starts: a mark for entrances; for exits, the actor's evaluated position. */
+  readonly from: MarkPosition | undefined;
+  readonly to: MarkPosition;
+  /** Mark names, for diagnostics and display. An exit from a held position has none. */
+  readonly fromMark: string | undefined;
+  readonly toMark: string;
+  readonly cycle: string;
+  readonly arrivalFacing?: Facing;
+}
+
+/** Release an animal at a mark; its Escape Movement trait carries it out to the exit mark. */
+export interface EscapeCue {
+  readonly type: "escape";
+  readonly source: CueSource;
+  readonly beat: string;
+  readonly actor: string;
+  readonly start: Frame;
+  readonly release: MarkPosition;
+  readonly exit: MarkPosition;
+  readonly releaseMark: string;
+  readonly exitMark: string;
+}
+
+/** Why a rehearsal shows a placeholder instead of (or alongside) a played cue. */
+export type PlaceholderKind = "pending" | "missing-animation" | "stand-in";
+
+/**
+ * A timed gap or stand-in in a rehearsal: it keeps the authored frames so everything around it
+ * plays on schedule, and says what is missing. Stand-ins mark a cue that still plays.
+ */
+export interface PlaceholderCue {
+  readonly type: "placeholder";
+  readonly kind: PlaceholderKind;
+  readonly source: CueSource;
+  readonly beat: string;
+  readonly actor?: string;
+  readonly start: Frame;
+  readonly end: Frame;
+  readonly description: string;
+}
+
+export type Cue = DialogueCue | FreezeCue | MoveCue | EscapeCue | PlaceholderCue;

@@ -1,5 +1,53 @@
+import { hasBadCopPack } from "../sprites/bad-cop-pack";
 import type { ObjectDefinition } from "../traits/host";
+import { badCop } from "./bad-cop";
+import { buzzBomber, motobug } from "./badniks";
+import { badniksSheetUrl } from "../sprites/badniks-sheet";
+import { animalsSheetUrl } from "../sprites/animals-sheet";
+import { bird, chicken, mouseStandIn, penguin, rabbit, seal, squirrel } from "./animals";
+import { robotnik } from "./robotnik";
 import { sonic } from "./sonic";
+import { waterfall } from "./waterfall";
 
-/** Every object the preview rooms can audition, in picker order. */
-export const objectDefinitions: readonly ObjectDefinition[] = [sonic];
+/** Objects built from committed assets, available in every build. */
+export const publicObjectDefinitions: readonly ObjectDefinition[] = [sonic, robotnik, waterfall];
+
+/** Objects whose assets are local-only; listed only when the asset is present. */
+const localObjectDefinitions: readonly ObjectDefinition[] = [
+  ...(badniksSheetUrl ? [motobug, buzzBomber] : []),
+  ...(animalsSheetUrl ? [rabbit, squirrel, mouseStandIn, bird, chicken, penguin, seal] : []),
+];
+
+/** Scene objects, including cast members whose local artwork may be unavailable. */
+export const objectDefinitions: readonly ObjectDefinition[] = [
+  ...publicObjectDefinitions,
+  badCop,
+  ...localObjectDefinitions,
+];
+
+/** One Dev One catalogue entry: an object, and whether this checkout has its artwork. */
+interface CatalogueEntry {
+  readonly definition: ObjectDefinition;
+  readonly available: boolean;
+}
+
+/**
+ * Dev One's audition catalogue, in picker order. It lists real artwork only: the police officer
+ * appears as Bad Cop when the local pack is present and is omitted otherwise.
+ */
+export function auditionCatalogue(entries: readonly CatalogueEntry[]): ObjectDefinition[] {
+  return entries.filter(({ available }) => available).map(({ definition }) => definition);
+}
+
+export const devOneCatalogue: readonly ObjectDefinition[] = auditionCatalogue([
+  { definition: sonic, available: true },
+  { definition: robotnik, available: true },
+  { definition: badCop, available: hasBadCopPack },
+  { definition: waterfall, available: true },
+  { definition: motobug, available: Boolean(badniksSheetUrl) },
+  { definition: buzzBomber, available: Boolean(badniksSheetUrl) },
+  ...[rabbit, squirrel, mouseStandIn, bird, chicken, penguin, seal].map((definition) => ({
+    definition,
+    available: Boolean(animalsSheetUrl),
+  })),
+]);

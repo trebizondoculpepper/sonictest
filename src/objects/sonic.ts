@@ -65,6 +65,72 @@ export const sonicClips: readonly Clip[] = [
     baseline: 266,
   },
   {
+    name: "look-up",
+    label: "Look up",
+    // From standing into the two look-up poses in the first row; holds the last.
+    frames: frames(8, [23, 92, 29, 39], [217, 93, 29, 38], [247, 93, 29, 38]),
+    loop: false,
+    facing: "right",
+    baseline: 131,
+  },
+  {
+    name: "crouch",
+    label: "Crouch",
+    // From standing down through the two crouch poses at the end of the first row; holds the
+    // last. All frames share the standing pose's ground row.
+    frames: frames(6, [23, 92, 29, 39], [280, 99, 27, 32], [313, 105, 28, 26]),
+    loop: false,
+    facing: "right",
+    baseline: 131,
+  },
+  {
+    name: "dash",
+    label: "Head-first dash",
+    // The two low, head-first frames after the walk in the second row, marked REPEAT.
+    frames: frames(4, [250, 149, 54, 24], [305, 149, 53, 24]),
+    loop: true,
+    facing: "right",
+    baseline: 173,
+  },
+  {
+    name: "airborne",
+    label: "Airborne",
+    // The sheet's one airborne body pose that reads on its own: the arms-up spring pose after
+    // the run in the third row. Held; height and flight paths belong in blocking.
+    frames: frames(60, [174, 182, 30, 43]),
+    loop: false,
+    facing: "right",
+    baseline: 225,
+  },
+  {
+    name: "tumble",
+    label: "Tumble",
+    // The five rotating horizontal frames at the end of the third row, played once. Separate
+    // from the spinning ball.
+    frames: frames(
+      5,
+      [237, 198, 39, 26],
+      [276, 200, 44, 23],
+      [321, 200, 43, 22],
+      [365, 200, 44, 23],
+      [409, 198, 39, 26],
+    ),
+    loop: false,
+    facing: "right",
+    baseline: 224,
+  },
+  {
+    name: "v-sign",
+    label: "V-sign (stand-in: raised hand)",
+    // STAND-IN. The sheet's only V-sign is on the end-of-act signpost (x 114, y 404), which is
+    // not a playable-size body pose. Until cleared art exists, this uses the two raised-hand
+    // frames at the bottom left, marked REPEAT.
+    frames: frames(10, [33, 407, 33, 44], [67, 407, 34, 44]),
+    loop: true,
+    facing: "right",
+    baseline: 451,
+  },
+  {
     name: "stopped",
     label: "Stopped",
     frames: frames(60, [23, 92, 29, 39]),
@@ -85,5 +151,6 @@ export const sonic: ObjectDefinition = {
         clips: sonicClips,
       },
     },
+    { trait: "screenplay-names", settings: { names: ["Sonic"] } },
   ],
 };
