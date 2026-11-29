@@ -1,0 +1,128 @@
+// A small typed trait host. Object definitions are plain data that list their traits and
+// settings. The host mounts each attachment in declared order, publishes the preview actions
+// those traits expose, invokes actions by name, and disposes attachments in reverse order.
+// It never inspects an object's ID to decide behavior; the ID is only a reference.
+
+/** A value an audition can pass to an action. */
+export type ActionInputValue = number | boolean | string;
+
+/** Describes one input that an action accepts during an audition. */
+export interface ActionInput {
+  readonly name: string;
+  readonly label: string;
+  readonly default: ActionInputValue;
+}
+
+/** A preview action that a mounted trait publishes. */
+export interface PreviewAction {
+  readonly name: string;
+  readonly label: string;
+  readonly inputs: readonly ActionInput[];
+}
+
+/** The behavior of one mounted attachment. Every member is optional. */
+export interface TraitAttachment {
+  actions?(): readonly PreviewAction[];
+  invoke?(action: string, inputs: Readonly<Record<string, ActionInputValue>>): void;
+  dispose?(): void;
+}
+
+/** A reusable trait definition. Each mount gets its own settings and runtime state. */
+export interface TraitDefinition<Settings> {
+  readonly type: string;
+  mount(settings: Settings): TraitAttachment;
+}
+
+/** One attachment in an object definition: a trait type plus plain, serializable settings. */
+export interface TraitConfig {
+  readonly trait: string;
+  readonly settings: unknown;
+}
+
+/** A scene object, prop, or actor, as plain data. */
+export interface ObjectDefinition {
+  readonly id: string;
+  readonly label: string;
+  readonly traits: readonly TraitConfig[];
+}
+
+/** Trait definitions available to the host, keyed by type. */
+export class TraitRegistry {
+  readonly #definitions = new Map<string, TraitDefinition<unknown>>();
+
+  register<Settings>(definition: TraitDefinition<Settings>) {
+    if (this.#definitions.has(definition.type)) {
+      throw new Error(`Trait "${definition.type}" is already registered.`);
+    }
+    this.#definitions.set(definition.type, definition as TraitDefinition<unknown>);
+    return this;
+  }
+
+  resolve(type: string) {
+    const definition = this.#definitions.get(type);
+    if (!definition) throw new Error(`Unknown trait "${type}".`);
+    return definition;
+  }
+}
+
+/** A mounted object: its attachments and the actions they publish. */
+export class ObjectInstance {
+  readonly #attachments: TraitAttachment[] = [];
+  #disposed = false;
+
+  constructor(
+    readonly definition: ObjectDefinition,
+    registry: TraitRegistry,
+  ) {
+    try {
+      for (const { trait, settings } of definition.traits) {
+        this.#attachments.push(registry.resolve(trait).mount(settings));
+      }
+      this.#owners();
+    } catch (error) {
+      this.dispose();
+      throw error;
+    }
+  }
+
+  /** The preview actions published by this object's traits, in attachment order. */
+  actions(): PreviewAction[] {
+    return [...this.#owners().values()].flatMap(({ action }) => action);
+  }
+
+  /** Invoke a published action, filling unspecified inputs with their defaults. */
+  invoke(name: string, inputs: Readonly<Record<string, ActionInputValue>> = {}) {
+    if (this.#disposed) throw new Error(`"${this.definition.id}" has been disposed.`);
+    const owner = this.#owners().get(name);
+    if (!owner) throw new Error(`"${this.definition.id}" has no action "${name}".`);
+    const values: Record<string, ActionInputValue> = {};
+    for (const input of owner.action.inputs)
+      values[input.name] = inputs[input.name] ?? input.default;
+    owner.attachment.invoke?.(name, values);
+  }
+
+  /** Dispose attachments in reverse attachment order. Safe to call more than once. */
+  dispose() {
+    if (this.#disposed) return;
+    this.#disposed = true;
+    for (const attachment of this.#attachments.reverse()) attachment.dispose?.();
+    this.#attachments.length = 0;
+  }
+
+  get disposed() {
+    return this.#disposed;
+  }
+
+  #owners() {
+    const owners = new Map<string, { action: PreviewAction; attachment: TraitAttachment }>();
+    for (const attachment of this.#attachments) {
+      for (const action of attachment.actions?.() ?? []) {
+        if (owners.has(action.name)) {
+          throw new Error(`"${this.definition.id}" publishes action "${action.name}" twice.`);
+        }
+        owners.set(action.name, { action, attachment });
+      }
+    }
+    return owners;
+  }
+}
