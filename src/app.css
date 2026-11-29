@@ -174,3 +174,24 @@ select {
   transform: translate(-50%, calc(-100% - 6px));
   text-align: center;
 }
+
+.report {
+  margin-bottom: 16px;
+}
+.report summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.rehearsal-report {
+  width: 100%;
+  margin-top: 8px;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+.rehearsal-report th,
+.rehearsal-report td {
+  padding: 4px 8px;
+  border-bottom: 1px solid #2c4a40;
+  text-align: left;
+  vertical-align: top;
+}
