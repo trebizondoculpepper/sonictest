@@ -1,11 +1,11 @@
 /**
- * Private demo assets (#99). Supplied packs arrive in the git-ignored local-assets/ intake
- * folder. Before a room or cue uses one, its runtime copy is staged into the game's private
- * asset directory (src/assets/private/, also git-ignored), and game code resolves it by asset ID
- * from there. Public builds leave that directory out.
+ * Supplied runtime assets (#99). Supplied packs arrive in the git-ignored local-assets/ intake
+ * folder. Before a room or cue uses one, its runtime file is promoted into the game's asset
+ * directory (src/assets/supplied/), which is committed, so local rehearsals, clean checkouts and
+ * GitHub Pages all build the same demo. Game code resolves assets by ID from there.
  *
- * Run `node scripts/private-assets.ts stage` to stage from the intake folder, and
- * `node scripts/private-assets.ts check` to verify every required asset is staged.
+ * Run `node scripts/supplied-assets.ts promote` to copy the selected files from the intake, and
+ * `node scripts/supplied-assets.ts check` to verify every required asset is in place.
  */
 import {
   copyFileSync,
@@ -19,25 +19,25 @@ import {
 import { basename, dirname, isAbsolute, join, normalize, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export interface PrivateAsset {
+export interface SuppliedAsset {
   /** The asset ID game code resolves. */
   readonly id: string;
-  /** Where the staged copy lives, relative to the private directory: a file or a folder. */
+  /** Where the runtime copy lives, relative to the asset directory: a file or a folder. */
   readonly file: string;
   /** The intake copy in local-assets/: a file, or a folder with `include`. */
   readonly source: string;
-  /** For a folder: a regular expression the staged file names must match, in any subfolder. */
+  /** For a folder: a regular expression the file names must match, in any subfolder. */
   readonly include?: string;
-  /** Not every checkout has it yet, such as recordings before any take is chosen. */
+  /** Not required yet, such as recordings before any take is chosen. */
   readonly optional?: boolean;
   readonly credit: string;
   readonly usedBy: string;
 }
 
-export interface PrivateManifest {
-  /** The approved private asset directory, relative to the repository root. */
+export interface SuppliedManifest {
+  /** The approved game asset directory, relative to the repository root. */
   readonly directory: string;
-  readonly assets: readonly PrivateAsset[];
+  readonly assets: readonly SuppliedAsset[];
 }
 
 /** What a check needs from the file system, so fixtures can stand in for it. */
@@ -55,12 +55,12 @@ const inside = (root: string, path: string) => {
 };
 
 /**
- * Problems with the manifest and the staged files: an asset ID that's missing or repeated, a
- * staged path outside the approved directory or into the intake folder, and (unless optional)
- * a staged copy that doesn't exist or is an empty folder. Each names the asset ID and path.
+ * Problems with the manifest and the promoted files: an asset ID that's missing or repeated, a
+ * path outside the approved directory or into the intake folder, and (unless optional) a file
+ * that doesn't exist or an empty folder. Each names the asset ID and path.
  */
 export function manifestProblems(
-  manifest: PrivateManifest,
+  manifest: SuppliedManifest,
   files: FileView,
   required: readonly string[] = [],
 ): string[] {
@@ -72,25 +72,25 @@ export function manifestProblems(
     isAbsolute(directory)
   ) {
     problems.push(
-      `The private directory "${manifest.directory}" must be inside the repository and outside ${INTAKE}/.`,
+      `The asset directory "${manifest.directory}" must be inside the repository and outside ${INTAKE}/.`,
     );
   }
   const seen = new Set<string>();
   for (const asset of manifest.assets) {
     if (seen.has(asset.id)) problems.push(`Asset "${asset.id}" is listed twice.`);
     seen.add(asset.id);
-    const staged = normalize(join(directory, asset.file));
-    if (!inside(directory, staged) || staged.split(sep).includes(INTAKE)) {
+    const placed = normalize(join(directory, asset.file));
+    if (!inside(directory, placed) || placed.split(sep).includes(INTAKE)) {
       problems.push(
-        `Asset "${asset.id}" stages to "${asset.file}", outside ${manifest.directory}/.`,
+        `Asset "${asset.id}" is placed at "${asset.file}", outside ${manifest.directory}/.`,
       );
       continue;
     }
     if (asset.optional) continue;
-    if (!files.exists(staged)) {
-      problems.push(`Asset "${asset.id}" is not staged: ${staged} is missing.`);
-    } else if (files.isDirectory(staged) && files.list(staged).length === 0) {
-      problems.push(`Asset "${asset.id}" is not staged: ${staged} is empty.`);
+    if (!files.exists(placed)) {
+      problems.push(`Asset "${asset.id}" is not promoted: ${placed} is missing.`);
+    } else if (files.isDirectory(placed) && files.list(placed).length === 0) {
+      problems.push(`Asset "${asset.id}" is not promoted: ${placed} is empty.`);
     }
   }
   for (const id of required) {
@@ -133,8 +133,8 @@ function filesUnder(folder: string, prefix = ""): string[] {
   });
 }
 
-/** Copy each asset's intake copy into the private directory, and write the credits beside them. */
-export function stage(root: string, manifest: PrivateManifest): string[] {
+/** Copy each asset's intake copy into the asset directory, and write the credits beside them. */
+export function promote(root: string, manifest: SuppliedManifest): string[] {
   const missing: string[] = [];
   const directory = join(root, manifest.directory);
   mkdirSync(directory, { recursive: true });
@@ -146,7 +146,7 @@ export function stage(root: string, manifest: PrivateManifest): string[] {
       continue;
     }
     if (asset.include) {
-      // Replace the staged folder, so files removed or renamed in the intake don't linger.
+      // Replace the folder, so files removed or renamed in the intake don't linger.
       rmSync(target, { recursive: true, force: true });
       const pattern = new RegExp(asset.include);
       for (const path of filesUnder(source).filter((path) => pattern.test(basename(path)))) {
@@ -161,10 +161,11 @@ export function stage(root: string, manifest: PrivateManifest): string[] {
   writeFileSync(
     join(directory, "CREDITS.md"),
     [
-      "# Private demo assets",
+      "# Supplied assets",
       "",
-      "Staged from the local-assets/ intake by `node scripts/private-assets.ts stage`. Not for",
-      "public distribution: legal owns clearance for any publication.",
+      "Promoted from the local-assets/ intake by `npm run promote:assets` for the Scene One",
+      "technical demo. A separate artwork review clears or replaces them before any production",
+      "release.",
       "",
       ...manifest.assets.map(
         ({ id, file, source, credit }) => `- **${id}** (${file}), from \`${source}\`: ${credit}`,
@@ -178,22 +179,22 @@ export function stage(root: string, manifest: PrivateManifest): string[] {
 const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
 if (isMain) {
   const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-  const { default: manifest } = await import("../src/assets/private-assets.json", {
+  const { default: manifest } = await import("../src/assets/supplied-assets.json", {
     with: { type: "json" },
   });
   const command = process.argv[2];
-  if (command === "stage") {
-    const missing = stage(root, manifest);
+  if (command === "promote") {
+    const missing = promote(root, manifest);
     for (const line of missing) console.error(`Missing intake copy for ${line}`);
     if (missing.length > 0) process.exit(1);
-    console.log(`Staged private assets into ${manifest.directory}/.`);
+    console.log(`Promoted supplied assets into ${manifest.directory}/.`);
   } else if (command === "check") {
     const problems = manifestProblems(manifest, fileView(root));
     for (const line of problems) console.error(line);
     if (problems.length > 0) process.exit(1);
-    console.log("Every required private asset is staged.");
+    console.log("Every required supplied asset is in place.");
   } else {
-    console.error("Usage: node scripts/private-assets.ts stage|check");
+    console.error("Usage: node scripts/supplied-assets.ts promote|check");
     process.exit(2);
   }
 }

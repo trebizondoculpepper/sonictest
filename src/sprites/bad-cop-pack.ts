@@ -1,13 +1,13 @@
-import { privateAssetFolder } from "../assets/private";
+import { suppliedAssetFolder } from "../assets/supplied";
 import type { Pixels } from "./isolate";
 
 /**
  * The River City Girls "Bad Cop" sprite pack (ripped by Random Talking Bush; © WayForward,
- * Arc System Works, Technos, Conatus Creative Inc.), private demo asset "bad-cop": the Idle,
- * Walk, Run and Baton Smack frames, staged from the local intake (see doc/private-assets.md).
+ * Arc System Works, Technos, Conatus Creative Inc.), supplied asset "bad-cop": the Idle,
+ * Walk, Run and Baton Smack frames, staged from the local intake (see doc/supplied-assets.md).
  * It is not cleared for public use, so it is never committed, and public builds don't have it.
  */
-const files = privateAssetFolder("bad-cop");
+const files = suppliedAssetFolder("bad-cop");
 
 /** Each frame is its own 128 × 128 image with the cop's feet on row 126. */
 export const BAD_COP_FRAME = 128;

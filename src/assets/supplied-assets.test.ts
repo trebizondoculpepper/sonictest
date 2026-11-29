@@ -15,10 +15,10 @@ import {
   fileView,
   intakeReferences,
   manifestProblems,
-  stage,
+  promote,
   type FileView,
-  type PrivateManifest,
-} from "../../scripts/private-assets";
+  type SuppliedManifest,
+} from "../../scripts/supplied-assets";
 import * as animals from "../objects/animals";
 import * as badCop from "../objects/bad-cop";
 import * as badniks from "../objects/badniks";
@@ -28,8 +28,8 @@ import * as ring from "../objects/ring";
 import * as robotnik from "../objects/robotnik";
 import * as sonic from "../objects/sonic";
 import * as waterfall from "../objects/waterfall";
-import { privateSheets, publicSheets } from "../sprites/assets";
-import manifest from "./private-assets.json";
+import { suppliedSheets, publicSheets } from "../sprites/assets";
+import manifest from "./supplied-assets.json";
 
 const root = join(import.meta.dirname, "../..");
 
@@ -42,8 +42,8 @@ function files(entries: Record<string, readonly string[] | true>): FileView {
   };
 }
 
-const fixture = (assets: PrivateManifest["assets"]): PrivateManifest => ({
-  directory: "src/assets/private",
+const fixture = (assets: SuppliedManifest["assets"]): SuppliedManifest => ({
+  directory: "src/assets/supplied",
   assets,
 });
 const asset = (id: string, file: string, extra = {}) => ({
@@ -55,17 +55,17 @@ const asset = (id: string, file: string, extra = {}) => ({
   ...extra,
 });
 
-describe("private asset checks", () => {
-  it("passes a staged file and a staged folder inside the private directory", () => {
-    const staged = files({ "src/assets/private/a.png": true, "src/assets/private/b": ["1.png"] });
-    expect(manifestProblems(fixture([asset("a", "a.png"), asset("b", "b")]), staged)).toEqual([]);
+describe("supplied asset checks", () => {
+  it("passes a promoted file and folder inside the asset directory", () => {
+    const placed = files({ "src/assets/supplied/a.png": true, "src/assets/supplied/b": ["1.png"] });
+    expect(manifestProblems(fixture([asset("a", "a.png"), asset("b", "b")]), placed)).toEqual([]);
   });
 
-  it("fails on a missing staged file or an empty staged folder, naming the asset and path", () => {
-    const staged = files({ "src/assets/private/b": [] });
-    expect(manifestProblems(fixture([asset("a", "a.png"), asset("b", "b")]), staged)).toEqual([
-      'Asset "a" is not staged: src/assets/private/a.png is missing.',
-      'Asset "b" is not staged: src/assets/private/b is empty.',
+  it("fails on a missing file or an empty folder, naming the asset and path", () => {
+    const placed = files({ "src/assets/supplied/b": [] });
+    expect(manifestProblems(fixture([asset("a", "a.png"), asset("b", "b")]), placed)).toEqual([
+      'Asset "a" is not promoted: src/assets/supplied/a.png is missing.',
+      'Asset "b" is not promoted: src/assets/supplied/b is empty.',
     ]);
   });
 
@@ -74,17 +74,17 @@ describe("private asset checks", () => {
     expect(manifestProblems(optional, files({}))).toEqual([]);
   });
 
-  it("rejects paths outside the private directory or into the intake folder", () => {
+  it("rejects paths outside the asset directory or into the intake folder", () => {
     const problems = manifestProblems(
       fixture([asset("up", "../escape.png"), asset("intake", "../../../local-assets/x.png")]),
       files({}),
     );
     expect(problems).toEqual([
-      'Asset "up" stages to "../escape.png", outside src/assets/private/.',
-      'Asset "intake" stages to "../../../local-assets/x.png", outside src/assets/private/.',
+      'Asset "up" is placed at "../escape.png", outside src/assets/supplied/.',
+      'Asset "intake" is placed at "../../../local-assets/x.png", outside src/assets/supplied/.',
     ]);
     expect(manifestProblems({ directory: "local-assets/staged", assets: [] }, files({}))).toEqual([
-      'The private directory "local-assets/staged" must be inside the repository and outside local-assets/.',
+      'The asset directory "local-assets/staged" must be inside the repository and outside local-assets/.',
     ]);
   });
 
@@ -108,9 +108,9 @@ describe("private asset checks", () => {
   });
 });
 
-describe("staging", () => {
-  it("replaces a staged folder from the intake, keeping subfolders and dropping removed files", () => {
-    const dir = mkdtempSync(join(tmpdir(), "private-assets-"));
+describe("promotion", () => {
+  it("replaces a promoted folder from the intake, keeping subfolders and dropping removed files", () => {
+    const dir = mkdtempSync(join(tmpdir(), "supplied-assets-"));
     try {
       const write = (path: string) => {
         mkdirSync(join(dir, path, ".."), { recursive: true });
@@ -118,16 +118,16 @@ describe("staging", () => {
       };
       write("local-assets/takes/session-1/officer.wav");
       write("local-assets/takes/notes.txt");
-      write("src/assets/private/takes/removed.wav");
+      write("src/assets/supplied/takes/removed.wav");
       const takes = {
         ...asset("takes", "takes"),
         source: "local-assets/takes",
         include: "\\.wav$",
       };
-      expect(stage(dir, fixture([takes]))).toEqual([]);
-      expect(existsSync(join(dir, "src/assets/private/takes/session-1/officer.wav"))).toBe(true);
-      expect(existsSync(join(dir, "src/assets/private/takes/removed.wav"))).toBe(false);
-      expect(existsSync(join(dir, "src/assets/private/takes/notes.txt"))).toBe(false);
+      expect(promote(dir, fixture([takes]))).toEqual([]);
+      expect(existsSync(join(dir, "src/assets/supplied/takes/session-1/officer.wav"))).toBe(true);
+      expect(existsSync(join(dir, "src/assets/supplied/takes/removed.wav"))).toBe(false);
+      expect(existsSync(join(dir, "src/assets/supplied/takes/notes.txt"))).toBe(false);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -138,7 +138,7 @@ describe("staging", () => {
 function sources(dir: string): { path: string; text: string }[] {
   return readdirSync(join(root, dir)).flatMap((name) => {
     const path = join(dir, name);
-    if (statSync(join(root, path)).isDirectory()) return name === "private" ? [] : sources(path);
+    if (statSync(join(root, path)).isDirectory()) return name === "supplied" ? [] : sources(path);
     if (!/\.(ts|js|mjs|html)$/.test(name) || name.endsWith(".test.ts")) return [];
     return [{ path, text: readFileSync(join(root, path), "utf8") }];
   });
@@ -172,20 +172,19 @@ describe("the game's runtime assets", () => {
     expect(found).toEqual([]);
   });
 
-  it("resolve every sheet by an ID from the public sheets or the private manifest", () => {
+  it("resolve every sheet by an ID from the public sheets or the supplied manifest", () => {
     const ids = new Set(sheetIds());
-    const privateIds = [...ids].filter((id) => !publicSheets.has(id));
-    expect(privateIds.sort()).toEqual([...privateSheets.keys()].sort());
+    const suppliedIds = [...ids].filter((id) => !publicSheets.has(id));
+    expect(suppliedIds.sort()).toEqual([...suppliedSheets.keys()].sort());
     expect(
-      manifestProblems(manifest, fileView(root), privateIds).filter((p) =>
+      manifestProblems(manifest, fileView(root), suppliedIds).filter((p) =>
         p.includes("not in the manifest"),
       ),
     ).toEqual([]);
   });
 
-  it("are all staged after private staging, when this checkout has staged them", () => {
-    if (!existsSync(join(root, manifest.directory))) return;
+  it("are all in the game asset directory, in every checkout", () => {
     expect(manifestProblems(manifest, fileView(root))).toEqual([]);
-    expect(relative(root, join(root, manifest.directory))).toBe("src/assets/private");
+    expect(relative(root, join(root, manifest.directory))).toBe("src/assets/supplied");
   });
 });

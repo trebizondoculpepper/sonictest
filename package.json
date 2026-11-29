@@ -6,9 +6,8 @@
   "scripts": {
     "dev": "vp dev",
     "build": "vp build",
-    "stage:private": "node scripts/private-assets.ts stage",
-    "check:private": "node scripts/private-assets.ts check",
-    "build:private": "node scripts/private-assets.ts stage && vp build --mode private --outDir dist-private",
+    "promote:assets": "node scripts/supplied-assets.ts promote",
+    "check:assets": "node scripts/supplied-assets.ts check",
     "preview": "vp preview",
     "check": "vp check",
     "lint": "vp lint",
