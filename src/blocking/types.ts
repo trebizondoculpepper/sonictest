@@ -99,6 +99,8 @@ export interface SceneBlocking {
   /** Marks this scene adds to its set's shared marks, as reference-frame percentages. */
   readonly marks?: Readonly<Record<string, number>>;
   readonly opening: Readonly<Record<string, OpeningPosition>>;
+  /** The clip an actor holds while standing, for actors whose rest isn't "idle". */
+  readonly rest?: Readonly<Record<string, string>>;
   /** Blocking for every executable beat, keyed by the beat's ID in the screenplay. */
   readonly beats: Readonly<Record<string, CueBlocking>>;
 }
