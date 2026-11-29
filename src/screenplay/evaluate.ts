@@ -23,6 +23,8 @@ function travel(move: MoveCue, from: MarkPosition | undefined, leavesStage: bool
       if (leavesStage && frame >= move.arrive) return undefined;
       if (!start) return move.to;
       const t = Math.min(1, Math.max(0, (frame - move.start) / (move.arrive - move.start)));
+      // Land exactly on the destination mark on arrival.
+      if (t === 1) return move.to;
       return {
         x: start.x + (move.to.x - start.x) * t,
         y: start.y + (move.to.y - start.y) * t,

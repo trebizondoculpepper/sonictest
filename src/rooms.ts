@@ -1,4 +1,5 @@
 import { mountDevOne } from "./dev-one/room";
+import { mountPerformance } from "./performance/room";
 import { mountScene } from "./scene";
 
 /** A page the app can open by name with ?room=NAME. */
@@ -38,10 +39,19 @@ const devOne: Room = {
   },
 };
 
+const performanceShot: Room = {
+  title: "The inspection — wide",
+  async mount(root) {
+    stamp(root, "room-performance");
+    mountPerformance(root);
+  },
+};
+
 /** Every room, by the name used in ?room=NAME. Add a room by adding an entry. */
 export const rooms: ReadonlyMap<string, Room> = new Map([
   ["hillside", hillside],
   ["dev1", devOne],
+  ["performance", performanceShot],
 ]);
 
 export const DEFAULT_ROOM = "hillside";

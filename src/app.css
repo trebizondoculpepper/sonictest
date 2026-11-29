@@ -111,3 +111,38 @@ select {
   min-width: 12ch;
   font-variant-numeric: tabular-nums;
 }
+
+.shot {
+  position: relative;
+}
+.shot #viewport {
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+#captions {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 16px;
+  text-align: center;
+  pointer-events: none;
+}
+#captions p {
+  display: inline-block;
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: rgb(0 0 0 / 70%);
+  color: #fff;
+}
+#diagnostics {
+  padding: 12px;
+  border-radius: 8px;
+  background: #3a1414;
+  color: #ffd6d6;
+  white-space: pre-wrap;
+}
+#shot-counter {
+  min-width: 14ch;
+  font-variant-numeric: tabular-nums;
+}

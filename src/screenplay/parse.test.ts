@@ -25,7 +25,11 @@ describe("screenplay parser", () => {
 
   it("keeps dialogue verbatim and marks offscreen speakers", () => {
     const { beats } = parse("**POLICE OFFICER (O.S.)** {#calls}\n\nOi stop right there!\n");
-    expect(beats[0].dialogue).toEqual({ text: "Oi stop right there!", offscreen: true });
+    expect(beats[0].dialogue).toEqual({
+      speaker: "POLICE OFFICER",
+      text: "Oi stop right there!",
+      offscreen: true,
+    });
   });
 
   it("uses the same definition for every actor, by name or alias, ignoring case", () => {

@@ -73,6 +73,27 @@
         <button id="loop-mode" disabled>Loop: configured</button>
       </section>
     </template>
+    <template id="room-performance">
+      <header>
+        <h1>The inspection — wide</h1>
+        <p><kbd>Space</kbd> play/pause · <kbd>R</kbd> restart · <kbd>,</kbd> <kbd>.</kbd> step</p>
+      </header>
+      <div class="shot">
+        <div id="viewport"><p id="status" role="status">Loading the shot…</p></div>
+        <div id="captions" aria-live="polite"></div>
+      </div>
+      <pre id="diagnostics" role="alert" hidden></pre>
+      <section aria-label="Timeline">
+        <button id="shot-play" disabled>Play</button>
+        <button id="shot-restart" disabled>Restart</button>
+        <button id="shot-previous" disabled aria-label="Previous frame">◀ Frame</button>
+        <button id="shot-next" disabled aria-label="Next frame">Frame ▶</button>
+        <label for="shot-frame"
+          >Frame <input id="shot-frame" type="range" min="0" max="0" value="0" disabled
+        /></label>
+        <output id="shot-counter"></output>
+      </section>
+    </template>
     <p id="version" aria-label="Build version"></p>
     <script type="module" src="/src/main.ts"></script>
   </body>

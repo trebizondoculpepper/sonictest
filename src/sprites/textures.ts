@@ -8,6 +8,7 @@ import { isolateFrame, type Pixels } from "./isolate";
 export class FrameTextures {
   readonly #sheets = new Map<string, Promise<Pixels>>();
   readonly #textures = new Map<string, THREE.Texture>();
+  #disposed = false;
 
   static key(sheet: SheetSettings, rect: SheetRect) {
     return `${sheet.asset}:${rect.x},${rect.y},${rect.width},${rect.height}`;
@@ -40,6 +41,11 @@ export class FrameTextures {
     texture.colorSpace = THREE.SRGBColorSpace;
     texture.magFilter = texture.minFilter = THREE.NearestFilter;
     texture.generateMipmaps = false;
+    // A load that finishes after dispose frees its texture instead of caching it.
+    if (this.#disposed) {
+      texture.dispose();
+      return undefined;
+    }
     this.#textures.set(cacheKey, texture);
     return texture;
   }
@@ -56,6 +62,7 @@ export class FrameTextures {
   }
 
   dispose() {
+    this.#disposed = true;
     for (const texture of this.#textures.values()) texture.dispose();
     this.#textures.clear();
   }

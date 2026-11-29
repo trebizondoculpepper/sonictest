@@ -101,6 +101,7 @@ export const fallingWaterPreview: TraitDefinition<FallingWaterPreviewSettings> =
     const player: ClipPlayer = {
       sheet: { asset: `falling-water:${JSON.stringify(settings)}`, isolate: false },
       active: () => (active === undefined ? undefined : clips.get(active)),
+      clip: (name) => clips.get(name),
       async loadSheet() {
         const plane = await assemblePlane(settings.source.builder);
         const pixels = plane.getImageData(crop.left, crop.top, crop.width, crop.height);

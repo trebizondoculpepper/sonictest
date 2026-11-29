@@ -39,8 +39,12 @@ export interface ParsedBeat {
   readonly step: StepDefinition;
   /** The actor ID the beat names, resolved through the cast. */
   readonly actor: string;
-  /** For dialogue: the spoken text, verbatim, and whether the speaker is offscreen. */
-  readonly dialogue?: { readonly text: string; readonly offscreen: boolean };
+  /** For dialogue: the speaker as written, the spoken text verbatim, and whether offscreen. */
+  readonly dialogue?: {
+    readonly speaker: string;
+    readonly text: string;
+    readonly offscreen: boolean;
+  };
 }
 
 export interface ParsedScreenplay {

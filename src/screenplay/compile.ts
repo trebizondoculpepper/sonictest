@@ -247,6 +247,7 @@ const stepHandlers: Record<string, StepHandler> = {
       actor: beat.actor,
       start: entry.start as number,
       end: (entry.start as number) + (entry.hold as number),
+      speaker: beat.dialogue!.speaker,
       text: beat.dialogue!.text,
       offscreen: beat.dialogue!.offscreen,
     }),
