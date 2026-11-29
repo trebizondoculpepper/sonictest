@@ -405,6 +405,9 @@ describe("Dev Four", () => {
     expect(resolveMark(set, "robotnik-point").x).toBeGreaterThan(
       resolveMark(set, "officer-stop").x,
     );
+    // He turns to walk the short step back (a walk cycle played backwards would read as a
+    // moonwalk), then faces the officer again on arrival.
+    expect(robotnik(stepBack.start + 6)).toMatchObject({ cycle: "walk", facing: "right" });
     expect(robotnik(stepBack.arrive)).toMatchObject({
       position: resolveMark(set, "right-spot"),
       facing: "left",
