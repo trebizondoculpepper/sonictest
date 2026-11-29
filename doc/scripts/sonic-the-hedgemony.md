@@ -168,9 +168,9 @@ Please, Officer. I don't want compensation. Though naturally I will accept it.
 
 **POLICE OFFICER**
 
-Fifty rings. For distress caused.
+Thirty-two rings. For distress caused.
 
-SONIC groans and hands over fifty rings. ROBOTNIK pockets them. Immediately turns to a nearby Mouse.
+SONIC groans and hands over thirty-two rings. ROBOTNIK pockets them. Immediately turns to a nearby Mouse.
 
 **ROBOTNIK**
 
@@ -184,7 +184,7 @@ Good luck little guy, you 'gotta go fast'.
 
 **POLICE OFFICER**
 
-That's another fifty rings. Mr Hedgehog
+That's another thirty-two rings. Mr Hedgehog
 
 Suddenly: MARIO enters from the other side of the stage.
 
