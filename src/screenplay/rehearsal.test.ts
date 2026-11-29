@@ -73,7 +73,7 @@ describe("rehearsal compile", () => {
   });
 
   describe("an actor with no artwork in this checkout", () => {
-    // The officer as if his local pack were absent: a cast member with no cycles at all.
+    // The officer as if his supplied pack were absent: a cast member with no cycles at all.
     const withoutArt = (b: SceneBlocking["beats"]) => ({
       ...input(b),
       actors: new Map([

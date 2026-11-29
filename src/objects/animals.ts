@@ -129,7 +129,7 @@ const animal = (id: string, label: string, clips: readonly Clip[]): ObjectDefini
 /** The rabbit: its clips, a ground escape, and the poses that escape uses. */
 export const rabbit: ObjectDefinition = {
   id: "rabbit",
-  label: "Rabbit: Pocky (local)",
+  label: "Rabbit: Pocky",
   traits: [
     { trait: "animation-clips", settings: { sheet: animalsSheet, clips: rabbitClips } },
     { trait: "escape-movement", settings: groundEscape },
@@ -149,7 +149,7 @@ export const rabbit: ObjectDefinition = {
     { trait: "screenplay-names", settings: { names: ["Rabbit", "Pocky"] } },
   ],
 };
-export const squirrel = animal("squirrel", "Squirrel: Ricky (local)", squirrelClips);
+export const squirrel = animal("squirrel", "Squirrel: Ricky", squirrelClips);
 /** A bird's escape: the same release pop, then a flapping, climbing flight to the exit. */
 export const flightEscape: EscapeMovementSettings = {
   pattern: "flight",
@@ -161,7 +161,7 @@ export const flightEscape: EscapeMovementSettings = {
 /** Flicky the bluebird: its clips, a flight escape, and the poses that escape uses. */
 export const bird: ObjectDefinition = {
   id: "bird",
-  label: "Bluebird: Flicky (local)",
+  label: "Bluebird: Flicky",
   traits: [
     { trait: "animation-clips", settings: { sheet: animalsSheet, clips: birdClips } },
     { trait: "escape-movement", settings: flightEscape },
@@ -179,8 +179,8 @@ export const bird: ObjectDefinition = {
     { trait: "screenplay-names", settings: { names: ["Bluebird", "Bird", "Flicky"] } },
   ],
 };
-export const chicken = animal("chicken", "Chicken: Cucky (local)", chickenClips);
-export const penguin = animal("penguin", "Penguin: Pecky (local)", penguinClips);
+export const chicken = animal("chicken", "Chicken: Cucky", chickenClips);
+export const penguin = animal("penguin", "Penguin: Pecky", penguinClips);
 /** Rocky's escape: the same release pop, then low, shorter flops, the way a seal humps along. */
 export const sealEscape: EscapeMovementSettings = {
   pop: { height: 1.2, frames: 14 },
@@ -190,7 +190,7 @@ export const sealEscape: EscapeMovementSettings = {
 /** Rocky the seal: his clips, a ground escape, and the poses that escape uses. */
 export const seal: ObjectDefinition = {
   id: "seal",
-  label: "Seal: Rocky (local)",
+  label: "Seal: Rocky",
   traits: [
     { trait: "animation-clips", settings: { sheet: animalsSheet, clips: sealClips } },
     { trait: "escape-movement", settings: sealEscape },
@@ -209,4 +209,4 @@ export const seal: ObjectDefinition = {
     { trait: "screenplay-names", settings: { names: ["Seal", "Rocky"] } },
   ],
 };
-export const mouseStandIn = animal("mouse-stand-in", "Picky the Pig (local)", mouseStandInClips);
+export const mouseStandIn = animal("mouse-stand-in", "Picky the Pig", mouseStandInClips);

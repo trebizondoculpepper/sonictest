@@ -108,7 +108,7 @@ describe("Dev Four", () => {
     }
   });
 
-  it("stages the Motobug and rabbit when their local artwork is present", () => {
+  it("stages the Motobug and rabbit when their supplied artwork is present", () => {
     const ownedActors = actorBehaviours(sceneOneCast);
     try {
       const actorsAt = (frame: number) =>

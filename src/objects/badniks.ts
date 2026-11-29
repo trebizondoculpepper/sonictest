@@ -103,7 +103,7 @@ export const caterkillerClips: readonly Clip[] = [
 
 export const motobug: ObjectDefinition = {
   id: "motobug",
-  label: "Motobug (local)",
+  label: "Motobug",
   traits: [
     { trait: "animation-clips", settings: { sheet: badniksSheet, clips: motobugClips } },
     // Destruction: a one-shot flash and smoke from the common objects sheet, cued as a gesture.
@@ -115,13 +115,13 @@ export const motobug: ObjectDefinition = {
 
 export const buzzBomber: ObjectDefinition = {
   id: "buzz-bomber",
-  label: "Buzz Bomber (local)",
+  label: "Buzz Bomber",
   traits: [{ trait: "animation-clips", settings: { sheet: badniksSheet, clips: buzzBomberClips } }],
 };
 
 export const caterkiller: ObjectDefinition = {
   id: "caterkiller",
-  label: "Caterkiller (local)",
+  label: "Caterkiller",
   traits: [
     { trait: "animation-clips", settings: { sheet: badniksSheet, clips: caterkillerClips } },
     { trait: "rest-pose", settings: { cycle: "compact" } },
