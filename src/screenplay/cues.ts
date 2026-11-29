@@ -124,6 +124,8 @@ export interface HoldCue {
   readonly target: string;
   readonly start: Frame;
   readonly end: Frame;
+  /** From this frame the carried actor is drawn behind the carrier rather than in front. */
+  readonly behindFrom?: Frame;
 }
 
 /** Take rings from an actor's balance at a frame, such as a fine paid. */

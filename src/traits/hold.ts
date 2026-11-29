@@ -14,7 +14,8 @@ export interface HoldSettings {
 export interface Hold extends HoldSettings {
   /**
    * Where the carried actor is at `frame`, given the carrier's pose then: at the hand anchor,
-   * mirrored to the way the carrier faces and drawn just in front. Undefined outside the hold.
+   * mirrored to the way the carrier faces, drawn just in front (or just behind from the cue's
+   * `behindFrom` frame). Undefined outside the hold.
    */
   sample(
     cue: HoldCue,
@@ -35,7 +36,10 @@ export const hold: TraitDefinition<HoldSettings> = {
           : {
               x: position.x + (facing === "left" ? -anchor.forward : anchor.forward),
               y: position.y + anchor.up,
-              z: position.z + 0.01,
+              // Just in front of the carrier, or just behind once the cue tucks them behind.
+              z:
+                position.z +
+                (cue.behindFrom !== undefined && frame >= cue.behindFrom ? -0.01 : 0.01),
             },
     };
     return { capabilities: { [HOLD]: holder } };

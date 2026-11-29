@@ -7,6 +7,9 @@ import { greenHillDay } from "../sets/green-hill-day";
 import { resolveMark } from "../sets/marks";
 import { loadingGag } from "./loading-gag";
 import { loadingGagBlocking } from "./loading-gag.blocking";
+import { objectTraitRegistry } from "../objects/traits";
+import { ObjectInstance } from "../traits/host";
+import { STAGE_LAYER, type StageLayer } from "../traits/stage-layer";
 
 const { result, openings } = compileRehearsalScene(loadingGag);
 if (!result.ok) throw new Error(result.diagnostics.map(({ message }) => message).join("\n"));
@@ -66,7 +69,9 @@ describe("the loading gag", () => {
       const forward = robotnik.facing === "left" ? -anchor.forward : anchor.forward;
       expect(rocky.position.x).toBeCloseTo(robotnik.position.x + forward);
       expect(rocky.position.y).toBeCloseTo(robotnik.position.y + anchor.up);
-      expect(rocky.position.z).toBeGreaterThan(robotnik.position.z);
+      // In front of Robotnik while carried, tucked behind him once he turns his back.
+      if (frame < pickup.behindFrom) expect(rocky.position.z).toBeGreaterThan(robotnik.position.z);
+      else expect(rocky.position.z).toBeLessThan(robotnik.position.z);
     }
     expect(scene(pickup.start - 1).actors.get("seal")?.position).toEqual(mark("rocky-stop"));
   });
@@ -84,6 +89,55 @@ describe("the loading gag", () => {
     expect(beats["robotnik-turns-away"].start).toBeGreaterThanOrEqual(carry.arrive);
     expect(scene(carry.arrive - 1).actors.get("robotnik")?.cycle).toBe("walk");
     expect(scene(beats["robotnik-fidgets"].start).actors.get("robotnik")?.cycle).toBe("tinkering");
+  });
+
+  it("draws Robotnik over the Caterkiller, and over Rocky once he turns his back to load him", () => {
+    const layer = (id: string) => {
+      const definition = loadingGag.cast.find((member) => member.id === id)!;
+      const instance = new ObjectInstance(definition, objectTraitRegistry());
+      try {
+        return instance.capability<StageLayer>(STAGE_LAYER)?.layer ?? 0;
+      } finally {
+        instance.dispose();
+      }
+    };
+    expect(layer("robotnik")).toBeGreaterThan(layer("caterkiller"));
+    const pickup = beats["robotnik-picks-up-rocky"];
+    // Tucked behind from the turn, which starts when he arrives at the loading mark.
+    expect(pickup.behindFrom).toBe(beats["robotnik-turns-away"].start);
+    expect(pickup.behindFrom).toBe(beats["robotnik-carries-rocky"].arrive);
+    const depth = (frame: number) => {
+      const { actors } = scene(frame);
+      return actors.get("seal")!.position.z - actors.get("robotnik")!.position.z;
+    };
+    expect(depth(pickup.behindFrom - 1)).toBeGreaterThan(0);
+    expect(depth(pickup.behindFrom)).toBeLessThan(0);
+    // Free again after the release: back on the walking line in front of the scenery.
+    const free = scene(beats["rocky-wriggles-free"].start + 10).actors.get("seal")!;
+    expect(free.position.z).toBe(mark("rocky-drop").z);
+    // Stepping through the turn agrees with jumping to it.
+    const session = new PerformanceSession(cues, openings, "wide", owned.behaviours);
+    session.seek(pickup.behindFrom - 2);
+    session.run("toggle-play");
+    session.advance(4 / 24);
+    expect(session.state()).toEqual(scene(session.frame));
+  });
+
+  it("rejects a behindFrom outside the hold", () => {
+    const { result: outside } = compileRehearsalScene({
+      ...loadingGag,
+      blocking: {
+        ...loadingGagBlocking,
+        beats: {
+          ...loadingGagBlocking.beats,
+          "robotnik-picks-up-rocky": { start: 204, hold: 120, behindFrom: 400 },
+        },
+      },
+    });
+    if (outside.ok) throw new Error("a behindFrom after the hold must not compile");
+    expect(outside.diagnostics.map(({ message }) => message).join("\n")).toMatch(
+      /behindFrom must fall within the hold/,
+    );
   });
 
   it("reports a hold that lasts no frames before playback", () => {

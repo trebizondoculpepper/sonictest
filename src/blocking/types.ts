@@ -28,6 +28,8 @@ export interface FreezeBlocking {
 export interface HoldBlocking {
   readonly start: Frame;
   readonly hold: Frame;
+  /** From this frame the carried actor is drawn behind the carrier, such as when he turns away. */
+  readonly behindFrom?: Frame;
 }
 
 /** Take rings from the actor's balance at a frame. */

@@ -157,6 +157,8 @@ export const robotnik: ObjectDefinition = {
     // He carries what he picks up in front of him at chest height.
     { trait: "hold", settings: { anchor: { forward: 0.9, up: 1.2 } } },
     { trait: "turn", settings: {} },
+    // He draws in front of props and badniks he stands among, such as the Caterkiller.
+    { trait: "stage-layer", settings: { layer: 1 } },
     { trait: "screenplay-names", settings: { names: ["Robotnik", "Dr. Robotnik", "Eggman"] } },
   ],
 };
