@@ -11,7 +11,7 @@ Shot: Wide
 [SONIC enters.] {#sonic-dashes-in}
 
 [SONIC gestures.] {#sonic-bursts}
-
+[MOTOBUG gestures.] {#motobug-destroyed}
 [MOTOBUG exits.] {#motobug-disappears}
 
 [RABBIT escapes.] {#rabbit-tumbles}

@@ -56,21 +56,24 @@ export const sceneOneBlocking: SceneBlocking = {
       hold: 14,
       cycle: "spin",
     }, // line 5
+    // On the impact frame Sonic's spin crosses Motobug: it is replaced by the flash and smoke,
+    // then leaves the stage hidden as the smoke clears, before Pocky pops free.
+    "motobug-destroyed": withArtwork(
+      badniksSheetUrl,
+      { start: 84, hold: 10, cycle: "destruction" },
+      {
+        pending: "Motobug is destroyed at impact. Local Motobug artwork unavailable.",
+        start: 84,
+        end: 94,
+      },
+    ),
     "motobug-disappears": withArtwork(
       badniksSheetUrl,
-      {
-        to: "badnik-impact",
-        start: 84,
-        arrive: 85,
-        cycle: "hold",
-        // Motobug just vanishes for now; the caption marks the missing effect at the impact.
-        standIn: "Motobug breaks apart as Sonic spins through. Badnik destruction effect pending.",
-        standInHold: 6,
-      },
+      { to: "badnik-impact", start: 94, arrive: 95, cycle: "hold" },
       {
         pending: "Motobug disappears at impact. Local Motobug artwork unavailable.",
-        start: 84,
-        end: 85,
+        start: 94,
+        end: 95,
       },
     ),
     "rabbit-tumbles": withArtwork(
