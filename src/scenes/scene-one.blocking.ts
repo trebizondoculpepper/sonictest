@@ -22,6 +22,9 @@ const withArtwork = (artwork: string | undefined, cue: CueBlocking, fallback: Pe
 const FIRST_FINE = 4695;
 const SECOND_FINE = 5094;
 
+/** The "Look!" that closes Sonic's burrows line, where Rocky reaches Robotnik. */
+const LOOK = 3045;
+
 export const sceneOneBlocking: SceneBlocking = {
   screenplay: "doc/scripts/scene-one.md",
   set: "green-hill-day",
@@ -30,7 +33,15 @@ export const sceneOneBlocking: SceneBlocking = {
   // Mario comes in from Stage Left and stops near the left edge (5%), clear of Sonic. The goal
   // signpost stands just left of Sonic's Left Spot, between them. The officer stands at 55%, a
   // little right of centre.
-  marks: { "badnik-impact": 65, "mario-stop": 5, "signpost-stop": 25, "officer-stop": 55 },
+  marks: {
+    "badnik-impact": 65,
+    "mario-stop": 5,
+    "rocky-stop": 61,
+    "robotnik-loading": 70,
+    "rocky-drop": 74,
+    "signpost-stop": 25,
+    "officer-stop": 55,
+  },
   opening: {
     sonic: "offstage",
     "police-officer": "offstage",
@@ -156,6 +167,14 @@ export const sceneOneBlocking: SceneBlocking = {
       cycle: "walk",
       arrivalFacing: "left",
     }, // line 89
+    // Caterkiller trails Robotnik in and settles compact behind him, near 75%.
+    "caterkiller-trails": {
+      from: "stage-right",
+      to: "far-right-spot",
+      start: 1890,
+      arrive: 1968,
+      cycle: "crawl",
+    },
     // On arrival Robotnik smiles warmly (Laugh's first frame, held) and the officer settles at
     // ease (Idle's first frame, held) on the same frame, through to his "Ah Doctor Robotnik."
     "robotnik-smiles": { start: 1950, hold: 30, cycle: "smile" }, // line 89
@@ -178,13 +197,51 @@ export const sceneOneBlocking: SceneBlocking = {
     "sonic-trapped": { start: 2487, hold: 132 }, // line 109
     "robotnik-hurtful": { start: 2625, hold: 222 }, // line 113
     "sonic-burrows": { start: 2853, hold: 204 }, // line 117
-    "squirrel-transformed": {
+    // Rocky waddles in from the left during Sonic's line and reaches Robotnik on "Look!".
+    "rocky-crosses": {
+      from: "stage-left",
+      to: "rocky-stop",
+      start: LOOK - 72,
+      arrive: LOOK,
+      cycle: "hop",
+      arrivalFacing: "right",
+    },
+    // On "Look!" Robotnik reaches for Rocky, picks him up and carries him to the loading mark in
+    // front of the Caterkiller. He turns his back (no rear-facing pose yet, so it's captioned) and
+    // tinkers at loading him. Rocky cries "Help.", slips free and flops off right, and Robotnik
+    // strolls back to his spot before "See?!". The sequence auditioned in Dev Five, tightened.
+    "robotnik-reaches": { start: LOOK, hold: 12, cycle: "reach" }, // line 119
+    "robotnik-picks-up-rocky": { start: LOOK + 6, hold: 72, target: "seal" },
+    "robotnik-carries-rocky": {
+      from: "right-spot",
+      to: "robotnik-loading",
+      start: LOOK + 12,
+      arrive: LOOK + 36,
+      cycle: "walk",
+      arrivalFacing: "right",
+    },
+    "robotnik-turns-away": {
       pending:
-        "A tiny squirrel is forcibly transformed into a robot; they clock it and turn back. Needs the squirrel, a transformation effect and a second Badnik (Buzz Bomber candidate).",
-      start: 3063,
-      end: 3111,
-    }, // line 119
-    "squirrel-help": { start: 3117, hold: 36 }, // line 123
+        "Robotnik turns his back to the camera. No rear-facing pose in his sheet; needs a back-view pose.",
+      start: LOOK + 36,
+      end: LOOK + 48,
+    },
+    "robotnik-fidgets": { start: LOOK + 36, hold: 42, cycle: "tinkering" },
+    "robotnik-loads-rocky": {
+      pending: "Robotnik tries to load Rocky into the Caterkiller. Needs a loading pose.",
+      start: LOOK + 36,
+      end: LOOK + 78,
+    },
+    "rocky-help": { start: 3117, hold: 36 }, // line 123
+    "rocky-wriggles-free": { release: "rocky-drop", exit: "stage-right", start: LOOK + 78 },
+    "robotnik-returns": {
+      from: "robotnik-loading",
+      to: "right-spot",
+      start: LOOK + 84,
+      arrive: LOOK + 108,
+      cycle: "walk",
+      arrivalFacing: "left",
+    },
     "sonic-see": { start: 3159, hold: 36 }, // line 127
     "officer-opinion": { start: 3201, hold: 204 }, // line 131
     "sonic-displaced": { start: 3411, hold: 168 }, // line 135
@@ -206,19 +263,7 @@ export const sceneOneBlocking: SceneBlocking = {
       start: 4737,
       end: 4761,
     }, // line 173
-    "robotnik-turns-to-mouse": {
-      pending:
-        "Robotnik immediately turns to a nearby mouse. Needs a turn-to-face step; the mouse cameo is still to be chosen (#47).",
-      start: 4767,
-      end: 4779,
-    }, // line 173
     "robotnik-come-here": { start: 4785, hold: 69 }, // line 177
-    "mouse-flees": {
-      pending:
-        "The mouse screams and runs. Needs the chosen mouse cameo (#47) with Escape Movement; the rabbit's escape could stand in.",
-      start: 4860,
-      end: 4908,
-    }, // line 179
     "sonic-good-luck": { start: 4914, hold: 96 }, // line 183
     "officer-another-fifty": { start: 5016, hold: 78 }, // line 187
     "sonic-drops-second-fine": { at: SECOND_FINE },
