@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { clipTicks, frameCount, sampleClip, TICKS_PER_SECOND } from "../animation/clip";
-import { animationClips } from "../traits/animation-clips";
-import { ObjectInstance, TraitRegistry } from "../traits/host";
+import { ObjectInstance } from "../traits/host";
 import { sonic, sonicClips } from "./sonic";
+import { objectTraitRegistry } from "./traits";
 
 const clip = (name: string) => sonicClips.find((c) => c.name === name)!;
 
 describe("Sonic's preview actions", () => {
   it("publishes idle, walk, run and spin through the animation-clips trait", () => {
-    const registry = new TraitRegistry().register(animationClips());
+    const registry = objectTraitRegistry();
     const actions = new ObjectInstance(sonic, registry).actions().map(({ name }) => name);
     expect(actions).toEqual(["idle", "walk", "run", "spin"]);
   });
