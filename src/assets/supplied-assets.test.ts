@@ -26,6 +26,7 @@ import * as effects from "../objects/effects";
 import * as mario from "../objects/mario";
 import * as ring from "../objects/ring";
 import * as robotnik from "../objects/robotnik";
+import * as signpost from "../objects/signpost";
 import * as sonic from "../objects/sonic";
 import * as waterfall from "../objects/waterfall";
 import { suppliedSheets, publicSheets } from "../sprites/assets";
@@ -157,8 +158,8 @@ function sheetAssets(value: unknown, depth = 0): string[] {
  * settings of each object definition's traits (some declare theirs only when the art is present).
  */
 const sheetIds = () =>
-  [animals, badCop, badniks, effects, mario, ring, robotnik, sonic, waterfall].flatMap((module) =>
-    sheetAssets(Object.values(module)),
+  [animals, badCop, badniks, effects, mario, ring, robotnik, signpost, sonic, waterfall].flatMap(
+    (module) => sheetAssets(Object.values(module)),
   );
 
 describe("the game's runtime assets", () => {

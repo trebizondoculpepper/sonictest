@@ -390,6 +390,38 @@ describe("Ring (local sheet)", async () => {
   });
 });
 
+describe("Goal signpost", async () => {
+  const { commonObjectsUrl } = await import("../sprites/assets");
+  const { signpost, signpostClips } = await import("./signpost");
+  const clip = (name: string) => signpostClips.find((candidate) => candidate.name === name)!;
+
+  it("is in Dev One with the sheet, with both faces and the spin", () => {
+    expect(devOneCatalogue.includes(signpost)).toBe(Boolean(commonObjectsUrl));
+    const actions = new ObjectInstance(signpost, objectTraitRegistry()).actions();
+    expect(actions.map(({ name }) => name)).toEqual(["eggman", "sonic", "spin"]);
+  });
+
+  it("starts the spin on Eggman and holds Sonic's V-sign at the end", () => {
+    const spin = clip("spin");
+    expect(spin.loop).toBe(false);
+    expect(spin.frames[0].rect).toEqual(clip("eggman").frames[0].rect);
+    const ticks = spin.frames.reduce((sum, { ticks }) => sum + ticks, 0);
+    const end = sampleClip(spin, ticks * 3, TICKS_PER_SECOND);
+    expect(end.frame.rect).toEqual(clip("sonic").frames[0].rect);
+  });
+
+  it("keeps the post anchored: every frame's foot sits on its ground at the post's centre", () => {
+    // The post is centred in every cell (measured at x 268, 316, 344 and 372).
+    const postCentres = new Set([268, 316, 344, 372]);
+    for (const { frames } of signpostClips) {
+      for (const { rect, ground } of frames) {
+        expect(postCentres.has(rect.x + rect.width / 2)).toBe(true);
+        expect(ground).toBe(rect.y + rect.height - 1);
+      }
+    }
+  });
+});
+
 describe("Dev One audition catalogue", async () => {
   const { auditionCatalogue, devOneCatalogue } = await import(".");
   const { sonic } = await import("./sonic");
