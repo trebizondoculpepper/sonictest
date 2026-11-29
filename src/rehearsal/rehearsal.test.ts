@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { marioSheetUrl } from "../sprites/mario-sheet";
 import { objectDefinitions } from "../objects";
 import { actorBehaviours, actorCapabilities } from "../objects/actors";
 import { castFromDefinitions } from "../objects/cast";
@@ -87,6 +88,18 @@ describe("Dev Two compile", () => {
     );
   });
 
+  it("skips a local-art actor this checkout lacks, but rejects any other unknown actor", () => {
+    const entry = { entrance: "stage-left", mark: "left-spot", cycle: "walk", walkFrames: 24 };
+    const skipped = compile({
+      ...devTwoBlocking,
+      actors: [{ actor: "nobody-local", ...entry, localArt: true }],
+    });
+    expect(skipped.ok).toBe(true);
+    expect(skipped.ok && skipped.moves.has("nobody-local")).toBe(false);
+    const unknown = compile({ ...devTwoBlocking, actors: [{ actor: "nobody", ...entry }] });
+    expect(unknown.ok).toBe(false);
+  });
+
   it("accepts another actor entry through configuration alone", () => {
     const result = compile({
       ...devTwoBlocking,
@@ -106,6 +119,23 @@ describe("Dev Two compile", () => {
 });
 
 describe("Dev Two rehearsal", () => {
+  it("walks Mario in from Stage Left to the Left Spot and off again, when his sheet is here", () => {
+    const rehearsal = session();
+    if (!marioSheetUrl) {
+      expect(() => rehearsal.canStart("mario", "bringOn")).toThrow();
+      return;
+    }
+    rehearsal.run("bringOn:mario");
+    frames(rehearsal, 24);
+    expect(rehearsal.state().actors.get("mario")?.cycle).toBe("walk");
+    frames(rehearsal, 24);
+    expect(rehearsal.state().actors.get("mario")?.position).toEqual(leftSpot);
+    expect(rehearsal.canStart("sonic", "bringOn")).toBe(false);
+    rehearsal.run("sendOffLeft:mario");
+    frames(rehearsal, 48);
+    expect(rehearsal.state().actors.has("mario")).toBe(false);
+  });
+
   it("brings Sonic from Stage Left to the Left Spot on the authored frame", () => {
     const rehearsal = session();
     rehearsal.run("bringOn:sonic");

@@ -80,7 +80,10 @@ export function compileRehearsal(
     const name = members.find(({ id }) => id === entry.actor)?.names[0];
     const file = `${BLOCKING_FILE}#${entry.actor}`;
     if (!name) {
-      diagnostics.push({ file, line: 1, message: `Unknown actor "${entry.actor}".` });
+      // Local-only artwork may be missing from this checkout; any other unknown actor is an error.
+      if (!entry.localArt) {
+        diagnostics.push({ file, line: 1, message: `Unknown actor "${entry.actor}".` });
+      }
       continue;
     }
     const scene = (

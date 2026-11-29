@@ -10,6 +10,11 @@ export interface RehearsalActor {
   readonly cycle: string;
   /** Frames to walk between their spot and an exit mark. */
   readonly walkFrames: Frame;
+  /**
+   * Set for an actor whose artwork is local-only: a checkout without it skips the entry instead
+   * of failing the room.
+   */
+  readonly localArt?: boolean;
   /** Facing to hold on arrival onstage, when it should differ from the travel direction. */
   readonly arrivalFacing?: Facing;
 }
@@ -48,6 +53,16 @@ export const devTwoBlocking: RehearsalBlocking = {
       cycle: "walk",
       walkFrames: 54,
       arrivalFacing: "left",
+    },
+    // Mario shares Sonic's Left Spot, so only one of them can be on at a time.
+    {
+      actor: "mario",
+      entrance: "stage-left",
+      mark: "left-spot",
+      cycle: "walk",
+      walkFrames: 48,
+      arrivalFacing: "right",
+      localArt: true,
     },
   ],
   escapeRelease: "centre",
