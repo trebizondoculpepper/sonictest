@@ -56,6 +56,11 @@ export class PreviewSession {
   get sheet() {
     return this.#player?.sheet;
   }
+  /** Pixels for the current object's sheet when its trait generates them. */
+  get loadSheet() {
+    const player = this.#player;
+    return player?.loadSheet ? () => player.loadSheet!() : undefined;
+  }
   actions(): readonly PreviewAction[] {
     return this.#instance?.actions() ?? [];
   }

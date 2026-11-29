@@ -15,7 +15,8 @@ export interface Pixels {
 export function isolateFrame(
   sheet: Pixels,
   rect: SheetRect,
-  background: readonly [number, number, number],
+  background: readonly [number, number, number] | undefined,
+  isolate = true,
 ): Pixels {
   const { width, height } = rect;
   const data = new Uint8ClampedArray(width * height * 4);
@@ -26,7 +27,8 @@ export function isolateFrame(
       const to = (y * width + x) * 4;
       const isBackground =
         sheet.data[from + 3] === 0 ||
-        (sheet.data[from] === background[0] &&
+        (background !== undefined &&
+          sheet.data[from] === background[0] &&
           sheet.data[from + 1] === background[1] &&
           sheet.data[from + 2] === background[2]);
       if (isBackground) continue;
@@ -34,6 +36,8 @@ export function isolateFrame(
       solid[y * width + x] = 1;
     }
   }
+
+  if (!isolate) return { width, height, data };
 
   const island = new Int32Array(width * height).fill(-1);
   const islands: { pixels: number[]; touchesEdge: boolean }[] = [];

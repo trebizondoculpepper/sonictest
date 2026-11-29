@@ -1,13 +1,18 @@
 import type { Clip } from "../animation/clip";
+import type { Pixels } from "../sprites/isolate";
 import type { TraitDefinition } from "./host";
 
 /** One named clip an object can audition. Full frame data is optional for props without a sheet. */
 export type ClipSettings = Pick<Clip, "name" | "label"> & Partial<Clip>;
 
-/** Where a clip's frames are drawn: an asset key and a pixel showing the sheet's background. */
+/** Where a clip's frames are drawn. */
 export interface SheetSettings {
+  /** A sheet registered in src/sprites/assets.ts. */
   readonly asset: string;
-  readonly backgroundPixel: readonly [number, number];
+  /** A pixel showing the sheet's flat background colour, keyed out. Omit for transparent sheets. */
+  readonly backgroundPixel?: readonly [number, number];
+  /** Drop neighbouring drawings that cross a frame's edge. Defaults to true. */
+  readonly isolate?: boolean;
 }
 
 export interface AnimationClipsSettings {
@@ -24,6 +29,8 @@ export interface ClipPlayback {
 /** The capability a room uses to show the clip an action started. */
 export interface ClipPlayer {
   readonly sheet: SheetSettings | undefined;
+  /** Pixels for a sheet this trait generates itself, instead of a registered asset. */
+  loadSheet?(): Promise<Pixels>;
   /** The clip the last invoked action started, when it has frame data. */
   active(): Clip | undefined;
 }

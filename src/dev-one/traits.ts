@@ -239,7 +239,7 @@ export const spriteStage: TraitDefinition<
             0,
           );
         } else {
-          void textures.load(sheet, rect).then(draw);
+          void textures.load(sheet, rect, session.loadSheet).then(draw);
         }
       }
       renderer.render(scene, camera);

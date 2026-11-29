@@ -1,0 +1,102 @@
+import { describe, expect, it } from "vitest";
+import { sampleClip, TICKS_PER_SECOND } from "../animation/clip";
+import { PreviewSession } from "../preview/session";
+import { fallingWaterStrip, waterCycleSteps } from "../traits/falling-water-preview";
+import { objectDefinitions } from ".";
+import { castFromDefinitions } from "./cast";
+import { robotnikClips } from "./robotnik";
+import { objectTraitRegistry } from "./traits";
+
+const session = () => new PreviewSession(objectDefinitions, objectTraitRegistry());
+
+describe("Dev One objects", () => {
+  it("offers Sonic, Robotnik and the waterfall, each with its configured actions", () => {
+    const preview = session();
+    const listed = objectDefinitions.map((_, index) => {
+      preview.selectObject(index);
+      return preview.actions().map(({ label }) => label);
+    });
+    expect(objectDefinitions.map(({ label }) => label)).toEqual(["Sonic", "Robotnik", "Waterfall"]);
+    expect(listed).toEqual([
+      ["Idle", "Walk", "Run", "Spinning ball"],
+      ["Idle", "Walk"],
+      ["Flow", "Still"],
+    ]);
+  });
+
+  it("gives every action of every object playable frames", () => {
+    const preview = session();
+    objectDefinitions.forEach((_, index) => {
+      preview.selectObject(index);
+      for (const { name } of preview.actions()) {
+        preview.selectAction(name);
+        expect(preview.playhead?.sample().frame).toBeDefined();
+        expect(preview.sheet).toBeDefined();
+      }
+    });
+  });
+
+  it("keeps Robotnik's feet on the ground, including the lower passing pose", () => {
+    for (const clip of robotnikClips) {
+      clip.frames.forEach((frame, index) => {
+        const { anchor } = sampleClip(
+          clip,
+          clip.frames.slice(0, index).reduce((sum, f) => sum + f.ticks, 0),
+          TICKS_PER_SECOND,
+        );
+        expect(frame.rect.y + frame.rect.height).toBe(anchor.y);
+      });
+    }
+  });
+});
+
+describe("falling water strip", () => {
+  const width = 6;
+  const height = 10;
+  // A synthetic crop: red holds the row, green the column.
+  const data = new Uint8ClampedArray(width * height * 4);
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++) data.set([y, x, 7, 255], (y * width + x) * 4);
+  const settings = {
+    regions: [{ left: 0, top: 0, width, height: 8 }],
+    pixelsPerStep: 2,
+    stepsPerSecond: 12,
+  };
+  const strip = fallingWaterStrip({ width, height, data }, settings);
+  const frames = waterCycleSteps(settings);
+  const at = (frame: number, x: number, y: number) => {
+    const offset = (y * strip.width + frame * width + x) * 4;
+    return Array.from(strip.data.subarray(offset, offset + 4));
+  };
+
+  it("has one frame per scroll step until the pattern repeats", () => {
+    expect(frames).toBe(4);
+    expect(strip.width).toBe(width * frames);
+    expect(strip.height).toBe(height);
+  });
+
+  it("scrolls the alternating columns and leaves the gaps and rows below still", () => {
+    expect(at(1, 0, 2)).toEqual(at(0, 0, 0));
+    expect(at(1, 1, 2)).toEqual(at(0, 1, 2));
+    expect(at(3, 0, 9)).toEqual(at(0, 0, 9));
+  });
+
+  it("joins the loop seam: one more step returns to the first frame", () => {
+    expect(at(frames - 1, 0, 0)).toEqual(at(0, 0, 2));
+  });
+
+  it("uses the regions and speed configured on the prop", () => {
+    expect(
+      waterCycleSteps({ ...settings, regions: [{ left: 0, top: 0, width: 2, height: 6 }] }),
+    ).toBe(3);
+  });
+});
+
+describe("cast", () => {
+  it("names Sonic and Robotnik through their screenplay-names traits", () => {
+    expect(castFromDefinitions(objectDefinitions)).toEqual([
+      { id: "sonic", names: ["Sonic"] },
+      { id: "robotnik", names: ["Robotnik", "Dr. Robotnik", "Eggman"] },
+    ]);
+  });
+});

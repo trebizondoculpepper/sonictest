@@ -17,6 +17,11 @@ export interface ClipFrame {
   readonly rect: SheetRect;
   /** How long this frame shows, in 60 Hz ticks. */
   readonly ticks: number;
+  /**
+   * The sheet row where this frame's feet touch the ground, when it differs from the clip's
+   * baseline (for example a passing pose drawn with its foot lower in the cell).
+   */
+  readonly ground?: number;
 }
 
 export type Facing = "left" | "right";
@@ -77,7 +82,7 @@ export function sampleClip(clip: Clip, frame: number, fps: number): ClipSample {
   return {
     index,
     frame: clip.frames[index],
-    anchor: { x: rect.x + rect.width / 2, y: clip.baseline },
+    anchor: { x: rect.x + rect.width / 2, y: clip.frames[index].ground ?? clip.baseline },
     finished,
   };
 }

@@ -1,12 +1,12 @@
 import * as THREE from "three";
 import type { SheetRect } from "../animation/clip";
 import type { SheetSettings } from "../traits/animation-clips";
-import { sheetAssets } from "./assets";
-import { isolateFrame } from "./isolate";
+import { sheetSources } from "./assets";
+import { isolateFrame, type Pixels } from "./isolate";
 
 /** Loads sprite sheets and turns frame rectangles into pixel-art textures, cached by frame. */
 export class FrameTextures {
-  readonly #sheets = new Map<string, Promise<ImageData>>();
+  readonly #sheets = new Map<string, Promise<Pixels>>();
   readonly #textures = new Map<string, THREE.Texture>();
 
   static key(sheet: SheetSettings, rect: SheetRect) {
@@ -18,14 +18,18 @@ export class FrameTextures {
     return this.#textures.get(FrameTextures.key(sheet, rect));
   }
 
-  async load(sheet: SheetSettings, rect: SheetRect) {
-    const key = FrameTextures.key(sheet, rect);
-    const cached = this.#textures.get(key);
+  /** Load a frame. `loadSheet` supplies pixels for a generated sheet. */
+  async load(sheet: SheetSettings, rect: SheetRect, loadSheet?: () => Promise<Pixels>) {
+    const cacheKey = FrameTextures.key(sheet, rect);
+    const cached = this.#textures.get(cacheKey);
     if (cached) return cached;
-    const pixels = await this.#sheet(sheet.asset);
-    const at = (sheet.backgroundPixel[1] * pixels.width + sheet.backgroundPixel[0]) * 4;
-    const background = [pixels.data[at], pixels.data[at + 1], pixels.data[at + 2]] as const;
-    const frame = isolateFrame(pixels, rect, background);
+    const pixels = await this.#sheet(sheet.asset, loadSheet);
+    const key = sheet.backgroundPixel;
+    const at = key ? (key[1] * pixels.width + key[0]) * 4 : -1;
+    const background = key
+      ? ([pixels.data[at], pixels.data[at + 1], pixels.data[at + 2]] as const)
+      : undefined;
+    const frame = isolateFrame(pixels, rect, background, sheet.isolate ?? true);
     const canvas = document.createElement("canvas");
     canvas.width = frame.width;
     canvas.height = frame.height;
@@ -36,26 +40,16 @@ export class FrameTextures {
     texture.colorSpace = THREE.SRGBColorSpace;
     texture.magFilter = texture.minFilter = THREE.NearestFilter;
     texture.generateMipmaps = false;
-    this.#textures.set(key, texture);
+    this.#textures.set(cacheKey, texture);
     return texture;
   }
 
-  #sheet(asset: string) {
+  #sheet(asset: string, loadSheet?: () => Promise<Pixels>) {
     let loading = this.#sheets.get(asset);
     if (!loading) {
-      const url = sheetAssets.get(asset);
-      if (!url) throw new Error(`Unknown sprite sheet "${asset}".`);
-      loading = (async () => {
-        const image = new Image();
-        image.src = url;
-        await image.decode();
-        const canvas = document.createElement("canvas");
-        canvas.width = image.width;
-        canvas.height = image.height;
-        const context = canvas.getContext("2d", { willReadFrequently: true })!;
-        context.drawImage(image, 0, 0);
-        return context.getImageData(0, 0, image.width, image.height);
-      })();
+      const source = loadSheet ?? sheetSources.get(asset);
+      if (!source) throw new Error(`Unknown sprite sheet "${asset}".`);
+      loading = source();
       this.#sheets.set(asset, loading);
     }
     return loading;
