@@ -118,4 +118,16 @@ describe("screenplay parser", () => {
       '"[Doctor Sonic enters.]" is ambiguous: it matches entrance, doctor-entrance.',
     );
   });
+
+  it("does not read a heading as dialogue", () => {
+    const { beats, diagnostics } = parse("**SONIC** {#line}\n\nShot: Wide\n");
+    expect(beats).toEqual([]);
+    expect(diagnostics[0].message).toBe('Speaker "SONIC" has no line of dialogue.');
+  });
+
+  it("stops dialogue at a direction on the very next line", () => {
+    const { beats } = parse("**SONIC** {#line}\nSay what?\n[SONIC exits.] {#exit}\n");
+    expect(beats.map(({ id }) => id)).toEqual(["line", "exit"]);
+    expect(beats[0].dialogue?.text).toBe("Say what?");
+  });
 });

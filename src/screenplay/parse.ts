@@ -6,10 +6,19 @@ const DIRECTION = /^\[(.+)\]$/;
 const SPEAKER = /^\*\*(.+?)\*\*$/;
 const OFFSCREEN = /\s*\(O\.S\.\)\s*$/i;
 
-/** True for a bracketed direction or a bold speaker header, with or without an ID. */
-function isExecutable(source: string) {
-  const body = source.trim().replace(ID, "").trim();
-  return DIRECTION.test(body) || SPEAKER.test(body);
+/** True for a heading or shot line: context that never executes and ends a paragraph. */
+function isHeading(trimmed: string) {
+  return trimmed.startsWith("#") || /^Shot:/i.test(trimmed);
+}
+
+/**
+ * True for a line that ends a dialogue paragraph: a blank line, a heading, a bracketed
+ * direction, or a bold speaker header (with or without an ID).
+ */
+function endsParagraph(source: string) {
+  const trimmed = source.trim();
+  const body = trimmed.replace(ID, "").trim();
+  return trimmed === "" || isHeading(trimmed) || DIRECTION.test(body) || SPEAKER.test(body);
 }
 
 /**
@@ -34,7 +43,7 @@ export function parseScreenplay(
     const source = lines[index];
     const line = index + 1;
     const trimmed = source.trim();
-    if (trimmed === "" || trimmed.startsWith("#") || /^Shot:/i.test(trimmed)) continue;
+    if (trimmed === "" || isHeading(trimmed)) continue;
 
     const idMatch = ID.exec(trimmed);
     const body = idMatch ? trimmed.slice(0, idMatch.index).trim() : trimmed;
@@ -68,13 +77,13 @@ export function parseScreenplay(
     const offscreen = OFFSCREEN.test(name);
     const speakerName = name.replace(OFFSCREEN, "");
     const actor = cast.resolve(speakerName);
-    // The dialogue is the next paragraph: consecutive non-blank lines that are neither a
-    // direction nor a speaker header, joined exactly as written.
+    // The dialogue is the next paragraph: consecutive lines up to a blank line, heading,
+    // direction or speaker header, joined with "\n" exactly as written.
     let next = index + 1;
     while (next < lines.length && lines[next].trim() === "") next += 1;
     const paragraph: string[] = [];
     let end = next;
-    while (end < lines.length && lines[end].trim() !== "" && !isExecutable(lines[end])) {
+    while (end < lines.length && !endsParagraph(lines[end])) {
       paragraph.push(lines[end]);
       end += 1;
     }
