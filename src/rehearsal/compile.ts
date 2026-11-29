@@ -17,6 +17,8 @@ import type { CastMember } from "../screenplay/types";
 /** An actor's rehearsable moves by name, compiled once and replayed at any frame. */
 export interface ActorMoves {
   readonly label: string;
+  /** The clip the actor holds while standing; "idle" unless blocking says otherwise. */
+  readonly rest?: string;
   /** The spot the actor holds while on stage or moving; one actor per spot. */
   readonly mark: string;
   readonly moves: ReadonlyMap<string, Cue>;
@@ -96,7 +98,7 @@ export function compileRehearsal(
     const walk = { start: 0, arrive: entry.walkFrames, cycle: entry.cycle };
     const onstage = {
       mark: entry.mark,
-      cycle: "idle",
+      cycle: entry.restCycle ?? "idle",
       facing: entry.arrivalFacing ?? ("right" as const),
     };
     const bringOn = scene("enters", "on", "offstage", {
@@ -114,6 +116,7 @@ export function compileRehearsal(
       moves.set(entry.actor, {
         label: name,
         mark: entry.mark,
+        ...(entry.restCycle ? { rest: entry.restCycle } : {}),
         moves: new Map([
           ["bringOn", bringOn],
           ["sendOffLeft", sendOffLeft],
