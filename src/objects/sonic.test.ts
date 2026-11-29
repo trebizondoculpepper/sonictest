@@ -116,7 +116,7 @@ describe("Sonic's reaction poses", () => {
     expect(clip("crouch").frames[0].rect).toEqual(standing);
   });
 
-  it("labels the V-sign as a stand-in", () => {
-    expect(clip("v-sign").label).toMatch(/stand-in/);
+  it("labels the V-sign as the raised hand it uses", () => {
+    expect(clip("v-sign").label).toBe("V-sign (raised hand)");
   });
 });

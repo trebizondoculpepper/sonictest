@@ -12,6 +12,8 @@ import { rooms } from "../rooms";
 import { sceneOneBlocking } from "../scenes/scene-one.blocking";
 import type { PlaceholderCue } from "../screenplay/cues";
 import { compileSceneOne } from "./scene-one";
+import { signpostClips } from "../objects/signpost";
+import { sampleClip, TICKS_PER_SECOND } from "../animation/clip";
 import { marioSheetUrl } from "../sprites/mario-sheet";
 import { resolveMark } from "../sets/marks";
 import { greenHillDay } from "../sets/green-hill-day";
@@ -91,14 +93,16 @@ describe("Dev Four", () => {
     expect(sonicAt(beats["sonic-safe"].start)?.position).toEqual(arrival.position);
   });
 
-  it("plays the V-sign stand-in during its cue and returns to idle afterward", () => {
-    const { start, hold } = beats["sonic-v-sign"];
+  it("raises Sonic's hand on both V-sign beats, with no stand-in caption, then returns to idle", () => {
     const ownedActors = actorBehaviours(sceneOneCast);
     try {
       const at = (frame: number) => evaluateScene(cues, openings, frame, ownedActors.behaviours);
-      expect(at(start).actors.get("sonic")).toMatchObject({ cycle: "v-sign" });
-      expect(at(start).captions[0]).toMatchObject({ speaker: "[STAND-IN]" });
-      expect(at(start + hold).actors.get("sonic")?.cycle).toBe("idle");
+      for (const beat of ["sonic-v-sign", "sonic-holds-v-sign"]) {
+        const { start, hold } = beats[beat];
+        expect(at(start).actors.get("sonic")).toMatchObject({ cycle: "v-sign" });
+        expect(at(start).captions.map(({ speaker }) => speaker)).not.toContain("[STAND-IN]");
+        expect(at(start + hold).actors.get("sonic")?.cycle).toBe("idle");
+      }
     } finally {
       ownedActors.dispose();
     }
@@ -224,6 +228,39 @@ describe("Dev Four", () => {
     }
     expect(facing("police-officer", beats["officer-turns-to-sonic"].at)?.facing).toBe("left");
     expect(facing("police-officer", beats["officer-turns-to-robotnik"].at)?.facing).toBe("right");
+  });
+
+  it('spins the signpost to Sonic\'s V-sign before "this?" and holds it through the line', () => {
+    const owned = actorBehaviours(sceneOneCast);
+    try {
+      const sign = (frame: number) =>
+        evaluateScene(cues, openings, frame, owned.behaviours).actors.get("signpost")!;
+      const line = beats["sonic-this"].start;
+      const spin = beats["signpost-spins"].start;
+      expect(sign(spin - 1).cycle).toBe("eggman");
+      expect(sign(spin).cycle).toBe("spin");
+      const clip = signpostClips.find(({ name }) => name === "spin")!;
+      const sonicFace = signpostClips.find(({ name }) => name === "sonic")!.frames[0].rect;
+      const shown = (frame: number) => {
+        const { cycle, tick } = sign(frame);
+        const source = signpostClips.find(({ name }) => name === cycle)!;
+        return sampleClip(source, tick, TICKS_PER_SECOND).frame.rect;
+      };
+      // The V-sign is up on the line's first frame and stays for the rest of the scene.
+      for (const frame of [line, line + 20, line + 400, 5000])
+        expect(shown(frame)).toEqual(sonicFace);
+      const eggmanFace = signpostClips.find(({ name }) => name === "eggman")!.frames[0].rect;
+      expect(shown(spin)).toEqual(eggmanFace);
+      expect(clip.loop).toBe(false);
+      // The officer stands at 55%.
+      const set = { ...greenHillDay, marks: { ...greenHillDay.marks, ...sceneOneBlocking.marks } };
+      expect(
+        evaluateScene(cues, openings, line, owned.behaviours).actors.get("police-officer")
+          ?.position,
+      ).toEqual(resolveMark(set, "officer-stop"));
+    } finally {
+      owned.dispose();
+    }
   });
 
   it("captions an offscreen line as a subtitle with its speaker", () => {
