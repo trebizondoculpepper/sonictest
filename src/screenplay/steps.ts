@@ -146,6 +146,14 @@ export const gesture: StepDefinition = {
   blocking: { start: "frame", hold: "frame", cycle: "cycle" },
 };
 
+export const pay: StepDefinition = {
+  name: "deduct",
+  pattern: "{actor} pays",
+  requires: "ring-balance",
+  meaning: "Take rings from the actor's balance at a frame.",
+  blocking: { at: "frame", amount: "count" },
+};
+
 export const turn: StepDefinition = {
   // Named for the cue it builds, as the other steps are.
   name: "face",
@@ -169,6 +177,7 @@ export function defaultSteps() {
     .register(entrance)
     .register(exit)
     .register(freeze)
+    .register(pay)
     .register(turn)
     .register(gesture)
     .register(escapeStep);

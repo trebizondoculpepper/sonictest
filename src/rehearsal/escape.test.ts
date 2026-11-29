@@ -55,7 +55,7 @@ describe("Dev Two escapes", () => {
     ]);
   });
 
-  it("releases from the configured mark, pops in the rising pose and lands before hopping", () => {
+  it("releases from the configured mark, tumbles through the pop and lands before hopping", () => {
     const { stage, board, step } = rehearsal();
     expect(board.get("escapeRight:rabbit")!.enabled()).toBe(true);
     board.get("escapeRight:rabbit")!.run();
@@ -63,9 +63,13 @@ describe("Dev Two escapes", () => {
     const rising = stage.state().actors.get("rabbit")!;
     expect(rising.position.x).toBe(inspection.x);
     expect(rising.position.y).toBeGreaterThan(inspection.y);
-    expect([rising.cycle, rising.tick, rising.facing]).toEqual(["hop", 0, "right"]);
-    step(8);
-    expect(stage.state().actors.get("rabbit")!.cycle).toBe("hop");
+    expect([rising.cycle, rising.tick, rising.facing]).toEqual(["freed", 0, "right"]);
+    // Rolling toward the right is clockwise.
+    expect(rising.rotation).toBeLessThan(0);
+    step(16);
+    const hopping = stage.state().actors.get("rabbit")!;
+    expect(hopping.cycle).toBe("hop");
+    expect(hopping.rotation).toBeUndefined();
   });
 
   it("lets Rocky flop away to either side from the release mark in his own poses", () => {

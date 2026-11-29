@@ -4,6 +4,7 @@ import type { MarkPosition } from "../sets/marks";
 import type {
   CaptionPlacement,
   Cue,
+  DeductCue,
   DialogueCue,
   EscapeCue,
   FreezeCue,
@@ -16,10 +17,12 @@ import type {
 import { positionAt } from "../screenplay/evaluate";
 import type { EscapeAnimator } from "../traits/escape-animation";
 import type { EscapeTrajectory } from "../traits/escape-movement";
+import type { Tumbler } from "../traits/tumble";
 
 import type { GesturePlayer } from "../traits/gesture";
 import type { Scatterer } from "../traits/scatter";
 import type { Releases } from "../traits/releases";
+import type { RingBalance } from "../traits/ring-balance";
 
 /** An actor at frame 0: where they stand and what they are doing, or offstage. */
 export interface OpeningPose {
@@ -35,6 +38,8 @@ export interface ActorPose {
   readonly cycle: string;
   /** Ticks (60 Hz) into the cycle, for sampleClip. */
   readonly tick: number;
+  /** Radians counter-clockwise about the sprite's centre, while a trait spins it. */
+  readonly rotation?: number;
 }
 
 export interface Caption {
@@ -61,6 +66,8 @@ export interface SceneState {
   readonly actors: ReadonlyMap<string, ActorPose>;
   /** Prop copies released by effects, such as scattered rings. */
   readonly effects: readonly EffectSprite[];
+  /** Each ring-carrying actor's balance at the frame. */
+  readonly balances: ReadonlyMap<string, number>;
   readonly captions: readonly Caption[];
 }
 
@@ -101,10 +108,14 @@ export interface ActorBehaviours {
   readonly rest?: string;
   /** For a prop that can be released as a burst of copies. */
   readonly scatter?: Scatterer;
+  /** For an actor that carries rings: the balance it starts the scene with. */
+  readonly ringBalance?: RingBalance;
   /** For an actor that can release a prop, such as Sonic dropping rings. */
   readonly releases?: Releases;
   readonly escape?: EscapeTrajectory;
   readonly escapePose?: EscapeAnimator;
+  /** For an object that spins as it is released. */
+  readonly tumble?: Tumbler;
 }
 
 /** How each kind of cue changes an actor's pose, by cue type. Dialogue has no pose rule. */
@@ -170,16 +181,23 @@ const moveRule: PoseRule = {
   },
 };
 
-/** An escape: the actor's Escape Movement places it and its Escape Animation poses it. */
+/**
+ * An escape: the actor's Escape Movement places it and its Escape Animation poses it. An actor
+ * with a Tumble trait spins in its tumble pose for the first frames of the release.
+ */
 const escapeRule: PoseRule = {
   at: (cue) => (cue as EscapeCue).start,
   begin: () => {},
-  pose: (cue, frame, { escape, escapePose }) => {
+  pose: (cue, frame, { escape, escapePose, tumble }) => {
     if (!escape || !escapePose) return undefined;
-    const sample = escape.sample(cue as EscapeCue, frame);
+    const escapeCue = cue as EscapeCue;
+    const sample = escape.sample(escapeCue, frame);
     if (sample.phase === "gone") return null;
+    const { position, facing } = sample;
+    const rotation = tumble?.sample(frame - escapeCue.start, facing);
+    if (rotation !== undefined) return { position, facing, cycle: tumble!.clip, tick: 0, rotation };
     const { clip, tick } = escapePose.pose(sample);
-    return { position: sample.position, facing: sample.facing, cycle: clip, tick };
+    return { position, facing, cycle: clip, tick };
   },
 };
 
@@ -330,6 +348,7 @@ const timingRules: ReadonlyMap<Cue["type"], TimingRule> = new Map<Cue["type"], T
   ["gesture", { span: (cue) => [(cue as GestureCue).start, (cue as GestureCue).end] }],
   ["freeze", { span: (cue) => [(cue as FreezeCue).at, (cue as FreezeCue).at] }],
   ["face", { span: (cue) => [(cue as FaceCue).at, (cue as FaceCue).at] }],
+  ["deduct", { span: (cue) => [(cue as DeductCue).at, (cue as DeductCue).at] }],
   ["entrance", { span: (cue) => [(cue as MoveCue).start, (cue as MoveCue).arrive] }],
   ["exit", { span: (cue) => [(cue as MoveCue).start, (cue as MoveCue).arrive] }],
   // An escape lasts until the actor's Escape Movement says it finishes.
@@ -400,7 +419,16 @@ export function evaluateScene(
         )
       : [],
   );
-  return { frame, actors, captions, effects };
+  // Each ring-carrying actor's Ring Balance samples its own deductions at the frame.
+  const balances = new Map<string, number>();
+  for (const [actor, { ringBalance }] of behaviours) {
+    if (!ringBalance) continue;
+    const deductions = cues.filter(
+      (cue): cue is DeductCue => cue.type === "deduct" && cue.actor === actor,
+    );
+    balances.set(actor, ringBalance.sample(deductions, frame));
+  }
+  return { frame, actors, captions, effects, balances };
 }
 
 /** The last frame any cue uses, so a shot knows its length. */

@@ -221,8 +221,17 @@ export const shotStage: TraitDefinition<{ viewport: string; unitsPerPixel: numbe
             rect.height * settings.unitsPerPixel,
             1,
           );
-          sprite.center.set(0.5, (rect.y + rect.height - sample.anchor.y) / rect.height);
-          sprite.position.set(pose.position.x, pose.position.y, pose.position.z);
+          // Draw about the sprite's centre, so a rotation spins it in place, keeping the anchor
+          // (usually the feet) at the pose's position when upright.
+          const anchor = (rect.y + rect.height - sample.anchor.y) / rect.height;
+          const height = rect.height * settings.unitsPerPixel;
+          sprite.center.set(0.5, 0.5);
+          material.rotation = pose.rotation ?? 0;
+          sprite.position.set(
+            pose.position.x,
+            pose.position.y + (0.5 - anchor) * height,
+            pose.position.z,
+          );
         }
         // Effect copies (such as scattered rings) use their prop's clips, one sprite each.
         state.effects.forEach((effect, index) => {

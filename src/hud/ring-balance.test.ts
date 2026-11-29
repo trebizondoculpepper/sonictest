@@ -1,0 +1,66 @@
+import { describe, expect, it } from "vitest";
+import { compileSceneOne } from "../dev-four/scene-one";
+import { actorBehaviours } from "../objects/actors";
+import { evaluateScene, sceneLength } from "../performance/evaluate";
+import type { DeductCue } from "../screenplay/cues";
+import { PerformanceSession } from "../performance/session";
+import { sceneOneBlocking } from "../scenes/scene-one.blocking";
+import { sceneOneCast } from "../scenes/scene-one.cast";
+
+const { result, openings } = compileSceneOne();
+if (!result.ok) throw new Error("Scene One must compile for rehearsal");
+const cues = result.cues;
+const owned = actorBehaviours(sceneOneCast);
+const beats = sceneOneBlocking.beats as unknown as Record<string, Record<string, number>>;
+const rings = (frame: number) =>
+  evaluateScene(cues, openings, frame, owned.behaviours).balances.get("sonic");
+
+describe("Sonic's ring balance", () => {
+  it("starts at 65 and drops by 32 on each fine's frame: 65, 33, then 1", () => {
+    const first = beats["sonic-pays-first-fine"].at;
+    const second = beats["sonic-pays-second-fine"].at;
+    expect(rings(0)).toBe(65);
+    expect(rings(first - 1)).toBe(65);
+    expect(rings(first)).toBe(33);
+    expect(rings(second - 1)).toBe(33);
+    expect(rings(second)).toBe(1);
+    expect(rings(5300)).toBe(1);
+  });
+
+  it("gives the same balance when scrubbed as when played, backwards too", () => {
+    const session = new PerformanceSession(cues, openings, "wide", owned.behaviours);
+    session.seek(5200);
+    expect(session.state().balances.get("sonic")).toBe(1);
+    session.seek(4700);
+    expect(session.state().balances.get("sonic")).toBe(33);
+    session.seek(4600);
+    session.run("toggle-play");
+    for (let i = 0; i < 5; i++) session.advance(1);
+    expect(session.frame).toBe(4720);
+    expect(session.state().balances).toEqual(
+      evaluateScene(cues, openings, 4720, owned.behaviours).balances,
+    );
+  });
+
+  it("only tracks actors that carry rings", () => {
+    expect([...evaluateScene(cues, openings, 0, owned.behaviours).balances.keys()]).toEqual([
+      "sonic",
+    ]);
+  });
+
+  it("reaches a payment made after every other cue, in playback and seeking", () => {
+    const fine: DeductCue = {
+      type: "deduct",
+      source: { file: "test.md", line: 1, text: "[SONIC pays.]" },
+      beat: "late-fine",
+      actor: "sonic",
+      at: 100,
+      amount: 32,
+    };
+    expect(sceneLength([fine], owned.behaviours)).toBe(100);
+    const session = new PerformanceSession([fine], openings, "wide", owned.behaviours);
+    session.seek(100);
+    expect(session.frame).toBe(100);
+    expect(session.state().balances.get("sonic")).toBe(33);
+  });
+});

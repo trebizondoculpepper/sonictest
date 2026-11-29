@@ -87,9 +87,8 @@ export const sceneOneBlocking: SceneBlocking = {
       {
         release: "badnik-impact",
         exit: "stage-right",
+        // Pocky's Tumble trait spins him once in his freed pose through the pop.
         start: 96,
-        standInHold: 24,
-        standIn: "Rabbit pops free and hops away; tumble pose pending.",
       },
       {
         pending: "Rabbit pops free from Motobug and escapes. Local rabbit artwork unavailable.",
@@ -199,6 +198,8 @@ export const sceneOneBlocking: SceneBlocking = {
       start: 4695,
       end: 4731,
     }, // line 173
+    // Sonic starts with 65 rings (his Ring Balance); each fine takes 32 on the frame he pays.
+    "sonic-pays-first-fine": { at: 4695, amount: 32 },
     "robotnik-pockets": {
       pending: "Robotnik pockets the rings. Needs a pocket gesture.",
       start: 4737,
@@ -219,6 +220,7 @@ export const sceneOneBlocking: SceneBlocking = {
     }, // line 179
     "sonic-good-luck": { start: 4914, hold: 96 }, // line 183
     "officer-another-fifty": { start: 5016, hold: 78 }, // line 187
+    "sonic-pays-second-fine": { at: 5094, amount: 32 },
     "mario-enters": {
       from: "stage-left",
       to: "mario-stop",
@@ -228,11 +230,9 @@ export const sceneOneBlocking: SceneBlocking = {
       arrivalFacing: "right",
     }, // line 189
     "mario-its-a-me": { start: 5154, hold: 51 }, // line 193
-    "sonic-face-palms": {
-      pending: "Sonic face palms. Needs a face-palm gesture.",
-      start: 5211,
-      end: 5235,
-    }, // line 195
+    // As Mario finishes his line, Sonic sinks into his Crouch in dismay and holds it low, then
+    // returns to his animated Idle before the officer speaks.
+    "sonic-face-palms": { start: 5199, hold: 36, cycle: "crouch" }, // line 195
     "officer-pipe-diving": { start: 5241, hold: 78 }, // line 199
     "officer-beats-mario": {
       pending:
