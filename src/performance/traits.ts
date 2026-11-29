@@ -250,7 +250,9 @@ export const shotStage: TraitDefinition<{ viewport: string; unitsPerPixel: numbe
   };
 
 /** Register every performance-room trait, including the shared command controls. */
-export function registerPerformanceTraits(registry: TraitRegistry<PerformanceContext>) {
+export function registerPerformanceTraits<C extends PerformanceContext>(
+  registry: TraitRegistry<C>,
+) {
   return registry
     .register(commandButtons)
     .register(keyboardCommands)

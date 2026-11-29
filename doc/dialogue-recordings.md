@@ -18,7 +18,7 @@ export const sceneOneRecordings: RecordingManifest = {
 
 - **Keys are dialogue beat IDs** from the screenplay (`{#officer-calls}`). Visible and offscreen
   speakers bind the same way.
-- **`asset`** is a path under the git-ignored `local-assets/` folder. Recording files stay out of
+- **`asset`** is a path under the git-ignored `local-assets/` folder, or `test-takes/…` for the synthetic test takes committed in `src/recordings/test-takes/` (regenerate them with `node scripts/make-test-takes.mjs`). Human recordings stay out of
   the repository until their publication is approved; only the references are committed.
 - **`in` and `out`** are seconds into the recording file. They pick the part of the file to use and
   never change the scene's timing.
@@ -60,3 +60,16 @@ To line picture and audio up in Resolve:
    The authored range is where the caption showed in rehearsal.
 
 Final trimming, level and mix stay in Resolve.
+
+## Playback in the browser
+
+The **Dialogue Audio** trait plays bound takes in sync with the playhead. After every playhead
+change it asks `voicesAt(takes, frame, playing)` which takes should sound and from which source
+offset, then starts, stops or restarts Web Audio voices to match, keeping at most one per beat.
+Pausing or seeking while paused is silent; resuming or seeking into a line starts it at the offset
+for that frame. A take stops at its out point or its cue's last frame, whichever comes first.
+Audio unlocks on the first play press, since browsers need a user gesture.
+
+A take whose file is missing or won't decode is listed by the trait's `dialogue-audio`
+capability (`unavailable()`), and the scene plays on without it. The performance room
+(`?room=performance`) plays the inspection fixture's two test takes.
