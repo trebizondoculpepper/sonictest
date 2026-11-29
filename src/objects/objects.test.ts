@@ -8,6 +8,7 @@ import { hasBadCopPack } from "../sprites/bad-cop-pack";
 import { castFromDefinitions } from "./cast";
 import { robotnikClips } from "./robotnik";
 import { objectTraitRegistry } from "./traits";
+import { ObjectInstance } from "../traits/host";
 
 const session = () => new PreviewSession(devOneCatalogue, objectTraitRegistry());
 const publicSession = () => new PreviewSession(publicObjectDefinitions, objectTraitRegistry());
@@ -249,6 +250,35 @@ describe("Animal Friends (local sheet)", async () => {
 
   it("lists Picky under his own name", () => {
     expect(animals.mouseStandIn.label).toBe("Picky the Pig (local)");
+  });
+});
+
+describe("Paper Mario (local sheet)", async () => {
+  const { marioSheetUrl } = await import("../sprites/mario-sheet");
+  const { mario, marioClips } = await import("./mario");
+  const { sceneOneCast } = await import("../scenes/scene-one.cast");
+
+  it("is the screenplay's mario, listed only when the sheet is present", () => {
+    expect(mario.id).toBe("mario");
+    expect(objectDefinitions.includes(mario)).toBe(Boolean(marioSheetUrl));
+    const cast = sceneOneCast.find(({ id }) => id === "mario")!;
+    expect(cast === mario).toBe(Boolean(marioSheetUrl));
+  });
+
+  it("offers a held standing pose and a looping three-frame walk through its clips", () => {
+    const actions = new ObjectInstance(mario, objectTraitRegistry()).actions();
+    expect(actions.map(({ name }) => name)).toEqual(["idle", "walk"]);
+    const [idle, walk] = marioClips;
+    expect([idle.loop, idle.frames.length]).toEqual([false, 1]);
+    expect([walk.loop, walk.frames.length]).toEqual([true, 3]);
+  });
+
+  it("keeps every frame the same size on the same ground, so the walk doesn't slide", () => {
+    for (const clip of marioClips) {
+      expect(clip.baseline).toBe(74);
+      for (const { rect } of clip.frames)
+        expect([rect.y, rect.width, rect.height]).toEqual([20, 32, 56]);
+    }
   });
 });
 

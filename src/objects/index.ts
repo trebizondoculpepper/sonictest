@@ -4,6 +4,8 @@ import { badCop } from "./bad-cop";
 import { buzzBomber, motobug } from "./badniks";
 import { badniksSheetUrl } from "../sprites/badniks-sheet";
 import { animalsSheetUrl } from "../sprites/animals-sheet";
+import { marioSheetUrl } from "../sprites/mario-sheet";
+import { mario } from "./mario";
 import { bird, chicken, mouseStandIn, penguin, rabbit, seal, squirrel } from "./animals";
 import { robotnik } from "./robotnik";
 import { sonic } from "./sonic";
@@ -16,6 +18,7 @@ export const publicObjectDefinitions: readonly ObjectDefinition[] = [sonic, robo
 const localObjectDefinitions: readonly ObjectDefinition[] = [
   ...(badniksSheetUrl ? [motobug, buzzBomber] : []),
   ...(animalsSheetUrl ? [rabbit, squirrel, mouseStandIn, bird, chicken, penguin, seal] : []),
+  ...(marioSheetUrl ? [mario] : []),
 ];
 
 /** Scene objects, including cast members whose local artwork may be unavailable. */
