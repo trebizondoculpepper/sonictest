@@ -7,23 +7,34 @@ import { sonic, sonicClips } from "./sonic";
 const clip = (name: string) => sonicClips.find((c) => c.name === name)!;
 
 describe("Sonic's preview actions", () => {
-  it("publishes idle, walk, run and spin through the animation-clips trait", () => {
+  it("publishes idle, stopped, walk, run and spin through the animation-clips trait", () => {
     const registry = new TraitRegistry().register(animationClips());
     const actions = new ObjectInstance(sonic, registry).actions().map(({ name }) => name);
-    expect(actions).toEqual(["idle", "walk", "run", "spin"]);
+    expect(actions).toEqual(["idle", "walk", "run", "spin", "stopped"]);
   });
 
   it("has a reviewed frame list for each action", () => {
     expect(sonicClips.map((c) => [c.name, frameCount(c)])).toEqual([
-      ["idle", 1],
+      ["idle", 8],
       ["walk", 6],
       ["run", 4],
       ["spin", 4],
+      ["stopped", 1],
     ]);
   });
 
+  it("loops the animated idle and keeps the stopped pose still", () => {
+    const idle = clip("idle");
+    const stopped = clip("stopped");
+    expect(sampleClip(idle, 100, TICKS_PER_SECOND).index).toBeGreaterThan(0);
+    expect(sampleClip(idle, clipTicks(idle), TICKS_PER_SECOND).index).toBe(0);
+    expect(sampleClip(stopped, 100, TICKS_PER_SECOND).frame).toEqual(
+      sampleClip(stopped, 0, TICKS_PER_SECOND).frame,
+    );
+  });
+
   it("keeps feet on the baseline in standing and locomotion frames", () => {
-    for (const name of ["idle", "walk", "run"]) {
+    for (const name of ["idle", "stopped", "walk", "run"]) {
       const { baseline, frames } = clip(name);
       for (const { rect } of frames) expect(rect.y + rect.height).toBe(baseline);
     }

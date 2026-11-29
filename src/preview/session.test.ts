@@ -49,7 +49,7 @@ describe("preview session", () => {
     preview.onChange(() => (changes += 1));
     preview.selectObject(0);
     preview.run("previous-action");
-    expect(preview.action).toBe("spin");
+    expect(preview.action).toBe("stopped");
     preview.run("previous-object");
     expect(preview.objectIndex).toBe(1);
     expect(changes).toBeGreaterThan(0);

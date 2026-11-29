@@ -7,7 +7,7 @@ export const inspectionBlocking: SceneBlocking = {
   camera: "wide",
   fps: TIMELINE_FPS,
   opening: {
-    sonic: { mark: "inspection", cycle: "idle", facing: "right" },
+    sonic: { mark: "inspection", cycle: "stopped", facing: "right" },
     "police-officer": "offstage",
   },
   beats: {
