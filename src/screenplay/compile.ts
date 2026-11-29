@@ -1,7 +1,8 @@
 import type { SceneBlocking } from "../blocking/types";
 import { resolveMark, type MarkPosition } from "../sets/marks";
 import type { SetDefinition } from "../sets/types";
-import type { Cue } from "./cues";
+import type { Cue, CueSource } from "./cues";
+import { positionAt } from "./evaluate";
 import type { FieldType, ParsedBeat, ParsedScreenplay } from "./types";
 
 /** A compile problem, located in the screenplay and, when relevant, the blocking entry. */
@@ -177,7 +178,8 @@ export function compileScene(input: CompileInput): CompileResult {
       continue;
     }
 
-    const cue = cueBuilders[beat.step.name]?.(beat, entry, set, positions);
+    const source: CueSource = { file: screenplay.file, line: beat.line, text: beat.source };
+    const cue = cueBuilders[beat.step.name]?.({ beat, entry, set, positions, cues, source });
     if (typeof cue === "string") diagnostics.push({ ...at, message: cue });
     else if (cue) cues.push(cue);
     else diagnostics.push({ ...at, message: `No cue builder for step "${beat.step.name}".` });
@@ -187,17 +189,24 @@ export function compileScene(input: CompileInput): CompileResult {
 }
 
 type Positions = Map<string, { mark: string; position: MarkPosition } | undefined>;
-type CueBuilder = (
-  beat: ParsedBeat,
-  entry: Entry,
-  set: SetDefinition,
-  positions: Positions,
-) => Cue | string;
+
+interface BuildContext {
+  readonly beat: ParsedBeat;
+  readonly entry: Entry;
+  readonly set: SetDefinition;
+  /** Opening positions. */
+  readonly positions: Positions;
+  /** Cues emitted so far, for evaluating where actors are. */
+  readonly cues: readonly Cue[];
+  readonly source: CueSource;
+}
+type CueBuilder = (context: BuildContext) => Cue | string;
 
 /** Cue builders by step name. Each runs after its blocking has passed validation. */
 const cueBuilders: Record<string, CueBuilder> = {
-  dialogue: (beat, entry) => ({
+  dialogue: ({ beat, entry, source }) => ({
     type: "dialogue",
+    source,
     beat: beat.id,
     actor: beat.actor,
     start: entry.start as number,
@@ -205,44 +214,47 @@ const cueBuilders: Record<string, CueBuilder> = {
     text: beat.dialogue!.text,
     offscreen: beat.dialogue!.offscreen,
   }),
-  freeze: (beat, entry) => ({
+  freeze: ({ beat, entry, source }) => ({
     type: "freeze",
+    source,
     beat: beat.id,
     actor: beat.actor,
     at: entry.at as number,
   }),
-  entrance: (beat, entry, set, positions) => {
-    const to = entry.to as string;
-    positions.set(beat.actor, { mark: to, position: resolveMark(set, to) });
-    return {
-      type: "entrance",
-      beat: beat.id,
-      actor: beat.actor,
-      start: entry.start as number,
-      arrive: entry.arrive as number,
-      fromMark: entry.from as string,
-      toMark: to,
-      from: resolveMark(set, entry.from as string),
-      to: resolveMark(set, to),
-      cycle: entry.cycle as string,
-      ...(entry.arrivalFacing ? { arrivalFacing: entry.arrivalFacing as "left" | "right" } : {}),
-    };
-  },
-  exit: (beat, entry, set, positions) => {
-    const current = positions.get(beat.actor);
-    if (!current) return `Beat "${beat.id}": ${beat.actor} cannot exit while offstage.`;
-    const to = entry.to as string;
-    positions.set(beat.actor, undefined);
+  entrance: ({ beat, entry, set, source }) => ({
+    type: "entrance",
+    source,
+    beat: beat.id,
+    actor: beat.actor,
+    start: entry.start as number,
+    arrive: entry.arrive as number,
+    fromMark: entry.from as string,
+    toMark: entry.to as string,
+    from: resolveMark(set, entry.from as string),
+    to: resolveMark(set, entry.to as string),
+    cycle: entry.cycle as string,
+    ...(entry.arrivalFacing ? { arrivalFacing: entry.arrivalFacing as "left" | "right" } : {}),
+  }),
+  exit: ({ beat, entry, set, positions, cues, source }) => {
+    // Start where the actor actually is at the exit's start, including any freeze.
+    const start = entry.start as number;
+    const from = positionAt(cues, beat.actor, start, positions.get(beat.actor)?.position);
+    if (!from) return `Beat "${beat.id}": ${beat.actor} cannot exit while offstage.`;
+    const atMark = Object.keys(set.marks).find((mark) => {
+      const position = resolveMark(set, mark);
+      return position.x === from.x && position.y === from.y && position.z === from.z;
+    });
     return {
       type: "exit",
+      source,
       beat: beat.id,
       actor: beat.actor,
-      start: entry.start as number,
+      start,
       arrive: entry.arrive as number,
-      fromMark: current.mark,
-      toMark: to,
-      from: current.position,
-      to: resolveMark(set, to),
+      fromMark: atMark,
+      toMark: entry.to as string,
+      from,
+      to: resolveMark(set, entry.to as string),
       cycle: entry.cycle as string,
     };
   },

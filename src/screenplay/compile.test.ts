@@ -56,6 +56,7 @@ describe("blocking compiler", () => {
     const result = compile(entrance, scene({ in: walkIn }));
     expect(result.ok && result.cues[0]).toEqual({
       type: "entrance",
+      source: { file: "test.md", line: 1, text: entrance },
       beat: "in",
       actor: "police-officer",
       start: 0,
@@ -145,5 +146,31 @@ describe("blocking compiler", () => {
         ),
       ),
     ).toEqual([`test.md:1: Beat "out": sonic cannot exit while offstage. [${BLOCKING_FILE}#out]`]);
+  });
+
+  it("starts an exit from where a freeze held the actor, not the entrance's destination", () => {
+    const result = compile(
+      `${entrance}\n[POLICE OFFICER freezes.] {#hold}\n[POLICE OFFICER exits.] {#out}`,
+      scene({
+        in: walkIn,
+        hold: { at: 24 },
+        out: { to: "stage-right", start: 72, arrive: 120, cycle: "walk" },
+      }),
+    );
+    expect(errors(result)).toEqual([]);
+    const exit = result.ok ? result.cues[2] : undefined;
+    const left = resolveMark(greenHillDay, "stage-left").x;
+    const middle = resolveMark(greenHillDay, "inspection").x;
+    expect(exit?.type === "exit" && exit.from?.x).toBeCloseTo((left + middle) / 2, 6);
+    expect(exit?.type === "exit" && exit.fromMark).toBeUndefined();
+  });
+
+  it("keeps each cue's screenplay source", () => {
+    const result = compile(`\n${entrance}`, scene({ in: walkIn }));
+    expect(result.ok && result.cues[0].source).toEqual({
+      file: "test.md",
+      line: 2,
+      text: entrance,
+    });
   });
 });
