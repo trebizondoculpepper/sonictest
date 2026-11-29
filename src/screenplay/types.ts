@@ -1,0 +1,52 @@
+/** A problem in a screenplay, located by file and line. */
+export interface Diagnostic {
+  readonly file: string;
+  readonly line: number;
+  readonly message: string;
+}
+
+/** An actor the screenplay can name: its ID and every name or alias it answers to. */
+export interface CastMember {
+  readonly id: string;
+  readonly names: readonly string[];
+}
+
+/** The type of one blocking field, checked by the compiler (#13). */
+export type FieldType = "frame" | "mark" | "cycle" | "facing";
+
+/** The blocking a step needs: field name to type. Optional fields end with "?". */
+export type BlockingSchema = Readonly<Record<string, FieldType>>;
+
+/**
+ * A Lettuce-style step definition. `pattern` is plain text with an `{actor}` placeholder,
+ * matched case-insensitively against a bracketed direction, with an optional full stop.
+ */
+export interface StepDefinition {
+  readonly name: string;
+  readonly pattern: string;
+  /** What the cue means, for people reading compiler output. */
+  readonly meaning: string;
+  readonly blocking: BlockingSchema;
+}
+
+/** One executable beat after parsing. */
+export interface ParsedBeat {
+  readonly id: string;
+  readonly line: number;
+  /** The source line, exactly as written. */
+  readonly source: string;
+  /** The step definition this beat matched. */
+  readonly step: StepDefinition;
+  /** The actor ID the beat names, resolved through the cast. */
+  readonly actor: string;
+  /** For dialogue: the spoken text, verbatim, and whether the speaker is offscreen. */
+  readonly dialogue?: { readonly text: string; readonly offscreen: boolean };
+}
+
+export interface ParsedScreenplay {
+  readonly file: string;
+  readonly beats: readonly ParsedBeat[];
+  /** Unbracketed description, kept as source text and never executed. */
+  readonly prose: readonly { readonly line: number; readonly text: string }[];
+  readonly diagnostics: readonly Diagnostic[];
+}

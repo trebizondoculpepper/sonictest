@@ -73,5 +73,6 @@ export const sonic: ObjectDefinition = {
         clips: sonicClips,
       },
     },
+    { trait: "screenplay-names", settings: { names: ["Sonic"] } },
   ],
 };
