@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { marioSheetUrl } from "../sprites/mario-sheet";
+import { commonObjectsUrl } from "../sprites/assets";
+import { signpostClips } from "../objects/signpost";
+import { sampleClip, TICKS_PER_SECOND } from "../animation/clip";
 import { objectDefinitions } from "../objects";
 import { actorBehaviours, actorCapabilities } from "../objects/actors";
 import { castFromDefinitions } from "../objects/cast";
@@ -342,5 +345,68 @@ describe("Dev Two rehearsal", () => {
     const plain = compile(devTwoBlocking);
     expect(plain.ok && plain.moves.get("robotnik")!.moves.has("toSecondMark")).toBe(false);
     expect(plain.ok && plain.moves.get("police-officer")!.moves.has("toSecondMark")).toBe(true);
+  });
+
+  it("stands the signpost on its mark showing Eggman, and spins it in place to Sonic's V-sign", () => {
+    if (!commonObjectsUrl) return;
+    const rehearsal = session();
+    const spot = roomMark("signpost-spot");
+    expect(rehearsal.state().actors.get("signpost")).toMatchObject({
+      position: spot,
+      cycle: "eggman",
+    });
+    expect(rehearsal.canStart("signpost", "act")).toBe(true);
+    rehearsal.run("act:signpost");
+    expect(rehearsal.canStart("signpost", "act")).toBe(false);
+    frames(rehearsal, 20);
+    expect(rehearsal.state().actors.get("signpost")).toMatchObject({
+      position: spot,
+      cycle: "spin",
+    });
+    frames(rehearsal, 60);
+    // Held on the spin's last frame: Sonic's V-sign face, on the same spot.
+    const held = rehearsal.state().actors.get("signpost")!;
+    expect(held.position).toEqual(spot);
+    expect(held.cycle).toBe("spin");
+    const clip = signpostClips.find(({ name }) => name === "spin")!;
+    expect(sampleClip(clip, held.tick, TICKS_PER_SECOND).index).toBe(clip.frames.length - 1);
+    expect(rehearsal.canStart("signpost", "act")).toBe(true);
+  });
+
+  it("shows the same signpost when the spin is stepped or jumped, and again after a restart", () => {
+    if (!commonObjectsUrl) return;
+    const stepped = session();
+    const jumped = session();
+    for (const rehearsal of [stepped, jumped]) rehearsal.run("act:signpost");
+    frames(stepped, 30);
+    jumped.advance(30 / 24);
+    expect(jumped.state()).toEqual(stepped.state());
+    frames(stepped, 30);
+    jumped.advance(30 / 24);
+    expect(jumped.state()).toEqual(stepped.state());
+    // A fresh room starts on Eggman again.
+    expect(session().state().actors.get("signpost")?.cycle).toBe("eggman");
+  });
+
+  it("takes the signpost's action and its label from its In-Place Action trait", () => {
+    if (!commonObjectsUrl) return;
+    const result = compile(devTwoBlocking);
+    const signpost = result.ok ? result.moves.get("signpost") : undefined;
+    expect(signpost && [...signpost.moves.keys()]).toEqual(["act"]);
+    expect(signpost?.labels?.get("act")).toBe("Spin");
+  });
+
+  it("reports a misspelled prop, and action timing for a prop without the trait", () => {
+    const withProps = (props: RehearsalBlocking["props"]) => compile({ ...devTwoBlocking, props });
+    const misspelled = withProps([{ actor: "sign-post", mark: "centre", cycle: "eggman" }]);
+    expect(misspelled.ok ? [] : misspelled.diagnostics.map(({ message }) => message)).toEqual([
+      'Unknown prop "sign-post".',
+    ]);
+    const untrained = withProps([
+      { actor: "caterkiller", mark: "centre", cycle: "compact", actionFrames: 24 },
+    ]);
+    expect(untrained.ok ? [] : untrained.diagnostics.map(({ message }) => message)).toEqual([
+      "caterkiller has actionFrames in blocking but no In-Place Action trait.",
+    ]);
   });
 });

@@ -1,3 +1,4 @@
+import { inPlaceAction } from "../traits/in-place-action";
 import { secondMark } from "../traits/second-mark";
 import { stageLayer } from "../traits/stage-layer";
 import { tumble } from "../traits/tumble";
@@ -34,6 +35,7 @@ export function objectTraitRegistry() {
     .register(hold)
     .register(ringBalance)
     .register(restPose)
+    .register(inPlaceAction)
     .register(secondMark)
     .register(stageLayer)
     .register(particleBurst((asset) => sheetSources.get(asset)));

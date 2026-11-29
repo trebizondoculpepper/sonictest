@@ -1,3 +1,4 @@
+import { IN_PLACE_ACTION, type InPlaceAction } from "../traits/in-place-action";
 import { TUMBLE, type Tumbler } from "../traits/tumble";
 import type { ActorCapabilities } from "../screenplay/compile";
 import { ObjectInstance, type ObjectDefinition } from "../traits/host";
@@ -55,6 +56,7 @@ export function actorBehaviours(definitions: readonly ObjectDefinition[]): Owned
           escape: instance.capability<EscapeTrajectory>(ESCAPE_MOVEMENT),
           escapePose: instance.capability<EscapeAnimator>(ESCAPE_ANIMATION),
           tumble: instance.capability<Tumbler>(TUMBLE),
+          inPlaceAction: instance.capability<InPlaceAction>(IN_PLACE_ACTION),
           scatter: instance.capability<Scatterer>(SCATTER),
           releases: instance.capability<Releases>(RELEASES),
           hold: instance.capability<Hold>(HOLD),
