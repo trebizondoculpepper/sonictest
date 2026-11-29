@@ -22,7 +22,11 @@ function stamp(root: HTMLElement, templateId: string) {
 }
 
 const greenHill: Room = {
-  title: "Green Hill Zone Camera Test",
+  title: "Dev Zero — Green Hill Zone Camera Test",
+  devRoom: {
+    name: "Dev Zero: Green Hill Zone Camera Test",
+    test: "Walk Sonic and move the camera: truck, dolly, orbit and the tracking shot.",
+  },
   async mount(root) {
     stamp(root, "room-green-hill");
     const find = <T extends Element>(selector: string) => root.querySelector<T>(selector)!;
@@ -148,6 +152,8 @@ const devRooms: Room = {
 /** Every room, by the name used in ?room=NAME. Add a room by adding an entry. */
 export const rooms: ReadonlyMap<string, Room> = new Map([
   ["rooms", devRooms],
+  ["dev0", greenHill],
+  // The camera test's original address, kept as an alias; the index lists it once, as Dev Zero.
   ["green-hill", greenHill],
   ["dev1", devOne],
   ["performance", performanceShot],
@@ -158,7 +164,8 @@ export const rooms: ReadonlyMap<string, Room> = new Map([
   ["dev5", devFive],
 ]);
 
-export const DEFAULT_ROOM = "green-hill";
+/** The site root lands on the Dev Rooms index. */
+export const DEFAULT_ROOM = "rooms";
 
 /** The registered room named by the URL's ?room= parameter, or the default room. */
 export function roomFromUrl(search: string) {

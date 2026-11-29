@@ -16,9 +16,16 @@ describe("room addressing", () => {
 });
 
 describe("dev rooms index", () => {
+  it("is the landing page, and Dev Zero keeps its green-hill address", () => {
+    expect(roomFromUrl("").room).toBe(rooms.get("rooms"));
+    expect(roomFromUrl("?room=green-hill").room).toBe(rooms.get("dev0"));
+    expect(roomFromUrl("?room=dev0").room?.title).toBe("Dev Zero — Green Hill Zone Camera Test");
+  });
+
   it("lists every dev room once, at its first address, from the registry", () => {
     const entries = devRoomIndex(rooms);
     expect(entries.map(({ name, href }) => [name, href])).toEqual([
+      ["Dev Zero: Green Hill Zone Camera Test", "?room=dev0"],
       ["Dev One: Character Test", "?room=dev1"],
       ["Dev Two: Blocking", "?room=dev2"],
       ["Dev Three: Caption Demo", "?room=dev3"],
