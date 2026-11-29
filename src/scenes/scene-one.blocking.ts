@@ -15,7 +15,7 @@ export const sceneOneBlocking: SceneBlocking = {
   // The officer stops left of Sonic, Robotnik to his right.
   marks: { "officer-stop": 42, "robotnik-stop": 62 },
   opening: {
-    sonic: { mark: "inspection", cycle: "idle", facing: "right" },
+    sonic: "offstage",
     "police-officer": "offstage",
     robotnik: "offstage",
   },
@@ -26,10 +26,17 @@ export const sceneOneBlocking: SceneBlocking = {
       start: 12,
       end: 60,
     }, // line 5
-    "sonic-bursts": {
-      pending:
-        "Sonic bursts through the Badnik. Needs a dash-through action and a Badnik destruction effect.",
+    "sonic-dashes-in": {
+      from: "stage-right",
+      to: "inspection",
       start: 66,
+      arrive: 90,
+      cycle: "dash",
+      arrivalFacing: "right",
+    },
+    "sonic-bursts": {
+      pending: "Motobug breaks apart as Sonic dashes through. Badnik destruction effect pending.",
+      start: 84,
       end: 90,
     }, // line 5
     "rabbit-tumbles": {

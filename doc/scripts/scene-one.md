@@ -8,6 +8,8 @@ Shot: Wide
 
 [MOTOBUG trundles across the landscape.] {#badnik-trundles}
 
+[SONIC enters.] {#sonic-dashes-in}
+
 [SONIC bursts through the MOTOBUG.] {#sonic-bursts}
 
 [RABBIT tumbles out.] {#rabbit-tumbles}

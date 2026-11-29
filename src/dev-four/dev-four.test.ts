@@ -25,6 +25,22 @@ describe("Dev Four", () => {
     expect(at(end)).toEqual([]);
   });
 
+  it("starts Sonic offstage, dashes left, and settles at Inspection facing right", () => {
+    const { start, arrive } = beats["sonic-dashes-in"];
+    const sonicAt = (frame: number) => evaluateScene(cues, openings, frame).actors.get("sonic");
+    expect(sonicAt(0)).toBeUndefined();
+    expect(sonicAt(start - 1)).toBeUndefined();
+    const takeoff = sonicAt(start)!;
+    const arrival = sonicAt(arrive)!;
+    expect(takeoff).toMatchObject({ cycle: "dash", facing: "left" });
+    expect(sonicAt(arrive - 1)).toMatchObject({ cycle: "dash", facing: "left" });
+    expect(takeoff.position.x).toBeGreaterThan(arrival.position.x);
+    expect(arrival).toMatchObject({ facing: "right" });
+    expect(arrival.cycle).not.toBe("dash");
+    expect(sonicAt(beats["sonic-safe"].start)?.position).toEqual(arrival.position);
+    expect(at(beats["sonic-bursts"].start)[0].text).toMatch(/destruction effect pending/i);
+  });
+
   it("captions an offscreen line as a subtitle with its speaker", () => {
     const { start } = beats["officer-calls"];
     expect(at(start)).toEqual([

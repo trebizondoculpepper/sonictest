@@ -141,7 +141,7 @@ describe("Resolve handoff", () => {
       "beat,speaker,offscreen,recordIn,recordOut,recordInTimecode,recordOutTimecode,asset,sourceIn,sourceOut,screenplay,text",
     );
     expect(csv).toContain(
-      "officer-calls,POLICE OFFICER,true,327,387,00:00:13:15,00:00:16:03,recordings/officer-calls-1.wav,1.250,3.750,doc/scripts/scene-one.md:29,Oi stop right there!",
+      "officer-calls,POLICE OFFICER,true,327,387,00:00:13:15,00:00:16:03,recordings/officer-calls-1.wav,1.250,3.750,doc/scripts/scene-one.md:31,Oi stop right there!",
     );
     expect(csv.find((line) => line.startsWith("officer-ask,"))).toMatch(/,,,doc\/scripts/);
   });
