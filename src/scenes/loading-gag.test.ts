@@ -41,6 +41,8 @@ describe("the loading gag", () => {
     expect(look).toBeGreaterThan(line.start);
     expect(line.start + line.hold - look).toBeLessThanOrEqual(24);
     expect(beats["robotnik-turns-away"].start).toBe(look);
+    expect(beats["robotnik-loads-rocky"].start).toBe(look);
+    expect(beats["robotnik-fidgets"].start).toBe(look);
     const state = scene(look);
     expect(state.actors.get("seal")).toMatchObject({
       position: mark("rocky-stop"),
@@ -52,11 +54,14 @@ describe("the loading gag", () => {
     expect(scene(look - 30).actors.get("seal")?.cycle).toBe("hop");
   });
 
-  it("captions the missing turn and loading poses, and fidgets with Tinkering between them", () => {
-    const turn = beats["robotnik-turns-away"].start;
-    expect(scene(turn).captions).toContainEqual(expect.objectContaining({ speaker: "[PENDING]" }));
-    expect(scene(beats["robotnik-fidgets"].start).actors.get("robotnik")?.cycle).toBe("tinkering");
-    expect(scene(beats["robotnik-loads-rocky"].start).captions[0].text).toMatch(/load Rocky/);
+  it("captions the missing turn and loading poses while Robotnik tinkers at Rocky", () => {
+    const look = beats["robotnik-turns-away"].start;
+    const texts = scene(look)
+      .captions.map(({ text }) => text)
+      .join("\n");
+    expect(texts).toMatch(/turns away/);
+    expect(texts).toMatch(/load Rocky/);
+    expect(scene(look).actors.get("robotnik")?.cycle).toBe("tinkering");
   });
 
   it("lets Rocky wriggle free and flop away left", () => {
@@ -70,8 +75,8 @@ describe("the loading gag", () => {
   it("gives the same poses when played through as when scrubbed", () => {
     const session = new PerformanceSession(cues, openings, "wide", owned.behaviours);
     session.run("toggle-play");
-    for (let i = 0; i < 13; i++) session.advance(1);
-    expect(session.frame).toBe(312);
-    expect(session.state()).toEqual(scene(312));
+    for (let i = 0; i < 11; i++) session.advance(1);
+    expect(session.frame).toBe(264);
+    expect(session.state()).toEqual(scene(264));
   });
 });

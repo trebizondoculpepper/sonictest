@@ -31,7 +31,7 @@ export const loadingGagBlocking: SceneBlocking = {
       cycle: "crawl",
     },
     // Sonic's line runs 84 to 216; "Look!" closes it at about frame 198 in the scratch read.
-    // Rocky reaches Robotnik on that word, and Robotnik's turn and loading attempt start there.
+    // Rocky reaches Robotnik on that word, and Robotnik's turn and loading attempt start on it.
     // Realign these to the recorded word when a take is chosen.
     "rocky-crosses": {
       from: "stage-left",
@@ -42,17 +42,19 @@ export const loadingGagBlocking: SceneBlocking = {
       arrivalFacing: "right",
     },
     "sonic-burrows": { start: 84, hold: 132 },
+    // From "Look!", Robotnik turns away and tries to load Rocky into the Caterkiller, using his
+    // Tinkering clip for the loading motion; the turn and loading poses he lacks are captioned.
     "robotnik-turns-away": {
       pending: "Robotnik turns away from the camera. Needs a back-view turn pose.",
       start: 198,
       end: 210,
     },
-    "robotnik-fidgets": { start: 210, hold: 48, cycle: "tinkering" },
+    "robotnik-fidgets": { start: 198, hold: 48, cycle: "tinkering" },
     "robotnik-loads-rocky": {
       pending: "Robotnik tries to load Rocky into the Caterkiller. Needs a loading pose.",
-      start: 258,
-      end: 294,
+      start: 198,
+      end: 246,
     },
-    "rocky-wriggles-free": { release: "rocky-stop", exit: "stage-left", start: 294 },
+    "rocky-wriggles-free": { release: "rocky-stop", exit: "stage-left", start: 246 },
   },
 };
