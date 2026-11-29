@@ -8,4 +8,4 @@ Run `./dev-server.sh` from the project root and open the URL it prints. Pass `--
 
 Use the arrow keys or A/D to move. Truck shifts the camera sideways, Dolly changes its distance, and Orbit swings it up to 15° left or right around the shot center. Play tracking shot runs a five-second walk with a camera move at the selected orbit angle.
 
-The sky and mountains, the waterfall valley, and the tiled walking path use pixel art from the downloaded Sonic Mania Green Hill Zone sheets. The meshes sit at three world-space depths. Their scale is set independently so distant scenery fills the frame, and the perspective camera produces parallax as it moves. The character sheet is credited to the Mod.Gen Project Team.
+The sky and mountains, the waterfall valley, and the tiled walking path use pixel art from the downloaded Sonic Mania Green Hill Zone sheets. The meshes sit at three world-space depths. Their scale is set independently so distant scenery fills the frame, and the perspective camera produces parallax as it moves. The character sheet is credited to the Mod.Gen Project Team; see [credits.md](credits.md) for every asset credit.
