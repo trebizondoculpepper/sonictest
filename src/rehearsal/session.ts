@@ -5,19 +5,47 @@ import {
   type OpeningPose,
   type SceneState,
 } from "../performance/evaluate";
-import type { Cue, EscapeCue, MoveCue, ScatterCue } from "../screenplay/cues";
+import type {
+  Cue,
+  EscapeCue,
+  FreezeCue,
+  GestureCue,
+  MoveCue,
+  ScatterCue,
+} from "../screenplay/cues";
 import { positionAt } from "../screenplay/evaluate";
 import type { MarkPosition } from "../sets/marks";
 import type { ActorMoves } from "./compile";
 
+/** A rehearsable move: one compiled cue, or a sequence replayed with its authored offsets. */
+export type Move = Cue | readonly Cue[];
+
 /** How to replay a compiled cue from a new frame, and when it ends, by cue type. */
 interface Replay {
+  /** The frame the compiled cue starts on, to keep a sequence's cues apart when replayed. */
+  at(cue: Cue): Frame;
   retime(cue: Cue, start: Frame, here: MarkPosition | undefined): Cue;
   end(cue: Cue, behaviours: ActorBehaviours): Frame;
 }
 
 const replays: Partial<Record<Cue["type"], Replay>> = {
+  // A gesture plays in place for its authored length.
+  gesture: {
+    at: (cue) => (cue as GestureCue).start,
+    retime: (cue, start) => {
+      const gesture = cue as GestureCue;
+      return { ...gesture, start, end: start + (gesture.end - gesture.start) };
+    },
+    end: (cue) => (cue as GestureCue).end,
+  },
+  // A freeze holds whatever is showing on its frame.
+  freeze: {
+    at: (cue) => (cue as FreezeCue).at,
+    retime: (cue, start) => ({ ...(cue as FreezeCue), at: start }),
+    end: (cue) => (cue as FreezeCue).at,
+  },
   entrance: {
+    at: (cue) => (cue as MoveCue).start,
     // Start wherever the actor is now; an offstage actor starts from the move's own mark.
     retime: (cue, start, here) => {
       const move = cue as MoveCue;
@@ -31,6 +59,7 @@ const replays: Partial<Record<Cue["type"], Replay>> = {
     end: (cue) => (cue as MoveCue).arrive,
   },
   exit: {
+    at: (cue) => (cue as MoveCue).start,
     retime: (cue, start, here) => {
       const move = cue as MoveCue;
       return {
@@ -44,6 +73,7 @@ const replays: Partial<Record<Cue["type"], Replay>> = {
   },
   // A burst releases from wherever its emitter is now.
   scatter: {
+    at: (cue) => (cue as ScatterCue).start,
     retime: (cue, start, here) => {
       const release = cue as ScatterCue;
       if (!here)
@@ -53,6 +83,7 @@ const replays: Partial<Record<Cue["type"], Replay>> = {
     end: (cue, { scatter }) => scatter?.end(cue as ScatterCue) ?? (cue as ScatterCue).start,
   },
   escape: {
+    at: (cue) => (cue as EscapeCue).start,
     retime: (cue, start) => ({ ...(cue as EscapeCue), start }),
     end: (cue, { escape }) => escape?.end(cue as EscapeCue) ?? (cue as EscapeCue).start,
   },
@@ -73,10 +104,11 @@ export class RehearsalStage {
     readonly camera: string,
     readonly behaviours: ReadonlyMap<string, ActorBehaviours> = new Map(),
   ) {
+    // Actors start offstage; a prop placed by blocking starts on its mark.
     this.openings = new Map(
-      [...moves.keys()].map((actor) => [
+      [...moves].map(([actor, { opening }]) => [
         actor,
-        { position: undefined, cycle: "idle", facing: "right" as const },
+        opening ?? { position: undefined, cycle: "idle", facing: "right" as const },
       ]),
     );
   }
@@ -93,20 +125,39 @@ export class RehearsalStage {
    * Play a compiled move from the current frame. Returns the scheduled cue and the frame it
    * finishes, so controllers can tell when the actor arrives.
    */
-  play(template: Cue): { cue: Cue; end: Frame } {
-    const replay = replays[template.type];
-    if (!replay) throw new Error(`Dev Two cannot replay a "${template.type}" cue.`);
+  play(move: Move): { cue: Cue; end: Frame } {
+    const sequence: readonly Cue[] = Array.isArray(move) ? move : [move as Cue];
+    const replayOf = (cue: Cue) => {
+      const replay = replays[cue.type];
+      if (!replay) throw new Error(`Dev Two cannot replay a "${cue.type}" cue.`);
+      return replay;
+    };
     const start = this.frame;
-    // Most moves start from where their actor is; a burst starts from where its emitter is.
-    const anchor = template.type === "scatter" ? template.emitter : template.actor;
-    const here =
-      anchor === undefined
-        ? undefined
-        : positionAt(this.#cues, anchor, start, undefined, this.behaviours.get(anchor));
-    const cue = { ...replay.retime(template, start, here), beat: `${template.beat}@${start}` };
-    this.#cues.push(cue);
+    const first = replayOf(sequence[0]).at(sequence[0]);
+    let last: { cue: Cue; end: Frame } | undefined;
+    for (const template of sequence) {
+      const replay = replayOf(template);
+      // Each cue keeps its authored offset from the first.
+      const at = start + replay.at(template) - first;
+      // Most moves start from where their actor is; a burst starts from where its emitter is.
+      const anchor = template.type === "scatter" ? template.emitter : template.actor;
+      const here =
+        anchor === undefined
+          ? undefined
+          : positionAt(
+              this.#cues,
+              anchor,
+              at,
+              this.openings.get(anchor)?.position,
+              this.behaviours.get(anchor),
+            );
+      const cue = { ...replay.retime(template, at, here), beat: `${template.beat}@${at}` };
+      this.#cues.push(cue);
+      const end = replay.end(cue, this.behaviours.get(cue.actor ?? "") ?? {});
+      if (!last || end >= last.end) last = { cue, end };
+    }
     this.#notify();
-    return { cue, end: replay.end(cue, this.behaviours.get(cue.actor ?? "") ?? {}) };
+    return last!;
   }
 
   advance(seconds: number) {

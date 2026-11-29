@@ -40,6 +40,8 @@ export const sceneOneBlocking: SceneBlocking = {
     "robotnik-loading": 70,
     "rocky-drop": 74,
     "signpost-stop": 25,
+    // Beside the signpost, where Sonic stands to tap it.
+    "signpost-tap": 30,
     "officer-stop": 55,
     // Where Robotnik steps in to make his point, a little nearer the officer.
     "robotnik-point": 63,
@@ -143,10 +145,29 @@ export const sceneOneBlocking: SceneBlocking = {
     "officer-smart": { start: 1110, hold: 177 }, // line 55
     "sonic-running": { start: 1293, hold: 69 }, // line 59
     "officer-sign": { start: 1368, hold: 141 }, // line 63
-    // The signpost spins from Eggman to Sonic's V-sign just before "this?": the spin's turns (96
-    // ticks, 38.4 frames) finish by the line's first frame, where a freeze holds the V-sign face
-    // for the rest of the scene.
+    // Just before "this?" Sonic turns to the signpost on his left and takes one walk cycle (36
+    // ticks, about 15 frames) to the tap mark beside it. The signpost spins from Eggman to his
+    // V-sign on his arrival frame, implying the tap; its turns (96 ticks, 38.4 frames) finish by
+    // the line's first frame, where a freeze holds the V-sign face for the rest of the scene.
+    // Sonic walks one cycle back and settles facing the officer before he speaks.
+    "sonic-faces-signpost": { at: 1455, toward: "signpost-stop" },
+    "sonic-steps-to-signpost": {
+      from: "left-spot",
+      to: "signpost-tap",
+      start: 1461,
+      arrive: 1476,
+      cycle: "walk",
+      arrivalFacing: "left",
+    },
     "signpost-spins": { start: 1476, hold: 45, cycle: "spin" },
+    "sonic-steps-back": {
+      from: "signpost-tap",
+      to: "left-spot",
+      start: 1482,
+      arrive: 1497,
+      cycle: "walk",
+      arrivalFacing: "right",
+    },
     "sonic-this": { start: 1515, hold: 36 }, // line 67
     "signpost-holds-v-sign": { at: 1515 },
     "sonic-holds-v-sign": {

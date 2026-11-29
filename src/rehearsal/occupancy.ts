@@ -28,7 +28,9 @@ export interface OccupancySettings {
 export const stageOccupancy: TraitDefinition<OccupancySettings, RehearsalContext> = {
   type: "stage-occupancy",
   mount(settings, { session: stage, board }) {
-    const phases = new Map([...stage.moves.keys()].map((actor) => [actor, settings.initial]));
+    const phases = new Map(
+      [...stage.moves].map(([actor, { phase }]) => [actor, phase ?? settings.initial]),
+    );
     const arrivals = new Map<string, { at: Frame; phase: string }>();
     const holding = new Set(settings.holding);
     const occupant = (mark: string) =>
