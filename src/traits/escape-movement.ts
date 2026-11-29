@@ -9,12 +9,53 @@ export interface Arc {
   readonly frames: Frame;
 }
 
+/** A flying escape's extra lift: a steady climb to a ceiling, and how often the wings flap. */
+export interface FlightSettings {
+  /** World units gained per frame after the first landing. */
+  readonly climb: number;
+  /** The highest the climb goes above the release point. */
+  readonly ceiling: number;
+  /** Frames per wing beat: the animation alternates rising and falling poses at this rate. */
+  readonly flapFrames: Frame;
+}
+
 export interface EscapeMovementSettings {
+  /** The path after the first landing: "ground" hops (the default) or "flight". */
+  readonly pattern?: EscapePattern;
   /** The vertical pop from the release point, landing where it started. */
   readonly pop: Arc;
-  /** Each short hop toward the exit, and how far along the ground it carries the animal. */
+  /**
+   * Each arc toward the exit and how far it carries the animal. For ground escapes these are
+   * short hops; for flight, longer and gentler arcs that can touch down and rise again.
+   */
   readonly hop: Arc & { readonly distance: number };
+  /** Required when the pattern is "flight". */
+  readonly flight?: FlightSettings;
 }
+
+export type EscapePattern = "ground" | "flight";
+
+/** How each pattern shapes the travel after the first landing, by pattern name. */
+interface PatternRule {
+  /** Height above the release point at `elapsed` frames after landing, `t` through arc `index`. */
+  height(settings: EscapeMovementSettings, t: number, elapsed: Frame): number;
+  /** The animation phase at that moment. */
+  phase(settings: EscapeMovementSettings, t: number, elapsed: Frame): EscapePhase;
+}
+
+const patterns: Record<EscapePattern, PatternRule> = {
+  ground: {
+    height: ({ hop }, t) => arcHeight(hop.height, t),
+    phase: (_settings, t) => (t < 0.5 ? "rising" : "falling"),
+  },
+  flight: {
+    height: ({ hop, flight }, t, elapsed) =>
+      Math.min(flight!.ceiling, flight!.climb * elapsed) + arcHeight(hop.height, t),
+    // Wings beat steadily: alternate the rising and falling poses.
+    phase: ({ flight }, _t, elapsed) =>
+      Math.floor(elapsed / flight!.flapFrames) % 2 === 0 ? "rising" : "falling",
+  },
+};
 
 /** Where an escape has got to. "gone" means the animal has reached its exit mark. */
 export type EscapePhase = "waiting" | "rising" | "falling" | "gone";
@@ -89,10 +130,11 @@ export function sampleEscape(
     };
   const t = (hopping - index * hop.frames) / hop.frames;
   const travelled = Math.min(distance, (index + t) * hop.distance);
+  const pattern = patterns[settings.pattern ?? "ground"];
   return {
-    position: at(cue.release.x + direction * travelled, arcHeight(hop.height, t)),
+    position: at(cue.release.x + direction * travelled, pattern.height(settings, t, hopping)),
     facing,
-    phase: phaseOf(t),
+    phase: pattern.phase(settings, t, hopping),
     hop: index + 1,
     progress: t,
   };

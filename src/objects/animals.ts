@@ -148,7 +148,35 @@ export const rabbit: ObjectDefinition = {
   ],
 };
 export const squirrel = animal("squirrel", "Squirrel: Ricky (local)", squirrelClips);
-export const bird = animal("bird", "Bluebird: Flicky (local)", birdClips);
+/** A bird's escape: the same release pop, then a flapping, climbing flight to the exit. */
+export const flightEscape: EscapeMovementSettings = {
+  pattern: "flight",
+  pop: { height: 1.2, frames: 14 },
+  hop: { height: 0.4, frames: 16, distance: 2.2 },
+  flight: { climb: 0.05, ceiling: 3.5, flapFrames: 4 },
+};
+
+/** Flicky the bluebird: its clips, a flight escape, and the poses that escape uses. */
+export const bird: ObjectDefinition = {
+  id: "bird",
+  label: "Bluebird: Flicky (local)",
+  traits: [
+    { trait: "animation-clips", settings: { sheet: animalsSheet, clips: birdClips } },
+    { trait: "escape-movement", settings: flightEscape },
+    // Released perched; the two flight frames alternate as the wings beat.
+    {
+      trait: "escape-animation",
+      settings: {
+        poses: {
+          waiting: { clip: "freed", tick: 0 },
+          rising: { clip: "fly", tick: 0 },
+          falling: { clip: "fly", tick: 6 },
+        },
+      },
+    },
+    { trait: "screenplay-names", settings: { names: ["Bluebird", "Bird", "Flicky"] } },
+  ],
+};
 export const chicken = animal("chicken", "Chicken: Cucky (local)", chickenClips);
 export const penguin = animal("penguin", "Penguin: Pecky (local)", penguinClips);
 export const seal = animal("seal", "Seal: Rocky (local)", sealClips);
