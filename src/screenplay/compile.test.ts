@@ -190,3 +190,27 @@ describe("blocking compiler", () => {
     expect(exit?.type === "exit" && exit.from?.x).toBeCloseTo((left + middle) / 2, 6);
   });
 });
+
+describe("escape cue", () => {
+  it("compiles a release mark, start frame and exit mark into a typed cue", async () => {
+    const { compileScene } = await import("./compile");
+    const result = compileScene({
+      screenplay: parseScreenplay("[ROBOTNIK escapes.] {#run}", "test.md", defaultSteps(), cast),
+      blocking: {
+        ...inspectionBlocking,
+        opening: {},
+        beats: { run: { release: "inspection", exit: "stage-left", start: 12 } },
+      },
+      blockingFile: BLOCKING_FILE,
+      set: greenHillDay,
+      actors,
+    });
+    expect(result.ok && result.cues[0]).toMatchObject({
+      type: "escape",
+      start: 12,
+      releaseMark: "inspection",
+      exitMark: "stage-left",
+      exit: resolveMark(greenHillDay, "stage-left"),
+    });
+  });
+});

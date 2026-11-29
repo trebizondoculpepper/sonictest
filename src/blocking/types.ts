@@ -41,7 +41,19 @@ export interface ExitBlocking {
   readonly cycle: string;
 }
 
-export type CueBlocking = DialogueBlocking | FreezeBlocking | EntranceBlocking | ExitBlocking;
+/** Release an animal at a mark; its Escape Movement trait sets the path to the exit mark. */
+export interface EscapeBlocking {
+  readonly release: MarkName;
+  readonly exit: MarkName;
+  readonly start: Frame;
+}
+
+export type CueBlocking =
+  | DialogueBlocking
+  | FreezeBlocking
+  | EntranceBlocking
+  | ExitBlocking
+  | EscapeBlocking;
 
 /** Where an actor is at frame 0. */
 export type OpeningPosition =

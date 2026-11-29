@@ -2,7 +2,7 @@ import type { SceneBlocking } from "../blocking/types";
 import { resolveMark, type MarkPosition } from "../sets/marks";
 import type { SetDefinition } from "../sets/types";
 import type { Frame } from "../blocking/types";
-import type { Cue, CueSource, DialogueCue, FreezeCue, MoveCue } from "./cues";
+import type { Cue, CueSource, DialogueCue, EscapeCue, FreezeCue, MoveCue } from "./cues";
 import { positionAt } from "./evaluate";
 import type { FieldType, ParsedBeat, ParsedScreenplay } from "./types";
 
@@ -239,6 +239,20 @@ function markAt(set: SetDefinition, position: MarkPosition) {
 
 /** Step handlers by step name. Each builds after its blocking has passed validation. */
 const stepHandlers: Record<string, StepHandler> = {
+  escape: {
+    build: ({ beat, entry, set, source }) => ({
+      type: "escape",
+      source,
+      beat: beat.id,
+      actor: beat.actor,
+      start: entry.start as number,
+      releaseMark: entry.release as string,
+      exitMark: entry.exit as string,
+      release: resolveMark(set, entry.release as string),
+      exit: resolveMark(set, entry.exit as string),
+    }),
+    frame: (cue) => (cue as EscapeCue).start,
+  },
   dialogue: {
     build: ({ beat, entry, source }) => ({
       type: "dialogue",

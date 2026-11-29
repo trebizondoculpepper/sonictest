@@ -1,5 +1,6 @@
 import type { Clip, ClipFrame } from "../animation/clip";
 import type { SheetSettings } from "../traits/animation-clips";
+import type { EscapeMovementSettings } from "../traits/escape-movement";
 import type { ObjectDefinition } from "../traits/host";
 
 // Animal Friends from the original Mega Drive sheet (see src/sprites/animals-sheet.ts). Each
@@ -110,13 +111,30 @@ export const sealClips = animalClips(
   "Hop",
 );
 
-const animal = (id: string, label: string, clips: readonly Clip[]): ObjectDefinition => ({
+/**
+ * A ground animal's escape: a pop of about a body height and a half, then short hops. Tuned for
+ * the wide shot; world units, 24 fps frames.
+ */
+export const groundEscape: EscapeMovementSettings = {
+  pop: { height: 1.6, frames: 16 },
+  hop: { height: 0.5, frames: 8, distance: 0.9 },
+};
+
+const animal = (
+  id: string,
+  label: string,
+  clips: readonly Clip[],
+  escape?: EscapeMovementSettings,
+): ObjectDefinition => ({
   id,
   label,
-  traits: [{ trait: "animation-clips", settings: { sheet: animalsSheet, clips } }],
+  traits: [
+    { trait: "animation-clips", settings: { sheet: animalsSheet, clips } },
+    ...(escape ? [{ trait: "escape-movement", settings: escape }] : []),
+  ],
 });
 
-export const rabbit = animal("rabbit", "Rabbit: Pocky (local)", rabbitClips);
+export const rabbit = animal("rabbit", "Rabbit: Pocky (local)", rabbitClips, groundEscape);
 export const squirrel = animal("squirrel", "Squirrel: Ricky (local)", squirrelClips);
 export const bird = animal("bird", "Bluebird: Flicky (local)", birdClips);
 export const chicken = animal("chicken", "Chicken: Cucky (local)", chickenClips);

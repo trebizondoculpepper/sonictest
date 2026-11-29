@@ -123,7 +123,18 @@ export const dialogue: StepDefinition = {
   blocking: { start: "frame", hold: "frame" },
 };
 
+export const escapeStep: StepDefinition = {
+  name: "escape",
+  pattern: "{actor} escapes",
+  meaning: "Release an animal at a mark; its Escape Movement trait carries it to the exit mark.",
+  blocking: { release: "mark", exit: "mark", start: "frame" },
+};
+
 /** A registry with the first step definitions. */
 export function defaultSteps() {
-  return new StepRegistry(dialogue).register(entrance).register(exit).register(freeze);
+  return new StepRegistry(dialogue)
+    .register(entrance)
+    .register(exit)
+    .register(freeze)
+    .register(escapeStep);
 }
