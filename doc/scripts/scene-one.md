@@ -100,7 +100,10 @@ Officer.
 [POLICE OFFICER turns.] {#officer-turns-to-voice}
 [ROBOTNIK enters.] {#robotnik-enters}
 
-[POLICE OFFICER relaxes.] {#officer-relaxes}
+[ROBOTNIK gestures.] {#robotnik-smiles}
+[POLICE OFFICER gestures.] {#officer-relaxes}
+
+Robotnik gives a warm smile, and the officer visibly relaxes.
 
 **POLICE OFFICER** {#officer-ah}
 

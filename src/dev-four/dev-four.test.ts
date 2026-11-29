@@ -301,6 +301,30 @@ describe("Dev Four", () => {
     expect(captions.map(({ speaker }) => speaker)).toEqual(["SONIC", "[STAND-IN]"]);
   });
 
+  it("has Robotnik smile and the officer settle together on his arrival, then return to idle", () => {
+    const owned = actorBehaviours(sceneOneCast);
+    const scene = (frame: number) => evaluateScene(cues, openings, frame, owned.behaviours);
+    const smile = beats["robotnik-smiles"];
+    const relax = beats["officer-relaxes"];
+    expect(relax.start).toBe(smile.start);
+    expect(smile.start).toBeGreaterThanOrEqual(beats["robotnik-enters"].arrive);
+    expect(smile.start + smile.hold).toBeLessThanOrEqual(beats["officer-ah"].start);
+    const during = scene(smile.start + 10);
+    expect(during.actors.get("robotnik")?.cycle).toBe("smile");
+    expect(during.actors.get("police-officer")?.cycle).toBe("settled");
+    expect(during.captions.map(({ speaker }) => speaker)).not.toContain("[PENDING]");
+    // The officer's held Idle frame doesn't read as relaxing yet, so the gap stays visible.
+    expect(during.captions.map(({ text }) => text).join("\n")).toMatch(/Needs a relaxed pose/);
+    const after = scene(smile.start + smile.hold);
+    expect(after.actors.get("robotnik")?.cycle).toBe("idle");
+    expect(after.actors.get("police-officer")?.cycle).toBe("idle");
+    const session = new PerformanceSession(cues, openings, "wide", owned.behaviours);
+    session.seek(smile.start - 2);
+    session.run("toggle-play");
+    session.advance(1);
+    expect(session.state()).toEqual(scene(session.frame));
+  });
+
   it("plays the whole scene, pauses, restarts, and matches direct evaluation", () => {
     const session = new PerformanceSession(cues, openings, sceneOneBlocking.camera);
     expect(session.length).toBeGreaterThanOrEqual(beats["officer-beats-mario"].end);

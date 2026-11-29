@@ -152,11 +152,17 @@ export const sceneOneBlocking: SceneBlocking = {
       cycle: "walk",
       arrivalFacing: "left",
     }, // line 89
+    // On arrival Robotnik smiles warmly (Laugh's first frame, held) and the officer settles at
+    // ease (Idle's first frame, held) on the same frame, through to his "Ah Doctor Robotnik."
+    "robotnik-smiles": { start: 1950, hold: 30, cycle: "smile" }, // line 89
+    // The held Idle frame barely differs from his Idle loop in the wide shot, so it stands in.
     "officer-relaxes": {
-      pending:
-        "Robotnik's warm smile; the officer visibly relaxes. Needs expression or gesture poses.",
       start: 1950,
-      end: 1974,
+      hold: 30,
+      cycle: "settled",
+      standIn:
+        "The officer visibly relaxes. Needs a relaxed pose (shoulders dropped, baton lowered); a held Idle frame stands in.",
+      standInHold: 30,
     }, // line 89
     "officer-ah": { start: 1980, hold: 51 }, // line 93
     "robotnik-thanks": { start: 2037, hold: 240 }, // line 97

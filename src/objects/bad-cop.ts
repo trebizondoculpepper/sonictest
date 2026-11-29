@@ -22,12 +22,21 @@ const offset = (group: string) =>
     )
     .reduce((sum, [, urls]) => sum + urls.length, 0);
 
-function clip(name: string, label: string, group: string, ticks: number, loop: boolean): Clip {
+/** A clip from a group's frames; `only` picks one frame of the group, held. */
+function clip(
+  name: string,
+  label: string,
+  group: string,
+  ticks: number,
+  loop: boolean,
+  only?: number,
+): Clip {
   const count = badCopGroups.get(group)?.length ?? 0;
+  const indices = only === undefined ? [...Array(count).keys()] : count > only ? [only] : [];
   return {
     name,
     label,
-    frames: Array.from({ length: count }, (_, index) => ({
+    frames: indices.map((index) => ({
       rect: {
         x: (offset(group) + index) * BAD_COP_FRAME,
         y: 0,
@@ -49,6 +58,8 @@ export const badCopClips: readonly Clip[] = [
   clip("walk", "Walk", "Walk", 5, true),
   clip("baton-smack", "Baton Smack", "Attack_BatonSmack", 4, false),
   clip("run", "Run", "Run", 4, true),
+  // Idle's first frame, held: the officer settled and at ease.
+  clip("settled", "Settled (held)", "Idle", 6, false, 0),
 ];
 
 /** Keep the officer’s screenplay cues available even when local artwork is absent. */
@@ -60,6 +71,7 @@ export const badCop: ObjectDefinition = {
       trait: "animation-clips",
       settings: { ...(hasBadCopPack ? { sheet: badCopSheet } : {}), clips: badCopClips },
     },
+    { trait: "gesture", settings: {} },
     { trait: "turn", settings: {} },
     { trait: "screenplay-names", settings: { names: ["Police Officer", "Officer"] } },
   ],
