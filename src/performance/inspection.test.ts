@@ -31,7 +31,7 @@ describe("the officer's entrance", () => {
 
   it("starts with Sonic standing on the Left Spot", () => {
     expect(at(0).actors.get("sonic")?.position).toEqual(resolveMark(greenHillDay, "left-spot"));
-    expect(at(0).actors.get("sonic")?.cycle).toBe("idle");
+    expect(at(0).actors.get("sonic")?.cycle).toBe("stopped");
   });
 
   it("freezes Sonic's pose from the freeze frame", () => {

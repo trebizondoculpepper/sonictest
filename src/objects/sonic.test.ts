@@ -21,12 +21,13 @@ describe("Sonic's preview actions", () => {
       "airborne",
       "tumble",
       "v-sign",
+      "stopped",
     ]);
   });
 
   it("has a reviewed frame list for each action", () => {
     expect(sonicClips.map((c) => [c.name, frameCount(c)])).toEqual([
-      ["idle", 1],
+      ["idle", 8],
       ["walk", 6],
       ["run", 4],
       ["spin", 4],
@@ -36,11 +37,22 @@ describe("Sonic's preview actions", () => {
       ["airborne", 1],
       ["tumble", 5],
       ["v-sign", 2],
+      ["stopped", 1],
     ]);
   });
 
+  it("loops the animated idle and keeps the stopped pose still", () => {
+    const idle = clip("idle");
+    const stopped = clip("stopped");
+    expect(sampleClip(idle, 100, TICKS_PER_SECOND).index).toBeGreaterThan(0);
+    expect(sampleClip(idle, clipTicks(idle), TICKS_PER_SECOND).index).toBe(0);
+    expect(sampleClip(stopped, 100, TICKS_PER_SECOND).frame).toEqual(
+      sampleClip(stopped, 0, TICKS_PER_SECOND).frame,
+    );
+  });
+
   it("keeps feet on the baseline in standing and locomotion frames", () => {
-    for (const name of ["idle", "walk", "run", "look-up", "crouch", "dash", "v-sign"]) {
+    for (const name of ["idle", "stopped", "walk", "run", "look-up", "crouch", "dash", "v-sign"]) {
       const { baseline, frames } = clip(name);
       for (const { rect } of frames) expect(rect.y + rect.height).toBe(baseline);
     }

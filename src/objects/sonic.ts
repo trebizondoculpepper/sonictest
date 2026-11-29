@@ -17,9 +17,13 @@ export const sonicClips: readonly Clip[] = [
   {
     name: "idle",
     label: "Idle",
-    // The standing pose, held. The bored and looking poses after it in the row are separate
-    // animations and are not part of idle.
-    frames: frames(60, [23, 92, 29, 39]),
+    // Hold the standing pose, then blink and tap before returning to the start.
+    frames: [
+      ...frames(90, [23, 92, 29, 39]),
+      ...frames(5, [54, 92, 29, 39], [86, 92, 31, 39]),
+      ...frames(10, [118, 92, 31, 39]),
+      ...frames(7, [150, 92, 31, 39], [182, 92, 31, 39], [150, 92, 31, 39], [182, 92, 31, 39]),
+    ],
     loop: true,
     facing: "right",
     baseline: 131,
@@ -125,6 +129,14 @@ export const sonicClips: readonly Clip[] = [
     loop: true,
     facing: "right",
     baseline: 451,
+  },
+  {
+    name: "stopped",
+    label: "Stopped",
+    frames: frames(60, [23, 92, 29, 39]),
+    loop: true,
+    facing: "right",
+    baseline: 131,
   },
 ];
 

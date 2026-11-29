@@ -8,7 +8,7 @@ export const inspectionBlocking: SceneBlocking = {
   fps: TIMELINE_FPS,
   // Sonic stands on the Left Spot; the officer comes in from the right to Centre.
   opening: {
-    sonic: { mark: "left-spot", cycle: "idle", facing: "right" },
+    sonic: { mark: "left-spot", cycle: "stopped", facing: "right" },
     "police-officer": "offstage",
   },
   beats: {

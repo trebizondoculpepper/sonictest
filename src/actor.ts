@@ -19,7 +19,7 @@ function clipNamed(name: string): Clip {
  * sampleClip, the same evaluator Dev One previews them with.
  */
 export async function createActor() {
-  const idle = clipNamed("idle");
+  const idle = clipNamed("stopped");
   const walk = clipNamed("walk");
   const textures = new FrameTextures();
   await Promise.all([...idle.frames, ...walk.frames].map(({ rect }) => textures.load(sheet, rect)));
