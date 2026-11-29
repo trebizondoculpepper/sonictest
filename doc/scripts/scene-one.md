@@ -191,7 +191,9 @@ Thirty-two rings. For distress caused.
 [SONIC pays.] {#sonic-pays-first-fine}
 
 Sonic groans and hands over thirty-two rings.
-[ROBOTNIK pockets the rings.] {#robotnik-pockets}
+[ROBOTNIK gestures.] {#robotnik-pockets}
+
+Robotnik pockets the rings.
 
 [ROBOTNIK turns to the MOUSE.] {#robotnik-turns-to-mouse}
 
