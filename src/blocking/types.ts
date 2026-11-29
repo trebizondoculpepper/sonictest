@@ -28,8 +28,6 @@ export interface FreezeBlocking {
 export interface HoldBlocking {
   readonly start: Frame;
   readonly hold: Frame;
-  /** Who is carried, by actor ID. */
-  readonly target: string;
 }
 
 /** Take rings from the actor's balance at a frame. */

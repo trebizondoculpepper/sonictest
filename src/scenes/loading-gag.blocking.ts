@@ -49,7 +49,7 @@ export const loadingGagBlocking: SceneBlocking = {
     // rear-facing pose yet, so it's captioned) and tinker at loading Rocky. Rocky cries "Help.",
     // slips free at 324 and bounces off to the right with his ground escape.
     "robotnik-reaches": { start: 198, hold: 18, cycle: "reach" },
-    "robotnik-picks-up-rocky": { start: 204, hold: 120, target: "seal" },
+    "robotnik-picks-up-rocky": { start: 204, hold: 120 },
     "robotnik-carries-rocky": {
       from: "right-spot",
       to: "robotnik-loading",

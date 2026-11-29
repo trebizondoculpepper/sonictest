@@ -81,12 +81,6 @@ const fieldChecks: Record<
     value === "left" || value === "right" ? undefined : 'must be "left" or "right"',
   placement: (value) =>
     value === "subtitle" || value === "above" ? undefined : 'must be "subtitle" or "above"',
-  actor: (value, { input }) =>
-    typeof value !== "string"
-      ? "must be an actor ID"
-      : input.actors.has(value)
-        ? undefined
-        : `names "${value}", who isn't in the cast`,
   count: (value) =>
     Number.isInteger(value) && (value as number) > 0 ? undefined : "must be a whole number ≥ 1",
 };
@@ -197,6 +191,23 @@ export function compileScene(input: CompileInput): CompileResult {
         ...at,
         message: `Beat "${beat.id}" needs ${beat.actor} to have ${required}, which it does not declare.`,
       });
+      continue;
+    }
+    // Everyone else the direction names must be in this scene's cast, with any capability the
+    // step needs from them.
+    const referenceProblems = Object.entries(beat.references).flatMap(([placeholder, id]) => {
+      const member = input.actors.get(id);
+      if (!member)
+        return [`Beat "${beat.id}" names ${placeholder} "${id}", who isn't in the cast.`];
+      const needs = beat.step.referenceRequires?.[placeholder];
+      return needs && !member.capabilities.has(needs)
+        ? [
+            `Beat "${beat.id}" needs ${placeholder} ${id} to have ${needs}, which it does not declare.`,
+          ]
+        : [];
+    });
+    if (referenceProblems.length > 0) {
+      for (const message of referenceProblems) diagnostics.push({ ...at, message });
       continue;
     }
 
@@ -379,7 +390,8 @@ const stepHandlers: Record<string, StepHandler> = {
       source,
       beat: beat.id,
       actor: beat.actor,
-      target: entry.target as string,
+      // Who is carried is the screenplay's to say; blocking only times it.
+      target: beat.references.target,
       start: entry.start as number,
       end: (entry.start as number) + (entry.hold as number),
     }),

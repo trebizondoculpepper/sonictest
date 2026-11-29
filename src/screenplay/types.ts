@@ -21,7 +21,7 @@ export interface CastMember {
 }
 
 /** The type of one blocking field, checked by the compiler (#13). */
-export type FieldType = "frame" | "mark" | "cycle" | "facing" | "placement" | "count" | "actor";
+export type FieldType = "frame" | "mark" | "cycle" | "facing" | "placement" | "count";
 
 /** The blocking a step needs: field name to type. Optional fields end with "?". */
 export type BlockingSchema = Readonly<Record<string, FieldType>>;
@@ -40,6 +40,8 @@ export interface StepDefinition {
   readonly blocking: BlockingSchema;
   /** A capability the actor's traits must offer for this step, such as "escape-movement". */
   readonly requires?: string;
+  /** Capabilities other cast references must offer, by placeholder name. */
+  readonly referenceRequires?: Readonly<Record<string, string>>;
 }
 
 /** One executable beat after parsing. */
