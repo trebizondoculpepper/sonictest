@@ -92,4 +92,30 @@ describe("screenplay parser", () => {
         ]),
     ).toThrow(/belongs to both/);
   });
+
+  it("never reads a following direction as dialogue", () => {
+    const { beats, diagnostics } = parse("**SONIC** {#line}\n\n[SONIC exits.] {#exit}\n");
+    expect(diagnostics).toEqual([
+      { file: "test.md", line: 1, message: 'Speaker "SONIC" has no line of dialogue.' },
+    ]);
+    expect(beats.map(({ id }) => id)).toEqual(["exit"]);
+  });
+
+  it("keeps a dialogue paragraph wrapped over several lines, verbatim", () => {
+    const { beats, prose } = parse(
+      "**SONIC** {#line}\n\nIt's a slogan\nabout running.\n\nProse.\n",
+    );
+    expect(beats[0].dialogue?.text).toBe("It's a slogan\nabout running.");
+    expect(prose.map(({ text }) => text)).toEqual(["Prose."]);
+  });
+
+  it("reports overlapping patterns as ambiguous even when only one actor name resolves", () => {
+    const steps = new StepRegistry(dialogue)
+      .register(entrance)
+      .register({ ...entrance, name: "doctor-entrance", pattern: "Doctor {actor} enters" });
+    const result = parseScreenplay("[Doctor Sonic enters.] {#x}", "test.md", steps, cast);
+    expect(result.diagnostics[0].message).toBe(
+      '"[Doctor Sonic enters.]" is ambiguous: it matches entrance, doctor-entrance.',
+    );
+  });
 });

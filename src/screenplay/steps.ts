@@ -49,19 +49,15 @@ export class StepRegistry {
     if (candidates.length === 0) {
       return { ok: false, message: `No step definition matches "[${direction}]".` };
     }
-    const resolved = candidates.flatMap(({ definition, name }) => {
-      const actor = cast.resolve(name);
-      return actor ? [{ definition, actor }] : [];
-    });
-    if (resolved.length === 0) {
-      const names = [...new Set(candidates.map(({ name }) => name))].join('", "');
-      return { ok: false, message: `Unknown actor "${names}" in "[${direction}]".` };
-    }
-    if (resolved.length > 1) {
-      const steps = resolved.map(({ definition }) => definition.name).join(", ");
+    // Ambiguity is decided by the patterns alone, so cast membership cannot hide a conflict.
+    if (candidates.length > 1) {
+      const steps = candidates.map(({ definition }) => definition.name).join(", ");
       return { ok: false, message: `"[${direction}]" is ambiguous: it matches ${steps}.` };
     }
-    return { ok: true, step: resolved[0].definition, actor: resolved[0].actor };
+    const [{ definition, name }] = candidates;
+    const actor = cast.resolve(name);
+    if (!actor) return { ok: false, message: `Unknown actor "${name}" in "[${direction}]".` };
+    return { ok: true, step: definition, actor };
   }
 }
 

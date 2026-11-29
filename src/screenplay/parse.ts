@@ -6,6 +6,12 @@ const DIRECTION = /^\[(.+)\]$/;
 const SPEAKER = /^\*\*(.+?)\*\*$/;
 const OFFSCREEN = /\s*\(O\.S\.\)\s*$/i;
 
+/** True for a bracketed direction or a bold speaker header, with or without an ID. */
+function isExecutable(source: string) {
+  const body = source.trim().replace(ID, "").trim();
+  return DIRECTION.test(body) || SPEAKER.test(body);
+}
+
 /**
  * Parse a formal screenplay (doc/screenplay-format.md). Bracketed directions and bold speaker
  * headers are executable beats; every other non-blank, non-heading line is prose. Parsing
@@ -62,27 +68,30 @@ export function parseScreenplay(
     const offscreen = OFFSCREEN.test(name);
     const speakerName = name.replace(OFFSCREEN, "");
     const actor = cast.resolve(speakerName);
-    // The dialogue is the next non-blank paragraph line.
+    // The dialogue is the next paragraph: consecutive non-blank lines that are neither a
+    // direction nor a speaker header, joined exactly as written.
     let next = index + 1;
     while (next < lines.length && lines[next].trim() === "") next += 1;
-    const spoken = lines[next];
-    const isParagraph =
-      spoken !== undefined &&
-      !DIRECTION.exec(spoken.trim()) &&
-      !SPEAKER.exec(spoken.trim().replace(ID, ""));
+    const paragraph: string[] = [];
+    let end = next;
+    while (end < lines.length && lines[end].trim() !== "" && !isExecutable(lines[end])) {
+      paragraph.push(lines[end]);
+      end += 1;
+    }
     if (!actor) report(line, `Unknown speaker "${speakerName}".`);
-    if (!isParagraph) report(line, `Speaker "${speakerName}" has no line of dialogue.`);
-    if (actor && isParagraph) {
+    if (paragraph.length === 0) report(line, `Speaker "${speakerName}" has no line of dialogue.`);
+    if (actor && paragraph.length > 0) {
       beats.push({
         id,
         line,
         source,
         step: steps.dialogue,
         actor,
-        dialogue: { text: spoken, offscreen },
+        dialogue: { text: paragraph.join("\n"), offscreen },
       });
-      index = next;
     }
+    // Consume the paragraph either way, so dialogue is never misread as prose.
+    if (paragraph.length > 0) index = end - 1;
   }
 
   return { file, beats, prose, diagnostics };
