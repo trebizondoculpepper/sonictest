@@ -16,6 +16,7 @@ A formal screenplay is a Markdown file under `doc/scripts/`.
   - `[ACTOR freezes.]`
   - `[ACTOR turns.]`: turns the actor where they stand to face a mark; blocking gives `at` and `toward`.
   - `[ACTOR holds.]`: the actor carries another at its Hold trait's hand anchor; blocking gives `start`, `hold` and the carried actor as `target`.
+  - `[ACTOR releases.]`: drops a burst of a prop (such as rings) from wherever the actor is; blocking gives `at`. The actor's Releases trait names the prop, and the prop's Scatter trait flies the copies.
 - **Dialogue.** A bold speaker header followed by its ID, then one ordinary paragraph of dialogue, kept verbatim. A paragraph may wrap over several lines; it ends at a blank line, heading, direction or speaker header, and its lines are joined with a newline:
 
   ```markdown

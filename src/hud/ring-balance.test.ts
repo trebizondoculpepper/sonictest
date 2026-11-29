@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { compileSceneOne } from "../dev-four/scene-one";
+import { compileRehearsalScene } from "../dev-four/rehearsal-scene";
+import { compileSceneOne, sceneOne } from "../dev-four/scene-one";
 import { actorBehaviours } from "../objects/actors";
 import { evaluateScene, sceneLength } from "../performance/evaluate";
 import type { DeductCue } from "../screenplay/cues";
@@ -62,5 +63,54 @@ describe("Sonic's ring balance", () => {
     session.seek(100);
     expect(session.frame).toBe(100);
     expect(session.state().balances.get("sonic")).toBe(33);
+  });
+
+  it("drops a burst of rings from where Sonic stands on each fine's frame, gone after four seconds", () => {
+    const state = (frame: number) => evaluateScene(cues, openings, frame, owned.behaviours);
+    for (const [drop, fine] of [
+      ["sonic-hands-rings", "sonic-pays-first-fine"],
+      ["sonic-drops-second-fine", "sonic-pays-second-fine"],
+    ]) {
+      const at = beats[fine].at;
+      expect(beats[drop].at).toBe(at);
+      const release = cues.find(({ beat }) => beat === drop);
+      expect(release).toMatchObject({
+        type: "scatter",
+        actor: "ring",
+        emitter: "sonic",
+        start: at,
+      });
+      expect(release).toMatchObject({ release: state(at).actors.get("sonic")!.position });
+      const rings = (frame: number) =>
+        state(frame).effects.filter(({ object }) => object === "ring");
+      expect(rings(at - 1)).toEqual([]);
+      expect(rings(at + 1).length).toBeGreaterThan(0);
+      // They bounce and despawn after four seconds; nobody collects them.
+      expect(rings(at + 4 * 24)).toEqual([]);
+    }
+  });
+
+  it("gives the same rings when scrubbed as when played", () => {
+    const at = beats["sonic-pays-first-fine"].at;
+    const session = new PerformanceSession(cues, openings, "wide", owned.behaviours);
+    session.seek(at - 3);
+    session.run("toggle-play");
+    session.advance(0.5);
+    expect(session.state()).toEqual(evaluateScene(cues, openings, session.frame, owned.behaviours));
+  });
+
+  it("takes the released prop from Sonic's Releases trait, and reports a prop without Scatter", () => {
+    const withoutRingArt = compileRehearsalScene({
+      ...sceneOne,
+      cast: sceneOneCast.map((member) =>
+        member.id === "ring"
+          ? { ...member, traits: member.traits.filter(({ trait }) => trait !== "scatter") }
+          : member,
+      ),
+    }).result;
+    if (withoutRingArt.ok) throw new Error("a release of a prop without Scatter must not compile");
+    expect(withoutRingArt.diagnostics.map(({ message }) => message).join("\n")).toMatch(
+      /sonic releases "ring", which isn't in the cast with a Scatter trait/,
+    );
   });
 });

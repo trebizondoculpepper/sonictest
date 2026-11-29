@@ -23,8 +23,9 @@ export function actorCapabilities(
       const instance = new ObjectInstance(definition, registry);
       const cycles = new Set(instance.actions().map(({ name }) => name));
       const capabilities = instance.capabilityNames();
+      const releases = instance.capability<Releases>(RELEASES)?.prop;
       instance.dispose();
-      return [definition.id, { cycles, capabilities }];
+      return [definition.id, { cycles, capabilities, ...(releases ? { releases } : {}) }];
     }),
   );
 }
