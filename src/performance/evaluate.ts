@@ -84,6 +84,16 @@ interface PoseRule {
   readonly holdsDecidedPose?: boolean;
   /** Apply the cue at its frame. */
   readonly begin: (cue: Cue, state: PoseState) => void;
+  /**
+   * For a cue that plays over whatever the blocking is doing (a gesture), the pose it shows at a
+   * frame while active, or undefined once it has finished. Such cues don't interrupt the cues
+   * around them: a move keeps moving and still arrives underneath a gesture.
+   */
+  readonly overlay?: (
+    cue: Cue,
+    frame: Frame,
+    behaviours: ActorBehaviours,
+  ) => { cycle: string; since: Frame } | undefined;
   /** Apply anything that happens later in the cue (such as arriving), up to a frame. */
   readonly settle?: (
     cue: Cue,
@@ -138,11 +148,7 @@ const poseRules: ReadonlyMap<Cue["type"], PoseRule> = new Map<Cue["type"], PoseR
     {
       at: (cue) => (cue as GestureCue).start,
       begin: () => {},
-      settle: (cue, state, frame, rest, { gesture }) => {
-        if (!gesture) return;
-        Object.assign(state, gesture.sample(cue as GestureCue, frame, rest));
-        state.heldTick = undefined;
-      },
+      overlay: (cue, frame, { gesture }) => gesture?.sample(cue as GestureCue, frame),
     },
   ],
   [
@@ -172,13 +178,15 @@ export function actorPoseAt(
     heldTick: undefined,
     facing: opening.facing,
   };
-  const events = cues
+  const started = cues
     .flatMap((cue) => {
       const rule = poseRules.get(cue.type);
       return cue.actor === actor && rule ? [{ cue, rule, at: rule.at(cue) }] : [];
     })
     .filter(({ at }) => at <= frame)
     .sort((a, b) => a.at - b.at);
+  const events = started.filter(({ rule }) => !rule.overlay);
+  const overlays = started.filter(({ rule }) => rule.overlay);
   // A cue that decides the whole pose (an escape) is evaluated up to the next cue, which then
   // either holds that pose (a freeze) or takes over from the usual state.
   let decided: ActorPose | null | undefined;
@@ -195,6 +203,19 @@ export function actorPoseAt(
     rule.settle?.(cue, state, until, opening.cycle, behaviours);
   });
   if (decided !== undefined) return decided ?? undefined;
+  // The latest active overlay shows its pose, unless a held pose (a freeze) began after it.
+  const lastHold = Math.max(
+    -Infinity,
+    ...events.filter(({ rule }) => rule.holdsDecidedPose).map(({ at }) => at),
+  );
+  for (const { cue, rule, at } of overlays.toReversed()) {
+    if (at < lastHold) break;
+    const shown = rule.overlay!(cue, frame, behaviours);
+    if (!shown) continue;
+    Object.assign(state, shown);
+    state.heldTick = undefined;
+    break;
+  }
   const position = positionAt(cues, actor, frame, opening.position, behaviours);
   if (!position) return undefined;
   return { position, facing: state.facing, cycle: state.cycle, tick: ticksAt(state, frame) };

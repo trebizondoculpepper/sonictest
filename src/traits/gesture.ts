@@ -5,18 +5,21 @@ import type { TraitDefinition } from "./host";
 export const GESTURE = "gesture";
 
 export interface GesturePlayer {
-  sample(cue: GestureCue, frame: Frame, openingCycle: string): { cycle: string; since: Frame };
+  /** The gesture's pose while it plays, or undefined once it has ended. */
+  sample(cue: GestureCue, frame: Frame): { cycle: string; since: Frame } | undefined;
 }
 
-/** Plays a timed gesture and returns to the actor's configured rest cycle. */
-export const gesture: TraitDefinition<{ restCycle?: string }> = {
+/**
+ * Plays a timed gesture over whatever the actor's blocking is doing. When it ends, the actor
+ * shows their blocking pose again: resting where they stand, or still moving if a move is under
+ * way.
+ */
+export const gesture: TraitDefinition<Record<string, never>> = {
   type: GESTURE,
-  mount({ restCycle }) {
+  mount() {
     const player: GesturePlayer = {
-      sample: (cue, frame, openingCycle) =>
-        frame < cue.end
-          ? { cycle: cue.cycle, since: cue.start }
-          : { cycle: restCycle ?? openingCycle, since: cue.end },
+      sample: (cue, frame) =>
+        frame >= cue.start && frame < cue.end ? { cycle: cue.cycle, since: cue.start } : undefined,
     };
     return { capabilities: { [GESTURE]: player } };
   },
