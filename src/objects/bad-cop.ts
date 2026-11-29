@@ -60,6 +60,7 @@ export const badCop: ObjectDefinition = {
       trait: "animation-clips",
       settings: { ...(hasBadCopPack ? { sheet: badCopSheet } : {}), clips: badCopClips },
     },
+    { trait: "turn", settings: {} },
     { trait: "screenplay-names", settings: { names: ["Police Officer", "Officer"] } },
   ],
 };
