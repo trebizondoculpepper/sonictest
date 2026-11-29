@@ -59,7 +59,7 @@ function mount(manifest: RecordingManifest = inspectionRecordings, audio = new F
       traits: [{ trait: "dialogue-audio", settings: { driftSeconds: 0.1 } }],
     },
     new TraitRegistry<DialogueAudioContext>().register(dialogueAudio),
-    { session, recordings: binding.takes, audio },
+    { session, takes: binding.takes, audio },
   );
   /** Play for `seconds`, moving the audio clock with the playhead. */
   const play = (seconds: number) => {

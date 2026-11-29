@@ -82,7 +82,7 @@ export function mountPerformance(root: HTMLElement) {
     root,
     session,
     set: greenHillDay,
-    recordings: recordings.takes,
+    takes: recordings.takes,
     audio,
   });
   session.seek(0);
