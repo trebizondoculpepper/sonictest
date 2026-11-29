@@ -153,7 +153,10 @@ describe("typed screenplay instructions", () => {
       defaultSteps(),
       cast,
     );
-    expect(diagnostics).toEqual([]);
+    // Only the directions waiting on a step definition, which blocking marks pending.
+    expect(diagnostics.map(({ beat, code }) => [beat, code])).toEqual([
+      ["robotnik-turns-away", "unmatched"],
+    ]);
     const loading = instructions.find(({ beat }) => beat === "robotnik-loads-rocky");
     expect(loading).toEqual({
       beat: "robotnik-loads-rocky",

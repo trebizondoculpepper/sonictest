@@ -30,7 +30,7 @@ Robotnik picks Rocky up and carries him.
 
 Robotnik carries Rocky right, to the front of the Caterkiller.
 
-[ROBOTNIK gestures.] {#robotnik-turns-away}
+[ROBOTNIK turns his back to the camera.] {#robotnik-turns-away}
 
 Robotnik turns away from the camera.
 

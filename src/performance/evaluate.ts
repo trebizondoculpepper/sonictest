@@ -386,11 +386,11 @@ const timingRules: ReadonlyMap<Cue["type"], TimingRule> = new Map<Cue["type"], T
     {
       span: (cue) => [(cue as PlaceholderCue).start, (cue as PlaceholderCue).end],
       caption: (cue) => {
-        const { kind, description, actor } = cue as PlaceholderCue;
+        const { kind, caption, actor } = cue as PlaceholderCue;
         return {
           speaker: placeholderLabels[kind],
           offscreen: false,
-          text: description,
+          text: caption,
           actor: actor ?? "",
           placement: "subtitle",
         };

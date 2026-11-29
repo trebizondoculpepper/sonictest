@@ -67,7 +67,10 @@ describe("rehearsal compile", () => {
         beat: "v-sign",
         start: 24,
         end: 48,
+        // The caption says what the screenplay says happens; the reason is kept apart.
+        action: "SONIC throws a V-sign.",
         description: "Sonic's V-sign gesture",
+        caption: "SONIC throws a V-sign.",
       },
     ]);
   });
