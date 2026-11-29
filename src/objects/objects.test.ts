@@ -1,15 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { sampleClip, TICKS_PER_SECOND } from "../animation/clip";
 import { PreviewSession } from "../preview/session";
-import { fallingWaterStrip } from "../sprites/falling-water";
-import { animationClips } from "../traits/animation-clips";
-import { TraitRegistry } from "../traits/host";
-import { falls } from "../waterfall";
+import { fallingWaterStrip, waterCycleSteps } from "../traits/falling-water-preview";
 import { objectDefinitions } from ".";
+import { castFromDefinitions } from "./cast";
 import { robotnikClips } from "./robotnik";
+import { objectTraitRegistry } from "./traits";
 
-const session = () =>
-  new PreviewSession(objectDefinitions, new TraitRegistry().register(animationClips()));
+const session = () => new PreviewSession(objectDefinitions, objectTraitRegistry());
 
 describe("Dev One objects", () => {
   it("offers Sonic, Robotnik and the waterfall, each with its configured actions", () => {
@@ -53,37 +51,52 @@ describe("Dev One objects", () => {
 });
 
 describe("falling water strip", () => {
-  const { left, width, height } = falls[0];
-  // Synthetic sheets: each pixel's red channel encodes its row, green its column.
-  const sheet = (rows: number) => {
-    const w = left + width;
-    const data = new Uint8ClampedArray(w * rows * 4);
-    for (let y = 0; y < rows; y += 1)
-      for (let x = 0; x < w; x += 1) data.set([y % 256, x % 256, 7, 255], (y * w + x) * 4);
-    return { width: w, height: rows, data };
+  const width = 6;
+  const height = 10;
+  // A synthetic crop: red holds the row, green the column.
+  const data = new Uint8ClampedArray(width * height * 4);
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++) data.set([y, x, 7, 255], (y * width + x) * 4);
+  const settings = {
+    regions: [{ left: 0, top: 0, width, height: 8 }],
+    pixelsPerStep: 2,
+    stepsPerSecond: 12,
   };
-  const strip = fallingWaterStrip(sheet(400), sheet(260));
-  const frames = height / 2;
-  const at = (frame: number, x: number, y: number) =>
-    Array.from(
-      strip.data.subarray(
-        (y * strip.width + frame * width + x) * 4,
-        (y * strip.width + frame * width + x) * 4 + 4,
-      ),
-    );
+  const strip = fallingWaterStrip({ width, height, data }, settings);
+  const frames = waterCycleSteps(settings);
+  const at = (frame: number, x: number, y: number) => {
+    const offset = (y * strip.width + frame * width + x) * 4;
+    return Array.from(strip.data.subarray(offset, offset + 4));
+  };
 
   it("has one frame per scroll step until the pattern repeats", () => {
+    expect(frames).toBe(4);
     expect(strip.width).toBe(width * frames);
-    expect(strip.height).toBe(height + 12);
+    expect(strip.height).toBe(height);
   });
 
-  it("scrolls the alternating columns and leaves the gaps and foam still", () => {
+  it("scrolls the alternating columns and leaves the gaps and rows below still", () => {
     expect(at(1, 0, 2)).toEqual(at(0, 0, 0));
     expect(at(1, 1, 2)).toEqual(at(0, 1, 2));
-    expect(at(5, 0, height + 3)).toEqual(at(0, 0, height + 3));
+    expect(at(3, 0, 9)).toEqual(at(0, 0, 9));
   });
 
   it("joins the loop seam: one more step returns to the first frame", () => {
     expect(at(frames - 1, 0, 0)).toEqual(at(0, 0, 2));
+  });
+
+  it("uses the regions and speed configured on the prop", () => {
+    expect(
+      waterCycleSteps({ ...settings, regions: [{ left: 0, top: 0, width: 2, height: 6 }] }),
+    ).toBe(3);
+  });
+});
+
+describe("cast", () => {
+  it("names Sonic and Robotnik through their screenplay-names traits", () => {
+    expect(castFromDefinitions(objectDefinitions)).toEqual([
+      { id: "sonic", names: ["Sonic"] },
+      { id: "robotnik", names: ["Robotnik", "Dr. Robotnik", "Eggman"] },
+    ]);
   });
 });

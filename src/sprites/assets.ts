@@ -1,8 +1,5 @@
 import robotnikSheet from "../assets/dr-eggman-classic-expanded.png";
-import landscapeUrl from "../assets/green-hill/mountains-and-water.png";
-import clifftopsUrl from "../assets/green-hill/clifftops.png";
 import modgenSonic from "../assets/modgen-sonic.png";
-import { fallingWaterStrip } from "./falling-water";
 import type { Pixels } from "./isolate";
 
 /** Decode an image file into pixels. */
@@ -20,12 +17,8 @@ async function imagePixels(url: string): Promise<Pixels> {
 
 const image = (url: string) => () => imagePixels(url);
 
-/** Sprite sheets by the asset key that object settings use: image files or generated strips. */
+/** Sprite sheets by the asset key that object settings use. */
 export const sheetSources: ReadonlyMap<string, () => Promise<Pixels>> = new Map([
   ["modgen-sonic", image(modgenSonic)],
   ["robotnik-classic", image(robotnikSheet)],
-  [
-    "green-hill-waterfall",
-    async () => fallingWaterStrip(await imagePixels(landscapeUrl), await imagePixels(clifftopsUrl)),
-  ],
 ]);

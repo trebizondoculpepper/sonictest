@@ -18,11 +18,12 @@ export class FrameTextures {
     return this.#textures.get(FrameTextures.key(sheet, rect));
   }
 
-  async load(sheet: SheetSettings, rect: SheetRect) {
+  /** Load a frame. `loadSheet` supplies pixels for a generated sheet. */
+  async load(sheet: SheetSettings, rect: SheetRect, loadSheet?: () => Promise<Pixels>) {
     const cacheKey = FrameTextures.key(sheet, rect);
     const cached = this.#textures.get(cacheKey);
     if (cached) return cached;
-    const pixels = await this.#sheet(sheet.asset);
+    const pixels = await this.#sheet(sheet.asset, loadSheet);
     const key = sheet.backgroundPixel;
     const at = key ? (key[1] * pixels.width + key[0]) * 4 : -1;
     const background = key
@@ -43,10 +44,10 @@ export class FrameTextures {
     return texture;
   }
 
-  #sheet(asset: string) {
+  #sheet(asset: string, loadSheet?: () => Promise<Pixels>) {
     let loading = this.#sheets.get(asset);
     if (!loading) {
-      const source = sheetSources.get(asset);
+      const source = loadSheet ?? sheetSources.get(asset);
       if (!source) throw new Error(`Unknown sprite sheet "${asset}".`);
       loading = source();
       this.#sheets.set(asset, loading);

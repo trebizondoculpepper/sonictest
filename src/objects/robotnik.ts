@@ -41,5 +41,8 @@ export const robotnikClips: readonly Clip[] = [
 export const robotnik: ObjectDefinition = {
   id: "robotnik",
   label: "Robotnik",
-  traits: [{ trait: "animation-clips", settings: { sheet: robotnikSheet, clips: robotnikClips } }],
+  traits: [
+    { trait: "animation-clips", settings: { sheet: robotnikSheet, clips: robotnikClips } },
+    { trait: "screenplay-names", settings: { names: ["Robotnik", "Dr. Robotnik", "Eggman"] } },
+  ],
 };

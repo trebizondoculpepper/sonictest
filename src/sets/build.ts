@@ -85,6 +85,13 @@ const builders: ReadonlyMap<string, PlaneBuilder> = new Map<string, PlaneBuilder
   ],
 ]);
 
+/** Assemble a plane texture with a registered builder, for rooms that preview set pieces. */
+export async function assemblePlane(name: string) {
+  const builder = builders.get(name);
+  if (!builder) throw new Error(`Unknown plane builder "${name}".`);
+  return builder();
+}
+
 /**
  * Build a set's scenery planes into a scene by mounting each plane's traits over its
  * assembled texture. Returns the scene-clock update and a dispose that frees every plane.
