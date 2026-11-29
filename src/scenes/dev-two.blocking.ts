@@ -51,8 +51,10 @@ export interface RehearsalProp {
   /** The pose it holds while standing. */
   readonly cycle: string;
   readonly facing?: Facing;
-  /** An action it plays in place, holding the action's last frame afterwards. */
-  readonly action?: { readonly move: string; readonly cycle: string; readonly frames: Frame };
+  /** How long its In-Place Action trait's action plays, when it has one. */
+  readonly actionFrames?: Frame;
+  /** Set when its artwork is a supplied asset: a checkout without it skips the prop. */
+  readonly localArt?: boolean;
 }
 
 /** Dev Two: entrances and exits for the cast. A fourth actor is one more entry. */
@@ -104,13 +106,14 @@ export const devTwoBlocking: RehearsalBlocking = {
   ],
   escapeRelease: "centre",
   // The goal signpost stands where it does in Scene One, showing Eggman, and spins to Sonic's
-  // V-sign in place: the spin's turns take about 39 frames, then it holds the V-sign.
+  // V-sign in place (its In-Place Action): the turns take about 39 frames, then it holds.
   props: [
     {
       actor: "signpost",
       mark: "signpost-spot",
       cycle: "eggman",
-      action: { move: "spin", cycle: "spin", frames: 45 },
+      actionFrames: 45,
+      localArt: true,
     },
   ],
 };

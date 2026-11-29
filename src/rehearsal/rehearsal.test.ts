@@ -355,9 +355,9 @@ describe("Dev Two rehearsal", () => {
       position: spot,
       cycle: "eggman",
     });
-    expect(rehearsal.canStart("signpost", "spin")).toBe(true);
-    rehearsal.run("spin:signpost");
-    expect(rehearsal.canStart("signpost", "spin")).toBe(false);
+    expect(rehearsal.canStart("signpost", "act")).toBe(true);
+    rehearsal.run("act:signpost");
+    expect(rehearsal.canStart("signpost", "act")).toBe(false);
     frames(rehearsal, 20);
     expect(rehearsal.state().actors.get("signpost")).toMatchObject({
       position: spot,
@@ -370,14 +370,14 @@ describe("Dev Two rehearsal", () => {
     expect(held.cycle).toBe("spin");
     const clip = signpostClips.find(({ name }) => name === "spin")!;
     expect(sampleClip(clip, held.tick, TICKS_PER_SECOND).index).toBe(clip.frames.length - 1);
-    expect(rehearsal.canStart("signpost", "spin")).toBe(true);
+    expect(rehearsal.canStart("signpost", "act")).toBe(true);
   });
 
   it("shows the same signpost when the spin is stepped or jumped, and again after a restart", () => {
     if (!commonObjectsUrl) return;
     const stepped = session();
     const jumped = session();
-    for (const rehearsal of [stepped, jumped]) rehearsal.run("spin:signpost");
+    for (const rehearsal of [stepped, jumped]) rehearsal.run("act:signpost");
     frames(stepped, 30);
     jumped.advance(30 / 24);
     expect(jumped.state()).toEqual(stepped.state());
@@ -386,5 +386,27 @@ describe("Dev Two rehearsal", () => {
     expect(jumped.state()).toEqual(stepped.state());
     // A fresh room starts on Eggman again.
     expect(session().state().actors.get("signpost")?.cycle).toBe("eggman");
+  });
+
+  it("takes the signpost's action and its label from its In-Place Action trait", () => {
+    if (!commonObjectsUrl) return;
+    const result = compile(devTwoBlocking);
+    const signpost = result.ok ? result.moves.get("signpost") : undefined;
+    expect(signpost && [...signpost.moves.keys()]).toEqual(["act"]);
+    expect(signpost?.labels?.get("act")).toBe("Spin");
+  });
+
+  it("reports a misspelled prop, and action timing for a prop without the trait", () => {
+    const withProps = (props: RehearsalBlocking["props"]) => compile({ ...devTwoBlocking, props });
+    const misspelled = withProps([{ actor: "sign-post", mark: "centre", cycle: "eggman" }]);
+    expect(misspelled.ok ? [] : misspelled.diagnostics.map(({ message }) => message)).toEqual([
+      'Unknown prop "sign-post".',
+    ]);
+    const untrained = withProps([
+      { actor: "caterkiller", mark: "centre", cycle: "compact", actionFrames: 24 },
+    ]);
+    expect(untrained.ok ? [] : untrained.diagnostics.map(({ message }) => message)).toEqual([
+      "caterkiller has actionFrames in blocking but no In-Place Action trait.",
+    ]);
   });
 });

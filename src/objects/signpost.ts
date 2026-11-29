@@ -64,6 +64,8 @@ export const signpost: ObjectDefinition = {
     { trait: "animation-clips", settings: { sheet: commonObjectsSheet, clips: signpostClips } },
     // Scenes cue the spin as a gesture.
     { trait: "gesture", settings: {} },
+    // Rehearsal rooms offer the spin as an action it plays in place.
+    { trait: "in-place-action", settings: { cycle: "spin", label: "Spin" } },
     { trait: "screenplay-names", settings: { names: ["Signpost", "Goal post", "Sign"] } },
   ],
 };

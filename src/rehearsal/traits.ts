@@ -28,7 +28,7 @@ export const moveControls: TraitDefinition<
     host.replaceChildren(
       ...[...session.moves]
         .filter(([, { moves: available }]) => moves.some(({ move }) => available.has(move)))
-        .map(([actor, { label, moves: available }]) => {
+        .map(([actor, { label, moves: available, labels }]) => {
           const row = document.createElement("section");
           row.setAttribute("aria-label", label);
           const name = document.createElement("strong");
@@ -37,7 +37,7 @@ export const moveControls: TraitDefinition<
           // One button per configured move this actor has.
           for (const { move, label: text } of moves.filter(({ move }) => available.has(move))) {
             const button = document.createElement("button");
-            button.textContent = text;
+            button.textContent = labels?.get(move) ?? text;
             stops.push(listen(button, "click", () => board.get(`${move}:${actor}`)?.run()));
             buttons.push({ button, actor, move });
             row.append(button);

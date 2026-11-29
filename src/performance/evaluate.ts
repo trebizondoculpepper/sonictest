@@ -1,3 +1,4 @@
+import type { InPlaceAction } from "../traits/in-place-action";
 import { TICKS_PER_SECOND } from "../animation/clip";
 import { TIMELINE_FPS, type Facing, type Frame } from "../blocking/types";
 import type { MarkPosition } from "../sets/marks";
@@ -118,6 +119,8 @@ export interface ActorBehaviours {
   readonly releases?: Releases;
   readonly escape?: EscapeTrajectory;
   readonly escapePose?: EscapeAnimator;
+  /** For an object that can play an action where it stands, such as the signpost's spin. */
+  readonly inPlaceAction?: InPlaceAction;
   /** For an object that spins as it is released. */
   readonly tumble?: Tumbler;
 }

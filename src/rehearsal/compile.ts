@@ -27,6 +27,8 @@ export interface ActorMoves {
   readonly opening?: OpeningPose;
   /** The controller phase the actor starts in, when it isn't the room's usual one. */
   readonly phase?: string;
+  /** Control labels the actor's own traits give its moves, overriding the room's. */
+  readonly labels?: ReadonlyMap<string, string>;
 }
 
 export type RehearsalCompile =
@@ -169,13 +171,20 @@ export function compileRehearsal(
     }
   }
 
-  // Props: placed on their mark from the start. A prop's action plays in place as a gesture,
-  // with a freeze on its last frame so the final pose holds; it needs the Gesture trait.
+  // Props: placed on their mark from the start. A prop whose In-Place Action trait declares an
+  // action gets an "act" move: the action plays as a gesture, with a freeze on its last frame so
+  // the final pose holds. Blocking supplies the mark and how long the action lasts.
   const placedSet = { ...set, marks: { ...set.marks, ...blocking.marks } };
   for (const prop of blocking.props ?? []) {
     const name = members.find(({ id }) => id === prop.actor)?.names[0];
-    if (!name) continue; // Supplied artwork may be missing from this checkout.
     const file = `${BLOCKING_FILE}#${prop.actor}`;
+    if (!name) {
+      // Supplied artwork may be missing from this checkout; any other unknown prop is an error.
+      if (!prop.localArt) {
+        diagnostics.push({ file, line: 1, message: `Unknown prop "${prop.actor}".` });
+      }
+      continue;
+    }
     if (!Object.hasOwn(placedSet.marks, prop.mark)) {
       diagnostics.push({
         file,
@@ -194,23 +203,43 @@ export function compileRehearsal(
       facing: prop.facing ?? ("right" as const),
     };
     const moveList: [string, Move][] = [];
-    if (prop.action) {
-      const { move, cycle, frames } = prop.action;
-      const play = compileOne(prop.actor, name, file, "gestures", `${move}-plays`, opening, {
+    const labels = new Map<string, string>();
+    const action = behaviours.get(prop.actor)?.inPlaceAction;
+    if (action && prop.actionFrames === undefined) {
+      diagnostics.push({
+        file,
+        line: 1,
+        message: `${prop.actor} has an In-Place Action but no actionFrames in blocking.`,
+      });
+      continue;
+    }
+    if (!action && prop.actionFrames !== undefined) {
+      diagnostics.push({
+        file,
+        line: 1,
+        message: `${prop.actor} has actionFrames in blocking but no In-Place Action trait.`,
+      });
+      continue;
+    }
+    if (action && prop.actionFrames !== undefined) {
+      const frames = prop.actionFrames;
+      const play = compileOne(prop.actor, name, file, "gestures", "act-plays", opening, {
         start: 0,
         hold: frames,
-        cycle,
+        cycle: action.cycle,
       });
-      const hold = compileOne(prop.actor, name, file, "freezes", `${move}-holds`, opening, {
+      const hold = compileOne(prop.actor, name, file, "freezes", "act-holds", opening, {
         at: frames - 1,
       });
       if (!play || !hold) continue;
-      moveList.push([move, [play, hold]]);
+      moveList.push(["act", [play, hold]]);
+      labels.set("act", action.label);
     }
     moves.set(prop.actor, {
       label: name,
       mark: prop.mark,
       moves: new Map(moveList),
+      labels,
       opening: {
         position: resolveMark(placedSet, prop.mark),
         cycle: opening.cycle,
