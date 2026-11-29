@@ -1,10 +1,8 @@
+import type { Clip } from "../animation/clip";
 import type { TraitDefinition } from "./host";
 
-/** One named clip an object can audition. Frame data arrives with the sprite catalogue. */
-export interface ClipSettings {
-  readonly name: string;
-  readonly label: string;
-}
+/** One named clip an object can audition. Full frame data is optional for props without a sheet. */
+export type ClipSettings = Pick<Clip, "name" | "label"> & Partial<Clip>;
 
 export interface AnimationClipsSettings {
   readonly clips: readonly ClipSettings[];
