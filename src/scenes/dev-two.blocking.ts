@@ -17,6 +17,8 @@ export interface RehearsalActor {
   readonly localArt?: boolean;
   /** Facing to hold on arrival onstage, when it should differ from the travel direction. */
   readonly arrivalFacing?: Facing;
+  /** The clip to hold while standing, when it isn't "idle" (such as Caterkiller's compact pose). */
+  readonly restCycle?: string;
 }
 
 export interface RehearsalBlocking {
@@ -58,6 +60,15 @@ export const devTwoBlocking: RehearsalBlocking = {
       cycle: "walk",
       walkFrames: 54,
       arrivalFacing: "left",
+    },
+    // Caterkiller crawls in behind Robotnik's spot, to check spacing for the Rocky cameo (#47).
+    {
+      actor: "caterkiller",
+      entrance: "stage-right",
+      mark: "far-right-spot",
+      cycle: "crawl",
+      walkFrames: 72,
+      restCycle: "compact",
     },
     // Mario shares Sonic's Left Spot, so only one of them can be on at a time.
     {

@@ -53,5 +53,7 @@ export const greenHillDay: SetDefinition = {
     "left-spot": 35,
     centre: 50,
     "right-spot": 65,
+    // Just behind the Right Spot, for a cameo beside whoever stands there.
+    "far-right-spot": 75,
   },
 };
