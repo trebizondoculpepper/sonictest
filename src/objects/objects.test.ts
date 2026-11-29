@@ -217,14 +217,30 @@ describe("Animal Friends (local sheet)", async () => {
   const animals = await import("./animals");
 
   it("lists the rabbit, squirrel and mouse stand-in only when the sheet is present", () => {
-    for (const animal of [animals.rabbit, animals.squirrel, animals.mouseStandIn]) {
+    for (const animal of [
+      animals.rabbit,
+      animals.squirrel,
+      animals.mouseStandIn,
+      animals.bird,
+      animals.chicken,
+      animals.penguin,
+      animals.seal,
+    ]) {
       expect(objectDefinitions.includes(animal)).toBe(Boolean(animalsSheetUrl));
       expect(publicObjectDefinitions.includes(animal)).toBe(false);
     }
   });
 
   it("gives each a held freed pose and a two-frame movement loop", () => {
-    for (const clips of [animals.rabbitClips, animals.squirrelClips, animals.mouseStandInClips]) {
+    for (const clips of [
+      animals.rabbitClips,
+      animals.squirrelClips,
+      animals.mouseStandInClips,
+      animals.birdClips,
+      animals.chickenClips,
+      animals.penguinClips,
+      animals.sealClips,
+    ]) {
       expect(clips.map(({ loop, frames }) => [loop, frames.length])).toEqual([
         [false, 1],
         [true, 2],

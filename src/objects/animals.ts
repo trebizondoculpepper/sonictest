@@ -5,8 +5,9 @@ import type { ObjectDefinition } from "../traits/host";
 // Animal Friends from the original Mega Drive sheet (see src/sprites/animals-sheet.ts). Each
 // animal has three cells in the sheet's "Sprites" column: a front-facing freed pose, then two
 // side-on movement frames facing right. Cells are dark green and keyed out; each frame sets its
-// ground row to the bottom of its drawing. The sheet has no mouse, so Picky the pig, which
-// scampers on four legs, stands in for the director to review.
+// ground row to the bottom of its drawing (the bird's flight frames share one so the wings flap).
+// The sheet has no mouse, so Picky the pig, which scampers on four legs, stands in for the
+// director to review.
 
 export const animalsSheet: SheetSettings = {
   asset: "animals",
@@ -77,6 +78,38 @@ export const mouseStandInClips = animalClips(
   "Scamper",
 );
 
+/** Flicky the bluebird: perched pose, then a two-frame flight sharing one anchor so the wings flap. */
+export const birdClips = animalClips(
+  frame(142, 253, 16, 24, 277, 60),
+  [frame(166, 257, 16, 16, 273, 6), frame(190, 257, 16, 16, 273, 6)],
+  "fly",
+  "Fly",
+);
+
+/** Cucky the chicken: freed pose, then a two-frame flapping run. */
+export const chickenClips = animalClips(
+  frame(142, 297, 16, 24, 321, 60),
+  [frame(166, 301, 16, 16, 317, 6), frame(190, 301, 16, 16, 317, 6)],
+  "run",
+  "Run",
+);
+
+/** Pecky the penguin: freed pose, then a two-frame waddle. */
+export const penguinClips = animalClips(
+  frame(138, 429, 16, 24, 453, 60),
+  [frame(162, 429, 16, 24, 453, 8), frame(186, 429, 16, 24, 453, 8)],
+  "waddle",
+  "Waddle",
+);
+
+/** Rocky the seal: freed pose, then a two-frame hop. */
+export const sealClips = animalClips(
+  frame(141, 473, 16, 24, 497, 60),
+  [frame(165, 477, 16, 16, 493, 8), frame(189, 477, 16, 16, 493, 8)],
+  "hop",
+  "Hop",
+);
+
 const animal = (id: string, label: string, clips: readonly Clip[]): ObjectDefinition => ({
   id,
   label,
@@ -85,6 +118,10 @@ const animal = (id: string, label: string, clips: readonly Clip[]): ObjectDefini
 
 export const rabbit = animal("rabbit", "Rabbit: Pocky (local)", rabbitClips);
 export const squirrel = animal("squirrel", "Squirrel: Ricky (local)", squirrelClips);
+export const bird = animal("bird", "Bluebird: Flicky (local)", birdClips);
+export const chicken = animal("chicken", "Chicken: Cucky (local)", chickenClips);
+export const penguin = animal("penguin", "Penguin: Pecky (local)", penguinClips);
+export const seal = animal("seal", "Seal: Rocky (local)", sealClips);
 export const mouseStandIn = animal(
   "mouse-stand-in",
   "Mouse stand-in: Picky the pig (local)",
