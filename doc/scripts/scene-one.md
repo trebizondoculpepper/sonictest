@@ -228,6 +228,7 @@ Sonic groans and hands over thirty-two rings.
 
 Robotnik pockets the rings.
 
+[ROBOTNIK turns.] {#robotnik-turns-to-rocky}
 [POLICE OFFICER turns.] {#officer-turns-to-robotnik-come-here}
 **ROBOTNIK** {#robotnik-come-here}
 

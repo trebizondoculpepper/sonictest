@@ -307,6 +307,8 @@ export const sceneOneBlocking: SceneBlocking = {
         "Robotnik pockets the rings. Tinkering stands in; needs a small front-facing pocketing pose (hand to coat pocket), or rings moving into his hand.",
       standInHold: 24,
     }, // line 173
+    // "Come here little one-" is called after Rocky: Robotnik turns toward where he fled.
+    "robotnik-turns-to-rocky": { at: 4785, toward: "stage-right" },
     "officer-turns-to-robotnik-come-here": { at: 4785, toward: "right-spot" },
     "robotnik-come-here": { start: 4785, hold: 69 }, // line 177
     "officer-turns-to-sonic-good-luck": { at: 4914, toward: "left-spot" },
