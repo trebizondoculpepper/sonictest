@@ -248,8 +248,8 @@ describe("Animal Friends (local sheet)", async () => {
     }
   });
 
-  it("labels the mouse as a stand-in", () => {
-    expect(animals.mouseStandIn.label).toMatch(/stand-in/);
+  it("lists Picky under his own name", () => {
+    expect(animals.mouseStandIn.label).toBe("Picky the Pig (local)");
   });
 });
 
