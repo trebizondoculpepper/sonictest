@@ -12,29 +12,28 @@ export interface RehearsalContext extends StageContext {
   readonly board: CommandBoard;
 }
 
-type Move = "bringOn" | "sendOffLeft" | "sendOffRight";
-
 /**
  * One row of move buttons per actor. Each button runs the board command "move:actor" and is
  * enabled only while that command is, so the controller's rules show directly in the controls.
  */
 export const moveControls: TraitDefinition<
-  { container: string; moves: readonly { move: Move; label: string }[] },
+  { container: string; moves: readonly { move: string; label: string }[] },
   RehearsalContext
 > = {
   type: "move-controls",
   mount({ container, moves }, { root, session, board }) {
     const host = element<HTMLElement>(root, container);
     const stops: (() => void)[] = [];
-    const buttons: { button: HTMLButtonElement; actor: string; move: Move }[] = [];
+    const buttons: { button: HTMLButtonElement; actor: string; move: string }[] = [];
     host.replaceChildren(
-      ...[...session.moves].map(([actor, { label }]) => {
+      ...[...session.moves].map(([actor, { label, moves: available }]) => {
         const row = document.createElement("section");
         row.setAttribute("aria-label", label);
         const name = document.createElement("strong");
         name.textContent = label;
         row.append(name);
-        for (const { move, label: text } of moves) {
+        // One button per configured move this actor has.
+        for (const { move, label: text } of moves.filter(({ move }) => available.has(move))) {
           const button = document.createElement("button");
           button.textContent = text;
           stops.push(listen(button, "click", () => board.get(`${move}:${actor}`)?.run()));

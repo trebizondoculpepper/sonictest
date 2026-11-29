@@ -29,7 +29,9 @@ export function compileSceneOne() {
     actors: actorCapabilities(sceneOneCast),
   });
   const set = { ...greenHillDay, marks: { ...greenHillDay.marks, ...sceneOneBlocking.marks } };
-  // Everyone in the cast starts offstage unless the blocking places them.
+  // Everyone in the cast starts offstage unless the blocking places them. Built only once the
+  // scene compiles, since it resolves marks the compiler has checked.
+  if (!result.ok) return { result, openings: new Map<string, OpeningPose>() };
   const openings = new Map<string, OpeningPose>(
     sceneOneCast.map(({ id }) => {
       const opening = sceneOneBlocking.opening[id];

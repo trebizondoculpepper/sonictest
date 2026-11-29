@@ -3,7 +3,7 @@ import { resolveMark, type MarkPosition } from "../sets/marks";
 import type { SetDefinition } from "../sets/types";
 import type { Frame } from "../blocking/types";
 import type { Cue, CueSource, DialogueCue, EscapeCue, FreezeCue, MoveCue } from "./cues";
-import { positionAt } from "./evaluate";
+import { positionAt, type MotionBehaviours } from "./evaluate";
 import type { FieldType, ParsedBeat, ParsedScreenplay } from "./types";
 
 /** A compile problem, located in the screenplay and, when relevant, the blocking entry. */
@@ -28,6 +28,8 @@ export interface CompileInput {
   readonly blockingFile: string;
   readonly set: SetDefinition;
   readonly actors: ReadonlyMap<string, ActorCapabilities>;
+  /** Actor capabilities that drive motion (such as escape paths), for resolving positions. */
+  readonly behaviours?: ReadonlyMap<string, MotionBehaviours>;
 }
 
 export type CompileResult =
@@ -214,7 +216,7 @@ export function compileScene(input: CompileInput): CompileResult {
 
   return diagnostics.length > 0
     ? { ok: false, diagnostics }
-    : resolveCues(cues, positions, set, blockingFile);
+    : resolveCues(cues, positions, set, blockingFile, input.behaviours);
 }
 
 type Positions = Map<string, { mark: string; position: MarkPosition } | undefined>;
@@ -341,6 +343,7 @@ function resolveCues(
   positions: Positions,
   set: SetDefinition,
   blockingFile: string,
+  behaviours: ReadonlyMap<string, MotionBehaviours> = new Map(),
 ): CompileResult {
   const result = [...cues];
   const diagnostics: CompileDiagnostic[] = [];
@@ -356,7 +359,7 @@ function resolveCues(
     const opening = positions.get(actor)?.position;
     const resolved = resolve(cue, {
       set,
-      positionAt: (frame) => positionAt(others, actor, frame, opening),
+      positionAt: (frame) => positionAt(others, actor, frame, opening, behaviours.get(actor)),
     });
     if (typeof resolved === "string") {
       diagnostics.push({

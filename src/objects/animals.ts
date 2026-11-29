@@ -120,21 +120,33 @@ export const groundEscape: EscapeMovementSettings = {
   hop: { height: 0.5, frames: 8, distance: 0.9 },
 };
 
-const animal = (
-  id: string,
-  label: string,
-  clips: readonly Clip[],
-  escape?: EscapeMovementSettings,
-): ObjectDefinition => ({
+const animal = (id: string, label: string, clips: readonly Clip[]): ObjectDefinition => ({
   id,
   label,
-  traits: [
-    { trait: "animation-clips", settings: { sheet: animalsSheet, clips } },
-    ...(escape ? [{ trait: "escape-movement", settings: escape }] : []),
-  ],
+  traits: [{ trait: "animation-clips", settings: { sheet: animalsSheet, clips } }],
 });
 
-export const rabbit = animal("rabbit", "Rabbit: Pocky (local)", rabbitClips, groundEscape);
+/** The rabbit: its clips, a ground escape, and the poses that escape uses. */
+export const rabbit: ObjectDefinition = {
+  id: "rabbit",
+  label: "Rabbit: Pocky (local)",
+  traits: [
+    { trait: "animation-clips", settings: { sheet: animalsSheet, clips: rabbitClips } },
+    { trait: "escape-movement", settings: groundEscape },
+    // Released in the freed pose; the hop's first frame rising, its second falling.
+    {
+      trait: "escape-animation",
+      settings: {
+        poses: {
+          waiting: { clip: "freed", tick: 0 },
+          rising: { clip: "hop", tick: 0 },
+          falling: { clip: "hop", tick: 8 },
+        },
+      },
+    },
+    { trait: "screenplay-names", settings: { names: ["Rabbit", "Pocky"] } },
+  ],
+};
 export const squirrel = animal("squirrel", "Squirrel: Ricky (local)", squirrelClips);
 export const bird = animal("bird", "Bluebird: Flicky (local)", birdClips);
 export const chicken = animal("chicken", "Chicken: Cucky (local)", chickenClips);

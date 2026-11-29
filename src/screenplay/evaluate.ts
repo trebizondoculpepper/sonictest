@@ -1,6 +1,7 @@
 import type { Frame } from "../blocking/types";
 import type { MarkPosition } from "../sets/marks";
-import type { Cue, MoveCue } from "./cues";
+import type { Cue, EscapeCue, MoveCue } from "./cues";
+import type { EscapeTrajectory } from "../traits/escape-movement";
 
 /** A move in progress: where it puts the actor at a frame (undefined is offstage). */
 interface Motion {
@@ -13,7 +14,11 @@ interface Motion {
  */
 interface MotionRule {
   readonly at: (cue: Cue) => Frame;
-  readonly begin: (cue: Cue, from: MarkPosition | undefined) => Motion | undefined;
+  readonly begin: (
+    cue: Cue,
+    from: MarkPosition | undefined,
+    behaviours: MotionBehaviours,
+  ) => Motion | undefined;
 }
 
 function travel(move: MoveCue, from: MarkPosition | undefined, leavesStage: boolean): Motion {
@@ -35,7 +40,26 @@ function travel(move: MoveCue, from: MarkPosition | undefined, leavesStage: bool
 }
 
 /** Motion rules by cue type. Cue types without a rule (dialogue) never move an actor. */
+/** Actor capabilities that drive motion, such as an escape path. Supplied by the caller. */
+export interface MotionBehaviours {
+  readonly escape?: EscapeTrajectory;
+}
+
 const motionRules: ReadonlyMap<Cue["type"], MotionRule> = new Map<Cue["type"], MotionRule>([
+  // An escape follows the actor's own Escape Movement path; it leaves them offstage when done.
+  [
+    "escape",
+    {
+      at: (cue) => (cue as EscapeCue).start,
+      begin: (cue, _from, { escape }) =>
+        escape && {
+          sample: (frame) => {
+            const sample = escape.sample(cue as EscapeCue, frame);
+            return sample.phase === "gone" ? undefined : sample.position;
+          },
+        },
+    },
+  ],
   // An entrance walks from its mark to its destination at constant speed.
   [
     "entrance",
@@ -66,6 +90,7 @@ export function positionAt(
   actor: string,
   frame: Frame,
   opening: MarkPosition | undefined,
+  behaviours: MotionBehaviours = {},
 ): MarkPosition | undefined {
   const events = cues
     .flatMap((cue) => {
@@ -79,7 +104,7 @@ export function positionAt(
   let motion: Motion | undefined;
   for (const { cue, rule, at } of events) {
     if (motion) position = motion.sample(at);
-    motion = rule.begin(cue, position);
+    motion = rule.begin(cue, position, behaviours);
   }
   return motion ? motion.sample(frame) : position;
 }
