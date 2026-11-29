@@ -1,10 +1,13 @@
 import type { RecordingManifest } from "../recordings/manifest";
 
 /**
- * Takes chosen for Scene One's dialogue, keyed by screenplay beat ID. None are recorded yet, so
- * every line rehearses as a caption. Recording files stay in the git-ignored local-assets/
- * folder until their publication is approved; only these references are committed.
+ * Takes chosen for Scene One's dialogue, keyed by screenplay beat ID. Lines without a take
+ * rehearse as captions. Human recordings stay in the git-ignored local-assets/ folder until
+ * their publication is approved; only these references are committed. The officer's call uses
+ * the synthetic test take until a human take replaces it.
  */
 export const sceneOneRecordings: RecordingManifest = {
-  takes: {},
+  takes: {
+    "officer-calls": { asset: "test-takes/officer-calls.wav", in: 0.5, out: 2, note: "test take" },
+  },
 };

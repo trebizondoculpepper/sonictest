@@ -73,3 +73,14 @@ Audio unlocks on the first play press, since browsers need a user gesture.
 A take whose file is missing or won't decode is listed by the trait's `dialogue-audio`
 capability (`unavailable()`), and the scene plays on without it. The performance room
 (`?room=performance`) plays the inspection fixture's two test takes.
+
+## Rehearsing with missing takes
+
+Dev Four (`?room=dev4`) binds `src/scenes/scene-one.recordings.ts` to Scene One. Every line shows
+its caption for its authored range. A line with a playable take also plays it; a line without one
+plays no dialogue audio, and the scene carries on to the next beat on schedule.
+
+The rehearsal report's **Missing recordings** section lists every line without a playable take,
+in timeline order, with its beat ID, speaker, frame range, screenplay line and reason: no take in
+the manifest, or a take whose file this build doesn't have or can't decode. Adding a take to the
+manifest removes its entry and leaves the line's frame range unchanged.

@@ -3,7 +3,6 @@ import { compileInspection } from "../performance/inspection";
 import { PerformanceSession } from "../performance/session";
 import { inspectionRecordings } from "../scenes/inspection.recordings";
 import { ObjectInstance, TraitRegistry } from "../traits/host";
-import type { AudioOutput, TakeStatus, Voice } from "./audio-output";
 import {
   DIALOGUE_AUDIO,
   dialogueAudio,
@@ -12,41 +11,11 @@ import {
 } from "./dialogue-audio";
 import { bindRecordings, type RecordingManifest } from "./manifest";
 import { voicesAt } from "./playback";
+import { FakeAudio } from "./fake-audio";
 
 const { result, openings } = compileInspection();
 if (!result.ok) throw new Error("The inspection must compile");
 const cues = result.cues;
-
-/** Fake audio with a clock the test moves; records every voice it starts. */
-class FakeAudio implements AudioOutput {
-  now = 0;
-  resumed = 0;
-  readonly started: { asset: string; offset: number; out: number; stopped: boolean }[] = [];
-  constructor(readonly statuses: Record<string, TakeStatus> = {}) {}
-  load(asset: string) {
-    return Promise.resolve(this.status(asset));
-  }
-  status(asset: string): TakeStatus {
-    return this.statuses[asset] ?? { state: "ready", duration: 60 };
-  }
-  start(asset: string, offset: number, out: number): Voice | undefined {
-    if (this.status(asset).state !== "ready") return undefined;
-    const record = { asset, offset, out, stopped: false };
-    this.started.push(record);
-    const startedAt = this.now;
-    return {
-      position: () => offset + (this.now - startedAt),
-      stop: () => (record.stopped = true),
-    };
-  }
-  resume() {
-    this.resumed += 1;
-  }
-  dispose() {}
-  sounding() {
-    return this.started.filter(({ stopped }) => !stopped);
-  }
-}
 
 function mount(manifest: RecordingManifest = inspectionRecordings, audio = new FakeAudio()) {
   const binding = bindRecordings(cues, manifest, "test");
