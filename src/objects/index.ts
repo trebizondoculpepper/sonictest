@@ -6,6 +6,8 @@ import { badniksSheetUrl } from "../sprites/badniks-sheet";
 import { animalsSheetUrl } from "../sprites/animals-sheet";
 import { marioSheetUrl } from "../sprites/mario-sheet";
 import { mario } from "./mario";
+import { ring } from "./ring";
+import { commonObjectsUrl } from "../sprites/assets";
 import { bird, chicken, mouseStandIn, penguin, rabbit, seal, squirrel } from "./animals";
 import { robotnik } from "./robotnik";
 import { sonic } from "./sonic";
@@ -19,6 +21,7 @@ const localObjectDefinitions: readonly ObjectDefinition[] = [
   ...(badniksSheetUrl ? [motobug, buzzBomber] : []),
   ...(animalsSheetUrl ? [rabbit, squirrel, mouseStandIn, bird, chicken, penguin, seal] : []),
   ...(marioSheetUrl ? [mario] : []),
+  ...(commonObjectsUrl ? [ring] : []),
 ];
 
 /** Scene objects, including cast members whose local artwork may be unavailable. */
@@ -54,4 +57,5 @@ export const devOneCatalogue: readonly ObjectDefinition[] = auditionCatalogue([
     available: Boolean(animalsSheetUrl),
   })),
   { definition: mario, available: Boolean(marioSheetUrl) },
+  { definition: ring, available: Boolean(commonObjectsUrl) },
 ]);

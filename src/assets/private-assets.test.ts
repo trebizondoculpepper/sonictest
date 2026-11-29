@@ -23,6 +23,7 @@ import * as animals from "../objects/animals";
 import * as badCop from "../objects/bad-cop";
 import * as badniks from "../objects/badniks";
 import * as mario from "../objects/mario";
+import * as ring from "../objects/ring";
 import * as robotnik from "../objects/robotnik";
 import * as sonic from "../objects/sonic";
 import * as waterfall from "../objects/waterfall";
@@ -148,7 +149,7 @@ function sources(dir: string): { path: string; text: string }[] {
  * an object definition declares (some declare theirs only when the artwork is present).
  */
 const sheetIds = () =>
-  [animals, badCop, badniks, mario, robotnik, sonic, waterfall]
+  [animals, badCop, badniks, mario, ring, robotnik, sonic, waterfall]
     .flatMap((module) => Object.values(module) as unknown[])
     .flatMap((value) => {
       const sheet = value as { asset?: unknown };

@@ -342,6 +342,47 @@ describe("Paper Mario (local sheet)", async () => {
   });
 });
 
+describe("Ring (local sheet)", async () => {
+  const { commonObjectsUrl } = await import("../sprites/assets");
+  const { ring, ringClips } = await import("./ring");
+
+  it("is in Dev One only with the sheet, with Spin and Despawn", () => {
+    expect(devOneCatalogue.includes(ring)).toBe(Boolean(commonObjectsUrl));
+    const actions = new ObjectInstance(ring, objectTraitRegistry()).actions();
+    expect(actions.map(({ label }) => label)).toEqual(["Spin", "Despawn"]);
+  });
+
+  it("spins in a loop about a steady centre", () => {
+    const spin = ringClips[0];
+    expect(spin.loop).toBe(true);
+    const ticks = spin.frames.reduce((sum, { ticks }) => sum + ticks, 0);
+    expect(sampleClip(spin, ticks, TICKS_PER_SECOND).index).toBe(0);
+    const centres = spin.frames.map(({ rect }) => [
+      rect.x + rect.width / 2,
+      rect.y + rect.height / 2,
+    ]);
+    // Each frame is anchored at its own horizontal centre on one baseline, so only y matters.
+    expect(new Set(centres.map(([, y]) => y)).size).toBe(1);
+  });
+
+  it("ends Despawn hidden and holds it there; replaying starts from the first sparkle", () => {
+    const despawn = ringClips[1];
+    expect(despawn.loop).toBe(false);
+    const last = despawn.frames.length - 1;
+    const ticks = despawn.frames.reduce((sum, { ticks }) => sum + ticks, 0);
+    expect(sampleClip(despawn, ticks * 5, TICKS_PER_SECOND).index).toBe(last);
+    expect(despawn.frames[last].rect).toMatchObject({ width: 1, height: 1 });
+    if (!commonObjectsUrl) return;
+    const preview = session();
+    preview.selectObject(devOneCatalogue.indexOf(ring));
+    preview.selectAction("despawn");
+    preview.advance(10);
+    expect(preview.playhead!.sample().index).toBe(last);
+    preview.selectAction("despawn");
+    expect(preview.playhead!.sample().index).toBe(0);
+  });
+});
+
 describe("Dev One audition catalogue", async () => {
   const { auditionCatalogue, devOneCatalogue } = await import(".");
   const { sonic } = await import("./sonic");

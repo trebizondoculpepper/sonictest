@@ -43,15 +43,15 @@ artwork.
 
 ## Inventory (#99)
 
-| Asset ID                | Staged as           | Intake source                                                                                 | Used by                                                               |
-| ----------------------- | ------------------- | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| `badniks`               | `badniks.png`       | `local-assets/badniks/…Badniks.png`                                                           | Motobug and Buzz Bomber in Dev One, and Motobug in Dev Four's opening |
-| `animals`               | `animals.png`       | `local-assets/animals/…Animals.png`                                                           | The freed animals in Dev One, Dev Two escapes and Dev Four            |
-| `mario`                 | `mario.png`         | `local-assets/mario/…Mario.png`                                                               | Mario in Dev One, Dev Two and Dev Four                                |
-| `bad-cop`               | `bad-cop/RCG_*.png` | `local-assets/bad-cop/River City Girls/Bad Cop/` (the Idle, Walk, Run and Baton Smack frames) | The police officer in every room                                      |
-| `recordings` (optional) | `recordings/*`      | `local-assets/recordings/`                                                                    | Human dialogue takes, once they're recorded                           |
+| Asset ID                | Staged as            | Intake source                                                                                 | Used by                                                               |
+| ----------------------- | -------------------- | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `badniks`               | `badniks.png`        | `local-assets/badniks/…Badniks.png`                                                           | Motobug and Buzz Bomber in Dev One, and Motobug in Dev Four's opening |
+| `animals`               | `animals.png`        | `local-assets/animals/…Animals.png`                                                           | The freed animals in Dev One, Dev Two escapes and Dev Four            |
+| `mario`                 | `mario.png`          | `local-assets/mario/…Mario.png`                                                               | Mario in Dev One, Dev Two and Dev Four                                |
+| `bad-cop`               | `bad-cop/RCG_*.png`  | `local-assets/bad-cop/River City Girls/Bad Cop/` (the Idle, Walk, Run and Baton Smack frames) | The police officer in every room                                      |
+| `common-objects`        | `common-objects.png` | `local-assets/other/…Objects (Common).png`                                                    | The ring prop's Spin and Despawn (Dev One)                            |
+| `recordings` (optional) | `recordings/*`       | `local-assets/recordings/`                                                                    | Human dialogue takes, once they're recorded                           |
 
-The Sonic 1 common objects sheet (rings, explosions, signpost) and the Sonic Mania and Sonic 3
-sheets in `local-assets/other/` aren't wired into any room yet. Add a manifest entry when a
+The Sonic Mania and Sonic 3 sheets in `local-assets/other/` aren't wired into any room yet. Add a manifest entry when a
 ticket first uses one. Active effects (the waterfall) and audio (the synthetic test takes) are
 original and committed, so they need no staging.
