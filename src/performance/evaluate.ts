@@ -15,6 +15,8 @@ import { positionAt } from "../screenplay/evaluate";
 import type { EscapeAnimator } from "../traits/escape-animation";
 import type { EscapeTrajectory } from "../traits/escape-movement";
 
+import type { GesturePlayer } from "../traits/gesture";
+
 /** An actor at frame 0: where they stand and what they are doing, or offstage. */
 export interface OpeningPose {
   readonly position: MarkPosition | undefined;
@@ -61,6 +63,7 @@ const ticksAt = (state: PoseState, frame: Frame) =>
 
 /** What an actor's traits contribute to evaluation, looked up by capability by the caller. */
 export interface ActorBehaviours {
+  readonly gesture?: GesturePlayer;
   readonly escape?: EscapeTrajectory;
   readonly escapePose?: EscapeAnimator;
 }
@@ -82,7 +85,13 @@ interface PoseRule {
   /** Apply the cue at its frame. */
   readonly begin: (cue: Cue, state: PoseState) => void;
   /** Apply anything that happens later in the cue (such as arriving), up to a frame. */
-  readonly settle?: (cue: Cue, state: PoseState, frame: Frame, rest: string) => void;
+  readonly settle?: (
+    cue: Cue,
+    state: PoseState,
+    frame: Frame,
+    rest: string,
+    behaviours: ActorBehaviours,
+  ) => void;
 }
 
 const travelFacing = (move: MoveCue): Facing | undefined =>
@@ -128,17 +137,11 @@ const poseRules: ReadonlyMap<Cue["type"], PoseRule> = new Map<Cue["type"], PoseR
     "gesture",
     {
       at: (cue) => (cue as GestureCue).start,
-      begin: (cue, state) => {
-        const gesture = cue as GestureCue;
-        state.cycle = gesture.cycle;
-        state.since = gesture.start;
+      begin: () => {},
+      settle: (cue, state, frame, rest, { gesture }) => {
+        if (!gesture) return;
+        Object.assign(state, gesture.sample(cue as GestureCue, frame, rest));
         state.heldTick = undefined;
-      },
-      settle: (cue, state, frame, rest) => {
-        const { end } = cue as GestureCue;
-        if (frame < end) return;
-        state.cycle = rest;
-        state.since = end;
       },
     },
   ],
@@ -189,7 +192,7 @@ export function actorPoseAt(
     if (decided !== undefined && rule.holdsDecidedPose) return;
     decided = undefined;
     rule.begin(cue, state);
-    rule.settle?.(cue, state, until, opening.cycle);
+    rule.settle?.(cue, state, until, opening.cycle, behaviours);
   });
   if (decided !== undefined) return decided ?? undefined;
   const position = positionAt(cues, actor, frame, opening.position, behaviours);

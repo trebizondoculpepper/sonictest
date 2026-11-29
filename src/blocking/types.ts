@@ -70,6 +70,7 @@ export interface PendingBlocking {
 /** Any wired cue may name a stand-in: it plays, and rehearsal reports what it stands in for. */
 export interface StandIn {
   readonly standIn?: string;
+  readonly standInHold?: Frame;
 }
 
 export type CueBlocking =

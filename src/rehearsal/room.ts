@@ -13,7 +13,7 @@ export const devTwoRoom: ObjectDefinition = {
   id: "dev-two",
   label: "Dev Two",
   traits: [
-    // The rehearsal policy: one actor holds Inspection from Bring On until their exit ends.
+    // The rehearsal policy: an actor holds their spot from Bring On until their exit ends.
     {
       trait: "stage-occupancy",
       settings: {

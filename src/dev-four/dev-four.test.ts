@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { actorBehaviours } from "../objects/actors";
+import { badCop, badCopSheet } from "../objects/bad-cop";
+import { objectTraitRegistry } from "../objects/traits";
 import { sceneOneCast } from "../scenes/scene-one.cast";
+import { hasBadCopPack } from "../sprites/bad-cop-pack";
+import { CLIP_PLAYER, type ClipPlayer } from "../traits/animation-clips";
+import { ObjectInstance } from "../traits/host";
 import { evaluateScene } from "../performance/evaluate";
 import { PerformanceSession } from "../performance/session";
 import { rooms } from "../rooms";
@@ -31,7 +36,7 @@ describe("Dev Four", () => {
     expect(at(end)).toEqual([]);
   });
 
-  it("starts Sonic offstage, dashes left, and settles at Inspection facing right", () => {
+  it("starts Sonic offstage, dashes left, and settles at Left Spot facing right", () => {
     const { start, arrive } = beats["sonic-dashes-in"];
     const sonicAt = (frame: number) => evaluateScene(cues, openings, frame).actors.get("sonic");
     expect(sonicAt(0)).toBeUndefined();
@@ -49,10 +54,15 @@ describe("Dev Four", () => {
 
   it("plays the V-sign stand-in during its cue and returns to idle afterward", () => {
     const { start, hold } = beats["sonic-v-sign"];
-    const active = evaluateScene(cues, openings, start);
-    expect(active.actors.get("sonic")).toMatchObject({ cycle: "v-sign" });
-    expect(active.captions[0]).toMatchObject({ speaker: "[STAND-IN]" });
-    expect(evaluateScene(cues, openings, start + hold).actors.get("sonic")?.cycle).toBe("idle");
+    const ownedActors = actorBehaviours(sceneOneCast);
+    try {
+      const at = (frame: number) => evaluateScene(cues, openings, frame, ownedActors.behaviours);
+      expect(at(start).actors.get("sonic")).toMatchObject({ cycle: "v-sign" });
+      expect(at(start).captions[0]).toMatchObject({ speaker: "[STAND-IN]" });
+      expect(at(start + hold).actors.get("sonic")?.cycle).toBe("idle");
+    } finally {
+      ownedActors.dispose();
+    }
   });
 
   it("stages the Motobug and rabbit when their local artwork is present", () => {
@@ -63,6 +73,8 @@ describe("Dev Four", () => {
       const trundle = cues.find(({ beat }) => beat === "badnik-trundles")!;
       if (trundle.type === "entrance") {
         expect(actorsAt(60).get("motobug")).toMatchObject({ cycle: "trundle", facing: "right" });
+        const impact = actorsAt(84);
+        expect(impact.get("sonic")?.position.x).toBeCloseTo(impact.get("motobug")!.position.x);
         expect(actorsAt(85).has("motobug")).toBe(false);
       } else {
         expect(trundle).toMatchObject({ type: "placeholder", kind: "pending" });
@@ -73,12 +85,30 @@ describe("Dev Four", () => {
         const lifted = actorsAt(release.start + 8).get("rabbit")!;
         expect(lifted.position.x).toBe(takeoff.position.x);
         expect(lifted.position.y).toBeGreaterThan(takeoff.position.y);
+        expect(at(release.start + 12)).toEqual(
+          expect.arrayContaining([expect.objectContaining({ speaker: "[STAND-IN]" })]),
+        );
         expect(actorsAt(beats["rabbit-free"].start).has("rabbit")).toBe(true);
       } else {
         expect(release).toMatchObject({ type: "placeholder", kind: "pending" });
       }
     } finally {
       ownedActors.dispose();
+    }
+  });
+
+  it("uses Bad Cop for the officer’s entrance and keeps the rehearsal playable without the pack", () => {
+    const definition = sceneOneCast.find(({ id }) => id === "police-officer");
+    expect(definition).toBe(badCop);
+    const officer = new ObjectInstance(badCop, objectTraitRegistry());
+    try {
+      const player = officer.capability<ClipPlayer>(CLIP_PLAYER);
+      expect(player?.sheet).toEqual(hasBadCopPack ? badCopSheet : undefined);
+      expect(player?.clip("walk")?.frames.length).toBe(hasBadCopPack ? 12 : undefined);
+      const state = evaluateScene(cues, openings, beats["officer-enters"].start);
+      expect(state.actors.get("police-officer")?.cycle).toBe("walk");
+    } finally {
+      officer.dispose();
     }
   });
 

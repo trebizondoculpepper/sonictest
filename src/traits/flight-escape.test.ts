@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { bird, flightEscape, rabbit } from "../objects/animals";
 import { publicObjectDefinitions } from "../objects";
+import { badCop } from "../objects/bad-cop";
 import { actorBehaviours, actorCapabilities } from "../objects/actors";
 import { castFromDefinitions } from "../objects/cast";
 import { evaluateScene } from "../performance/evaluate";
@@ -18,12 +19,12 @@ const cue = (exitMark: "stage-left" | "stage-right"): EscapeCue => ({
   beat: "b",
   actor: "bird",
   start: 0,
-  releaseMark: "inspection",
+  releaseMark: "centre",
   exitMark,
-  release: resolveMark(greenHillDay, "inspection"),
+  release: resolveMark(greenHillDay, "centre"),
   exit: resolveMark(greenHillDay, exitMark),
 });
-const ground = resolveMark(greenHillDay, "inspection").y;
+const ground = resolveMark(greenHillDay, "centre").y;
 const sample = (c: EscapeCue, frame: number) => sampleEscape(flightEscape, c, frame);
 
 describe("flight escape", () => {
@@ -73,7 +74,7 @@ describe("flight escape", () => {
   });
 
   it("comes up in Dev Two beside the rabbit, with the same Escape Left and Right controls", () => {
-    const definitions = [...publicObjectDefinitions, rabbit, bird];
+    const definitions = [...publicObjectDefinitions, badCop, rabbit, bird];
     const owned = actorBehaviours(definitions);
     const { behaviours } = owned;
     const result = compileRehearsal(

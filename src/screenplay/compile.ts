@@ -190,6 +190,7 @@ export function compileScene(input: CompileInput): CompileResult {
     const known = new Set([
       ...Object.keys(schema).map((field) => field.replace(/\?$/, "")),
       "standIn",
+      "standInHold",
     ]);
     for (const [field, type] of Object.entries(schema)) {
       const optional = field.endsWith("?");
@@ -203,6 +204,14 @@ export function compileScene(input: CompileInput): CompileResult {
     }
     for (const field of Object.keys(entry)) {
       if (!known.has(field)) problems.push(`has unexpected field ${field}`);
+    }
+    if (
+      Object.hasOwn(entry, "standInHold") &&
+      (typeof entry.standIn !== "string" ||
+        !Number.isInteger(entry.standInHold) ||
+        (entry.standInHold as number) <= 0)
+    ) {
+      problems.push("standInHold needs a standIn caption and a positive whole-frame duration");
     }
     if (problems.length === 0) {
       const timing = timingChecks[beat.step.name]?.(entry);

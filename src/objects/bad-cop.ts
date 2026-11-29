@@ -1,9 +1,14 @@
 import type { Clip } from "../animation/clip";
-import { BAD_COP_FRAME, BAD_COP_GROUND, badCopGroups } from "../sprites/bad-cop-pack";
+import {
+  BAD_COP_FRAME,
+  BAD_COP_GROUND,
+  badCopGroups,
+  hasBadCopPack,
+} from "../sprites/bad-cop-pack";
 import type { SheetSettings } from "../traits/animation-clips";
 import type { ObjectDefinition } from "../traits/host";
 
-// Bad Cop from River City Girls, for auditioning the police officer in Dev One. Frames come
+// Bad Cop from River City Girls, the police officer across scenes and preview rooms. Frames come
 // from the local pack (see src/sprites/bad-cop-pack.ts), laid out in group order as one strip.
 // The sprites face right. Timing is a first pass for the director to adjust.
 
@@ -46,9 +51,15 @@ export const badCopClips: readonly Clip[] = [
   clip("run", "Run", "Run", 4, true),
 ];
 
-/** The police officer as Bad Cop. Local checkouts only; the public build keeps the placeholder. */
+/** Keep the officer’s screenplay cues available even when local artwork is absent. */
 export const badCop: ObjectDefinition = {
-  id: "bad-cop",
+  id: "police-officer",
   label: "Police officer (Bad Cop)",
-  traits: [{ trait: "animation-clips", settings: { sheet: badCopSheet, clips: badCopClips } }],
+  traits: [
+    {
+      trait: "animation-clips",
+      settings: { ...(hasBadCopPack ? { sheet: badCopSheet } : {}), clips: badCopClips },
+    },
+    { trait: "screenplay-names", settings: { names: ["Police Officer", "Officer"] } },
+  ],
 };

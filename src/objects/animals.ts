@@ -180,8 +180,4 @@ export const bird: ObjectDefinition = {
 export const chicken = animal("chicken", "Chicken: Cucky (local)", chickenClips);
 export const penguin = animal("penguin", "Penguin: Pecky (local)", penguinClips);
 export const seal = animal("seal", "Seal: Rocky (local)", sealClips);
-export const mouseStandIn = animal(
-  "mouse-stand-in",
-  "Mouse stand-in: Picky the pig (local)",
-  mouseStandInClips,
-);
+export const mouseStandIn = animal("mouse-stand-in", "Picky the Pig (local)", mouseStandInClips);

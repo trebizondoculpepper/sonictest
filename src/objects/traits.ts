@@ -5,6 +5,8 @@ import { fallingWaterPreview } from "../traits/falling-water-preview";
 import { escapeMovement } from "../traits/escape-movement";
 import { escapeAnimation } from "../traits/escape-animation";
 
+import { gesture } from "../traits/gesture";
+
 /** Every trait an object definition may declare. */
 export function objectTraitRegistry() {
   return new TraitRegistry()
@@ -12,5 +14,6 @@ export function objectTraitRegistry() {
     .register(screenplayNames)
     .register(fallingWaterPreview)
     .register(escapeMovement)
-    .register(escapeAnimation);
+    .register(escapeAnimation)
+    .register(gesture);
 }

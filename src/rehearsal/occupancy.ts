@@ -14,15 +14,15 @@ export interface MoveRule {
 export interface OccupancySettings {
   /** Every actor's starting phase. */
   readonly initial: string;
-  /** Phases in which the actor holds the shared onstage mark. */
+  /** Phases in which the actor holds their spot. */
   readonly holding: readonly string[];
   readonly rules: readonly MoveRule[];
 }
 
 /**
  * Stage Occupancy: a controller that decides which moves each actor may start. Each actor has a
- * phase; a move may start only from its configured phases, and only while no other actor holds
- * the shared mark. It publishes one command per actor and move, named "move:actor", and plays
+ * phase and a spot; a move may start only from its configured phases, and only while no other
+ * actor holds the same spot. It publishes one command per actor and move, named "move:actor", and plays
  * the actor's compiled move on the stage when used.
  */
 export const stageOccupancy: TraitDefinition<OccupancySettings, RehearsalContext> = {
@@ -31,16 +31,19 @@ export const stageOccupancy: TraitDefinition<OccupancySettings, RehearsalContext
     const phases = new Map([...stage.moves.keys()].map((actor) => [actor, settings.initial]));
     const arrivals = new Map<string, { at: Frame; phase: string }>();
     const holding = new Set(settings.holding);
-    const occupant = () =>
-      [...phases].find(([actor, phase]) => holding.has(phase) || arrivals.has(actor))?.[0];
+    const occupant = (mark: string) =>
+      [...phases].find(
+        ([actor, phase]) =>
+          stage.moves.get(actor)?.mark === mark && (holding.has(phase) || arrivals.has(actor)),
+      )?.[0];
 
-    const unregister = [...stage.moves].flatMap(([actor, { moves }]) =>
+    const unregister = [...stage.moves].flatMap(([actor, { moves, mark }]) =>
       settings.rules
         .filter(({ move }) => moves.has(move))
         .map((rule) =>
           board.register(`${rule.move}:${actor}`, {
             enabled: () => {
-              const holder = occupant();
+              const holder = occupant(mark);
               return (
                 rule.from.includes(phases.get(actor)!) && (holder === undefined || holder === actor)
               );
