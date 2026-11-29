@@ -151,11 +151,11 @@ describe("dialogue audio", () => {
     expect(audio.started).toHaveLength(3);
   });
 
-  it("reports a take whose out point is past the end of its file", async () => {
+  it("reports, and never plays, a take whose out point is past the end of its file", async () => {
     const audio = new FakeAudio({
       "test-takes/officer-calls.wav": { state: "ready", duration: 1.5 },
     });
-    const { room } = mount(inspectionRecordings, audio);
+    const { room, session, play } = mount(inspectionRecordings, audio);
     await Promise.resolve();
     expect(room.capability<DialogueAudio>(DIALOGUE_AUDIO)!.unavailable()).toEqual([
       {
@@ -164,6 +164,9 @@ describe("dialogue audio", () => {
         reason: "Out point 2 s is past the end of the file (1.50 s)",
       },
     ]);
+    session.run("toggle-play");
+    play(4);
+    expect(audio.started.map(({ asset }) => asset)).toEqual(["test-takes/officer-first-line.wav"]);
   });
 
   it("plays the visible line after the offscreen one, never both at once", () => {

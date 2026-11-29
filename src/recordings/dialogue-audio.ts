@@ -37,6 +37,17 @@ export interface DialogueAudio {
 
 export const DIALOGUE_AUDIO = "dialogue-audio";
 
+/** The bound takes that can't play as bound, with reasons. */
+export function unplayableTakes(
+  takes: readonly BoundTake[],
+  audio: Pick<AudioOutput, "status">,
+): UnavailableTake[] {
+  return takes.flatMap(({ cue, take }) => {
+    const reason = unplayableReason(take, audio.status(take.asset));
+    return reason ? [{ beat: cue.beat, asset: take.asset, reason }] : [];
+  });
+}
+
 /**
  * Dialogue Audio: keeps each bound take sounding at the source offset the playhead asks for.
  * After every playhead change it compares what should sound (voicesAt) with what is sounding,
@@ -60,7 +71,12 @@ export const dialogueAudio: TraitDefinition<DialogueAudioSettings, DialogueAudio
       if (session.playing) audio.resume();
       const jumped = session.seeks !== seeks;
       seeks = session.seeks;
-      const wanted = voicesAt(takes, session.frame, session.playing);
+      // Only takes that are loaded and fit their file sound; the rest stay silent and reported.
+      const playable = takes.filter(({ take }) => {
+        const status = audio.status(take.asset);
+        return status.state === "ready" && !unplayableReason(take, status);
+      });
+      const wanted = voicesAt(playable, session.frame, session.playing);
       const keep = new Set(wanted.map(({ beat }) => beat));
       for (const beat of voices.keys()) if (!keep.has(beat)) stop(beat);
       for (const { beat, asset, offset, out } of wanted) {
@@ -87,11 +103,7 @@ export const dialogueAudio: TraitDefinition<DialogueAudioSettings, DialogueAudio
     }
 
     const capability: DialogueAudio = {
-      unavailable: () =>
-        takes.flatMap(({ cue, take }) => {
-          const reason = unplayableReason(take, audio.status(take.asset));
-          return reason ? [{ beat: cue.beat, asset: take.asset, reason }] : [];
-        }),
+      unavailable: () => unplayableTakes(takes, audio),
       onChange(listener) {
         listeners.add(listener);
         return () => listeners.delete(listener);
