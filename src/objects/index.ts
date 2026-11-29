@@ -53,4 +53,5 @@ export const devOneCatalogue: readonly ObjectDefinition[] = auditionCatalogue([
     definition,
     available: Boolean(animalsSheetUrl),
   })),
+  { definition: mario, available: Boolean(marioSheetUrl) },
 ]);
