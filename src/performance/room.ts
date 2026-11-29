@@ -7,6 +7,12 @@ import { objectDefinitions } from "../objects";
 import { actorBehaviours } from "../objects/actors";
 import { PerformanceSession } from "./session";
 import { registerPerformanceTraits, type PerformanceContext } from "./traits";
+import { recordingUrl } from "../recordings/assets";
+import { WebAudioOutput } from "../recordings/audio-output";
+import { dialogueAudio, type DialogueAudioContext } from "../recordings/dialogue-audio";
+import { unplayableTakesView, type UnplayableViewContext } from "../recordings/unplayable-view";
+import { bindRecordings, formatRecordingDiagnostic } from "../recordings/manifest";
+import { inspectionRecordings } from "../scenes/inspection.recordings";
 
 /** The performance room as data: the controls and views it composes. */
 export const performanceRoom: ObjectDefinition = {
@@ -34,6 +40,8 @@ export const performanceRoom: ObjectDefinition = {
     { trait: "timeline-readout", settings: { counter: "#shot-counter", playButton: "#shot-play" } },
     { trait: "caption-overlay", settings: { element: "#captions" } },
     { trait: "shot-stage", settings: { viewport: "#viewport", unitsPerPixel: 2.45 / 48 } },
+    { trait: "dialogue-audio", settings: { driftSeconds: 0.1 } },
+    { trait: "unplayable-takes", settings: { panel: "#diagnostics" } },
     { trait: "timeline-clock", settings: { maxStepSeconds: 0.1 } },
   ],
 };
@@ -44,8 +52,15 @@ export const performanceRoom: ObjectDefinition = {
  */
 export function mountPerformance(root: HTMLElement) {
   const { result, openings } = compileInspection();
-  if (!result.ok) {
-    const lines = result.diagnostics.map(formatDiagnostic);
+  const recordings = result.ok
+    ? bindRecordings(result.cues, inspectionRecordings, "src/scenes/inspection.recordings.ts")
+    : undefined;
+  if (!result.ok || !recordings?.ok) {
+    const lines = result.ok
+      ? recordings && !recordings.ok
+        ? recordings.diagnostics.map(formatRecordingDiagnostic)
+        : []
+      : result.diagnostics.map(formatDiagnostic);
     for (const line of lines) console.error(line);
     const panel = root.querySelector<HTMLElement>("#diagnostics")!;
     panel.hidden = false;
@@ -61,11 +76,23 @@ export function mountPerformance(root: HTMLElement) {
     inspectionBlocking.camera,
     owned.behaviours,
   );
-  const traits = registerPerformanceTraits(new TraitRegistry<PerformanceContext>());
-  const room = new ObjectInstance(performanceRoom, traits, { root, session, set: greenHillDay });
+  const traits = registerPerformanceTraits(
+    new TraitRegistry<PerformanceContext & DialogueAudioContext & UnplayableViewContext>(),
+  )
+    .register(dialogueAudio)
+    .register(unplayableTakesView);
+  const audio = new WebAudioOutput(recordingUrl);
+  const room = new ObjectInstance(performanceRoom, traits, {
+    root,
+    session,
+    set: greenHillDay,
+    takes: recordings.takes,
+    audio,
+  });
   session.seek(0);
   return () => {
     room.dispose();
+    audio.dispose();
     owned.dispose();
   };
 }
