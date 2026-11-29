@@ -7,8 +7,16 @@
   </head>
   <body>
     <main>
+      <nav aria-label="Main"><a href="?room=rooms">Dev rooms</a></nav>
       <div id="app"><p id="status" role="status">Loading…</p></div>
     </main>
+    <template id="room-index">
+      <header>
+        <h1>Dev rooms</h1>
+        <p>Rooms for testing pieces of the sketch. Each opens at its own address.</p>
+      </header>
+      <ul id="dev-rooms" class="room-index"></ul>
+    </template>
     <template id="room-green-hill">
       <header>
         <h1>Green Hill Zone Camera Test</h1>
