@@ -113,4 +113,21 @@ describe("Sonic's ring balance", () => {
       /sonic releases "ring", which isn't in the cast with a Scatter trait/,
     );
   });
+
+  it("has Robotnik pocket the rings just after the first payment, captioned as a stand-in", () => {
+    const pockets = beats["robotnik-pockets"];
+    const paid = beats["sonic-pays-first-fine"].at;
+    expect(pockets.start).toBeGreaterThan(paid);
+    expect(pockets.start - paid).toBeLessThanOrEqual(12);
+    const during = evaluateScene(cues, openings, pockets.start + 4, owned.behaviours);
+    expect(during.actors.get("robotnik")?.cycle).toBe("tinkering");
+    expect(during.captions).toContainEqual(
+      expect.objectContaining({
+        speaker: "[STAND-IN]",
+        text: expect.stringMatching(/pocketing pose/),
+      }),
+    );
+    const after = evaluateScene(cues, openings, pockets.start + pockets.hold, owned.behaviours);
+    expect(after.actors.get("robotnik")?.cycle).toBe("idle");
+  });
 });
