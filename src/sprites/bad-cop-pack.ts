@@ -4,8 +4,9 @@ import type { Pixels } from "./isolate";
 /**
  * The River City Girls "Bad Cop" sprite pack (ripped by Random Talking Bush; © WayForward,
  * Arc System Works, Technos, Conatus Creative Inc.), supplied asset "bad-cop": the Idle,
- * Walk, Run and Baton Smack frames, staged from the local intake (see doc/supplied-assets.md).
- * It is not cleared for public use, so it is never committed, and public builds don't have it.
+ * Walk, Run and Baton Smack frames, promoted from the local intake into src/assets/supplied/ (see doc/supplied-assets.md), so local
+ * builds and GitHub Pages share it. The artwork review clears or replaces it before any production
+ * release.
  */
 const files = suppliedAssetFolder("bad-cop");
 

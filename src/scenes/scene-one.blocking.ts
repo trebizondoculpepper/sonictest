@@ -44,7 +44,7 @@ export const sceneOneBlocking: SceneBlocking = {
       badniksSheetUrl,
       { from: "stage-left", to: "badnik-impact", start: 12, arrive: 84, cycle: "trundle" },
       {
-        pending: "Motobug trundles in from the left. Local Motobug artwork unavailable.",
+        pending: "Motobug trundles in from the left. Motobug artwork unavailable.",
         start: 12,
         end: 66,
       },
@@ -71,7 +71,7 @@ export const sceneOneBlocking: SceneBlocking = {
       badniksSheetUrl,
       { start: 84, hold: 10, cycle: "destruction" },
       {
-        pending: "Motobug is destroyed at impact. Local Motobug artwork unavailable.",
+        pending: "Motobug is destroyed at impact. Motobug artwork unavailable.",
         start: 84,
         end: 94,
       },
@@ -82,7 +82,7 @@ export const sceneOneBlocking: SceneBlocking = {
       // moment the smoke clears and never shows intact in between.
       { to: "badnik-impact", start: 84, arrive: 94, cycle: "hold" },
       {
-        pending: "Motobug disappears at impact. Local Motobug artwork unavailable.",
+        pending: "Motobug disappears at impact. Motobug artwork unavailable.",
         start: 84,
         end: 94,
       },
@@ -96,7 +96,7 @@ export const sceneOneBlocking: SceneBlocking = {
         start: 96,
       },
       {
-        pending: "Rabbit pops free from Motobug and escapes. Local rabbit artwork unavailable.",
+        pending: "Rabbit pops free from Motobug and escapes. Rabbit artwork unavailable.",
         start: 96,
         end: 120,
       },
@@ -156,11 +156,17 @@ export const sceneOneBlocking: SceneBlocking = {
       cycle: "walk",
       arrivalFacing: "left",
     }, // line 89
+    // On arrival Robotnik smiles warmly (Laugh's first frame, held) and the officer settles at
+    // ease (Idle's first frame, held) on the same frame, through to his "Ah Doctor Robotnik."
+    "robotnik-smiles": { start: 1950, hold: 30, cycle: "smile" }, // line 89
+    // The held Idle frame barely differs from his Idle loop in the wide shot, so it stands in.
     "officer-relaxes": {
-      pending:
-        "Robotnik's warm smile; the officer visibly relaxes. Needs expression or gesture poses.",
       start: 1950,
-      end: 1974,
+      hold: 30,
+      cycle: "settled",
+      standIn:
+        "The officer visibly relaxes. Needs a relaxed pose (shoulders dropped, baton lowered); a held Idle frame stands in.",
+      standInHold: 30,
     }, // line 89
     "officer-ah": { start: 1980, hold: 51 }, // line 93
     "robotnik-thanks": { start: 2037, hold: 240 }, // line 97
@@ -174,7 +180,7 @@ export const sceneOneBlocking: SceneBlocking = {
     "sonic-burrows": { start: 2853, hold: 204 }, // line 117
     "squirrel-transformed": {
       pending:
-        "A tiny squirrel is forcibly transformed into a robot; they clock it and turn back. Needs the squirrel, a transformation effect and a second Badnik (Buzz Bomber candidate, local art).",
+        "A tiny squirrel is forcibly transformed into a robot; they clock it and turn back. Needs the squirrel, a transformation effect and a second Badnik (Buzz Bomber candidate).",
       start: 3063,
       end: 3111,
     }, // line 119
@@ -193,7 +199,7 @@ export const sceneOneBlocking: SceneBlocking = {
     "officer-fifty": { start: 4620, hold: 69 }, // line 171
     // Sonic starts with 65 rings (his Ring Balance). On each fine's frame he pays 32 and drops a
     // burst of rings from where he stands; they bounce and despawn after four seconds.
-    "sonic-hands-rings": { at: FIRST_FINE, prop: "ring" }, // line 173
+    "sonic-hands-rings": { at: FIRST_FINE }, // line 173
     "sonic-pays-first-fine": { at: FIRST_FINE, amount: 32 },
     "robotnik-pockets": {
       pending: "Robotnik pockets the rings. Needs a pocket gesture.",
@@ -215,7 +221,7 @@ export const sceneOneBlocking: SceneBlocking = {
     }, // line 179
     "sonic-good-luck": { start: 4914, hold: 96 }, // line 183
     "officer-another-fifty": { start: 5016, hold: 78 }, // line 187
-    "sonic-drops-second-fine": { at: SECOND_FINE, prop: "ring" },
+    "sonic-drops-second-fine": { at: SECOND_FINE },
     "sonic-pays-second-fine": { at: SECOND_FINE, amount: 32 },
     "mario-enters": {
       from: "stage-left",
@@ -232,7 +238,7 @@ export const sceneOneBlocking: SceneBlocking = {
     "officer-pipe-diving": { start: 5241, hold: 78 }, // line 199
     "officer-beats-mario": {
       pending:
-        "The officer beats Mario to a pulp with his truncheon. Bad Cop's Baton Smack (local art) is the candidate; needs Mario and a hit reaction.",
+        "The officer beats Mario to a pulp with his truncheon. Bad Cop's Baton Smack is the candidate; needs Mario and a hit reaction.",
       start: 5325,
       end: 5385,
     }, // line 201

@@ -11,7 +11,7 @@ export interface RehearsalActor {
   /** Frames to walk between their spot and an exit mark. */
   readonly walkFrames: Frame;
   /**
-   * Set for an actor whose artwork is local-only: a checkout without it skips the entry instead
+   * Set for an actor whose artwork is a supplied asset: a checkout without it skips the entry instead
    * of failing the room.
    */
   readonly localArt?: boolean;

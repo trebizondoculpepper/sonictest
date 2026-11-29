@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { compileSceneOne } from "../dev-four/scene-one";
+import { compileRehearsalScene } from "../dev-four/rehearsal-scene";
+import { compileSceneOne, sceneOne } from "../dev-four/scene-one";
 import { actorBehaviours } from "../objects/actors";
 import { evaluateScene, sceneLength } from "../performance/evaluate";
 import type { DeductCue } from "../screenplay/cues";
@@ -96,5 +97,20 @@ describe("Sonic's ring balance", () => {
     session.run("toggle-play");
     session.advance(0.5);
     expect(session.state()).toEqual(evaluateScene(cues, openings, session.frame, owned.behaviours));
+  });
+
+  it("takes the released prop from Sonic's Releases trait, and reports a prop without Scatter", () => {
+    const withoutRingArt = compileRehearsalScene({
+      ...sceneOne,
+      cast: sceneOneCast.map((member) =>
+        member.id === "ring"
+          ? { ...member, traits: member.traits.filter(({ trait }) => trait !== "scatter") }
+          : member,
+      ),
+    }).result;
+    if (withoutRingArt.ok) throw new Error("a release of a prop without Scatter must not compile");
+    expect(withoutRingArt.diagnostics.map(({ message }) => message).join("\n")).toMatch(
+      /sonic releases "ring", which isn't in the cast with a Scatter trait/,
+    );
   });
 });

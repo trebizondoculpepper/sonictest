@@ -20,6 +20,6 @@ export const impactStarsSettings: ParticleBurstSettings = {
 /** Impact stars: a reusable one-shot hit effect, centred on its cue point. */
 export const impactStars: ObjectDefinition = {
   id: "impact-stars",
-  label: "Impact stars (local)",
+  label: "Impact stars",
   traits: [{ trait: "particle-burst", settings: impactStarsSettings }],
 };

@@ -46,6 +46,7 @@ describe("Dev One objects", () => {
         "Walk",
         "Run",
         "Laugh",
+        "Smile (held)",
         "Shocked",
         "Angry",
         "Tinkering",
@@ -146,6 +147,7 @@ describe("Robotnik's expanded catalogue", () => {
       ["walk", true],
       ["run", true],
       ["laugh", true],
+      ["smile", false],
       ["shocked", false],
       ["angry", true],
       ["tinkering", true],
@@ -181,33 +183,40 @@ describe("Robotnik's expanded catalogue", () => {
   });
 });
 
-describe("Bad Cop (local pack)", () => {
-  it("uses the same officer definition for the cast regardless of local artwork", () => {
+describe("Bad Cop (supplied pack)", () => {
+  it("uses the same officer definition for the cast regardless of supplied artwork", () => {
     expect(objectDefinitions.filter(({ id }) => id === "police-officer")).toEqual([badCop]);
     expect(publicObjectDefinitions.includes(badCop)).toBe(false);
   });
 
   it.skipIf(!hasBadCopPack)(
-    "offers idle, the full 12-frame walk loop, a one-shot Baton Smack and run",
+    "offers idle, the full 12-frame walk loop, a one-shot Baton Smack, run and a held settled pose",
     () => {
+      expect(badCopClips.find(({ name }) => name === "settled")?.frames[0].rect).toEqual(
+        badCopClips[0].frames[0].rect,
+      );
       expect(badCopClips.map(({ name, frames, loop }) => [name, frames.length, loop])).toEqual([
         ["idle", 7, true],
         ["walk", 12, true],
         ["baton-smack", 12, false],
         ["run", 8, true],
+        ["settled", 1, false],
       ]);
     },
   );
 
   it.skipIf(!hasBadCopPack)("gives every frame its own slot on the strip", () => {
-    const xs = badCopClips.flatMap(({ frames }) => frames.map(({ rect }) => rect.x / 128));
+    // The held settled pose reuses Idle's first slot rather than adding one.
+    const xs = badCopClips
+      .filter(({ name }) => name !== "settled")
+      .flatMap(({ frames }) => frames.map(({ rect }) => rect.x / 128));
     expect(new Set(xs).size).toBe(xs.length);
     expect(Math.min(...xs)).toBe(0);
     expect(Math.max(...xs)).toBe(xs.length - 1);
   });
 });
 
-describe("Badniks (local sheet)", async () => {
+describe("Badniks (supplied sheet)", async () => {
   const { badniksSheetUrl } = await import("../sprites/badniks-sheet");
   const { motobug, buzzBomber, caterkiller, motobugClips, buzzBomberClips, caterkillerClips } =
     await import("./badniks");
@@ -248,7 +257,7 @@ describe("Badniks (local sheet)", async () => {
   });
 });
 
-describe("Animal Friends (local sheet)", async () => {
+describe("Animal Friends (supplied sheet)", async () => {
   const { animalsSheetUrl } = await import("../sprites/animals-sheet");
   const animals = await import("./animals");
 
@@ -285,11 +294,11 @@ describe("Animal Friends (local sheet)", async () => {
   });
 
   it("lists Picky under his own name", () => {
-    expect(animals.mouseStandIn.label).toBe("Picky the Pig (local)");
+    expect(animals.mouseStandIn.label).toBe("Picky the Pig");
   });
 });
 
-describe("Paper Mario (local sheet)", async () => {
+describe("Paper Mario (supplied sheet)", async () => {
   const { marioSheetUrl } = await import("../sprites/mario-sheet");
   const { mario, marioClips } = await import("./mario");
   const { sceneOneCast } = await import("../scenes/scene-one.cast");
@@ -366,7 +375,7 @@ describe("Paper Mario (local sheet)", async () => {
   });
 });
 
-describe("Ring (local sheet)", async () => {
+describe("Ring (supplied sheet)", async () => {
   const { commonObjectsUrl } = await import("../sprites/assets");
   const { ring, ringClips } = await import("./ring");
 
@@ -472,7 +481,7 @@ describe("Dev One audition catalogue", async () => {
   const officers = (list: readonly { id: string }[]) =>
     list.filter(({ id }) => id === "police-officer");
 
-  it("lists one officer, Bad Cop, when the local pack is present", () => {
+  it("lists one officer, Bad Cop, when the supplied pack is present", () => {
     const withPack = auditionCatalogue([
       { definition: sonic, available: true },
       { definition: badCop, available: true },

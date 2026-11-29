@@ -85,6 +85,15 @@ export const robotnikClips: readonly Clip[] = [
     baseline: 92,
   },
   {
+    name: "smile",
+    label: "Smile (held)",
+    // Laugh's first frame, held: a warm, closed smile.
+    frames: cells(8, [97, 38, 36, 54]),
+    loop: false,
+    facing: "right",
+    baseline: 92,
+  },
+  {
     name: "shocked",
     label: "Shocked",
     // SHOCKED: a single held pose.

@@ -24,12 +24,6 @@ export interface FreezeBlocking {
   readonly at: Frame;
 }
 
-/** Release a burst of a prop (by actor ID, such as "ring") from where the actor is at a frame. */
-export interface ReleaseBlocking {
-  readonly at: Frame;
-  readonly prop: string;
-}
-
 /** Take rings from the actor's balance at a frame. */
 export interface DeductBlocking {
   readonly at: Frame;
@@ -96,7 +90,6 @@ export type CueBlocking =
       | DialogueBlocking
       | FreezeBlocking
       | DeductBlocking
-      | ReleaseBlocking
       | FaceBlocking
       | GestureBlocking
       | EntranceBlocking

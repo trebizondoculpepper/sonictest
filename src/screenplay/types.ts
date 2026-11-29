@@ -21,7 +21,7 @@ export interface CastMember {
 }
 
 /** The type of one blocking field, checked by the compiler (#13). */
-export type FieldType = "frame" | "mark" | "cycle" | "facing" | "placement" | "count" | "actor";
+export type FieldType = "frame" | "mark" | "cycle" | "facing" | "placement" | "count";
 
 /** The blocking a step needs: field name to type. Optional fields end with "?". */
 export type BlockingSchema = Readonly<Record<string, FieldType>>;

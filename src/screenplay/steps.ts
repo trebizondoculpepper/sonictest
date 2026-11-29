@@ -159,8 +159,9 @@ export const release: StepDefinition = {
   name: "scatter",
   pattern: "{actor} releases",
   requires: "releases",
-  meaning: "Release a burst of a prop (such as rings) from wherever the actor is at a frame.",
-  blocking: { at: "frame", prop: "actor" },
+  meaning:
+    "Release a burst of the prop the actor's Releases trait names (such as rings) from wherever the actor is at a frame.",
+  blocking: { at: "frame" },
 };
 
 export const turn: StepDefinition = {

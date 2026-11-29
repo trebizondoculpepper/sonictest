@@ -12,7 +12,7 @@ const scriptOnly = (id: string, label: string, names: readonly string[]): Object
 /**
  * Everyone Scene One names. Each character uses its full object definition when this checkout
  * has one that declares screenplay names; otherwise a script-only stand-in that can speak and
- * appear in placeholders but has no artwork. Local-only artwork never enters Git or Pages.
+ * appear in placeholders but has no artwork, for a checkout without that supplied asset.
  */
 const characters: readonly ObjectDefinition[] = [
   scriptOnly("sonic", "Sonic", ["Sonic"]),
