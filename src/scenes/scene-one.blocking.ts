@@ -233,7 +233,16 @@ export const sceneOneBlocking: SceneBlocking = {
       end: LOOK + 78,
     },
     "rocky-help": { start: 3117, hold: 36 }, // line 123
-    "rocky-wriggles-free": { release: "rocky-drop", exit: "stage-right", start: LOOK + 78 },
+    // Without the supplied animals sheet, Rocky has no escape movement, so it's captioned instead.
+    "rocky-wriggles-free": withArtwork(
+      animalsSheetUrl,
+      { release: "rocky-drop", exit: "stage-right", start: LOOK + 78 },
+      {
+        pending: "Rocky wriggles free and flops away. Supplied animals artwork unavailable.",
+        start: LOOK + 78,
+        end: LOOK + 102,
+      },
+    ),
     "robotnik-returns": {
       from: "robotnik-loading",
       to: "right-spot",
