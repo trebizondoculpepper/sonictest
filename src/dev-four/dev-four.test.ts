@@ -176,6 +176,8 @@ describe("Dev Four", () => {
         "mario-stop",
       );
       expect(landed).toMatchObject({ position: mark, facing: "right", cycle: "idle" });
+      // About 10% from the left edge of the reference wide shot.
+      expect(sceneOneBlocking.marks?.["mario-stop"]).toBe(10);
       expect(result.ok && result.notes?.some(({ beat }) => beat === "mario-enters")).toBe(false);
       // Played through, the entrance lands on the same pose as jumping straight to it.
       const session = new PerformanceSession(cues, openings, sceneOneBlocking.camera);
