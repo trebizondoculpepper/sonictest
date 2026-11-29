@@ -3,6 +3,7 @@ import modgenSonic from "../assets/modgen-sonic.png";
 import type { Pixels } from "./isolate";
 import { officerPlaceholderSheet } from "./officer-placeholder";
 import { badCopStrip } from "./bad-cop-pack";
+import { animalsSheetUrl } from "./animals-sheet";
 import { badniksSheetUrl } from "./badniks-sheet";
 
 /** Decode an image file into pixels. */
@@ -27,4 +28,5 @@ export const sheetSources: ReadonlyMap<string, () => Promise<Pixels>> = new Map(
   ["officer-placeholder", async () => officerPlaceholderSheet()],
   ["bad-cop", badCopStrip],
   ...(badniksSheetUrl ? [["badniks", image(badniksSheetUrl)] as const] : []),
+  ...(animalsSheetUrl ? [["animals", image(animalsSheetUrl)] as const] : []),
 ]);
