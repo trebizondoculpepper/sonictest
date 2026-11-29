@@ -46,6 +46,7 @@ describe("Dev One objects", () => {
         "Walk",
         "Run",
         "Laugh",
+        "Smile (held)",
         "Shocked",
         "Angry",
         "Tinkering",
@@ -146,6 +147,7 @@ describe("Robotnik's expanded catalogue", () => {
       ["walk", true],
       ["run", true],
       ["laugh", true],
+      ["smile", false],
       ["shocked", false],
       ["angry", true],
       ["tinkering", true],
@@ -188,19 +190,26 @@ describe("Bad Cop (local pack)", () => {
   });
 
   it.skipIf(!hasBadCopPack)(
-    "offers idle, the full 12-frame walk loop, a one-shot Baton Smack and run",
+    "offers idle, the full 12-frame walk loop, a one-shot Baton Smack, run and a held settled pose",
     () => {
+      expect(badCopClips.find(({ name }) => name === "settled")?.frames[0].rect).toEqual(
+        badCopClips[0].frames[0].rect,
+      );
       expect(badCopClips.map(({ name, frames, loop }) => [name, frames.length, loop])).toEqual([
         ["idle", 7, true],
         ["walk", 12, true],
         ["baton-smack", 12, false],
         ["run", 8, true],
+        ["settled", 1, false],
       ]);
     },
   );
 
   it.skipIf(!hasBadCopPack)("gives every frame its own slot on the strip", () => {
-    const xs = badCopClips.flatMap(({ frames }) => frames.map(({ rect }) => rect.x / 128));
+    // The held settled pose reuses Idle's first slot rather than adding one.
+    const xs = badCopClips
+      .filter(({ name }) => name !== "settled")
+      .flatMap(({ frames }) => frames.map(({ rect }) => rect.x / 128));
     expect(new Set(xs).size).toBe(xs.length);
     expect(Math.min(...xs)).toBe(0);
     expect(Math.max(...xs)).toBe(xs.length - 1);
