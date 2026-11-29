@@ -22,10 +22,10 @@ export const sceneOneBlocking: SceneBlocking = {
   set: "green-hill-day",
   camera: "wide",
   fps: TIMELINE_FPS,
-  // Mario comes in from the other side to the officer's entrance and stops left of Sonic.
-  // The goal signpost stands just left of Sonic's Left Spot, leaving Mario's 10% mark clear.
-  // The officer stands at 55%, a little right of centre.
-  marks: { "badnik-impact": 65, "mario-stop": 20, "signpost-stop": 25, "officer-stop": 55 },
+  // Mario comes in from Stage Left and stops near the left edge (10%), clear of Sonic. The goal
+  // signpost stands just left of Sonic's Left Spot, between them. The officer stands at 55%, a
+  // little right of centre.
+  marks: { "badnik-impact": 65, "mario-stop": 10, "signpost-stop": 25, "officer-stop": 55 },
   opening: {
     sonic: "offstage",
     "police-officer": "offstage",
@@ -102,8 +102,9 @@ export const sceneOneBlocking: SceneBlocking = {
     "sonic-v-sign": {
       start: 240,
       hold: 24,
+      // His raised hand plays the V-sign for this pass; a full-body pose follows only if it
+      // doesn't sell the joke.
       cycle: "v-sign",
-      standIn: "Sonic’s V-sign uses the raised-hand stand-in.",
     }, // line 17
     "sonic-catchphrase": { start: 270, hold: 51 }, // line 21
     "officer-calls": { start: 327, hold: 60 }, // line 25
@@ -135,7 +136,6 @@ export const sceneOneBlocking: SceneBlocking = {
       start: 1557,
       hold: 24,
       cycle: "v-sign",
-      standIn: "Sonic holds up the raised-hand stand-in for the V-sign.",
     }, // line 69
     "officer-pushing": { start: 1587, hold: 87 }, // line 73
     "sonic-peace": { start: 1680, hold: 51 }, // line 77

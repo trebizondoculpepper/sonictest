@@ -121,10 +121,10 @@ export const sonicClips: readonly Clip[] = [
   },
   {
     name: "v-sign",
-    label: "V-sign (stand-in: raised hand)",
-    // STAND-IN. The sheet's only V-sign is on the end-of-act signpost (x 114, y 404), which is
-    // not a playable-size body pose. Until cleared art exists, this uses the two raised-hand
-    // frames at the bottom left, marked REPEAT.
+    label: "V-sign (raised hand)",
+    // The sheet's only V-sign is on the end-of-act signpost (x 114, y 404), which is not a
+    // playable-size body pose, so the V-sign beats use the two raised-hand frames at the bottom
+    // left, marked REPEAT. A dedicated full-body V-sign is a follow-up only if this doesn't read.
     frames: frames(10, [33, 407, 33, 44], [67, 407, 34, 44]),
     loop: true,
     facing: "right",
@@ -152,6 +152,8 @@ export const sonic: ObjectDefinition = {
       },
     },
     { trait: "gesture", settings: {} },
+    // Sonic drops rings when fined; the ring prop's Scatter trait spreads them.
+    { trait: "releases", settings: { prop: "ring" } },
     { trait: "screenplay-names", settings: { names: ["Sonic"] } },
   ],
 };

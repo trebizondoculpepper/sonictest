@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { commonObjectsUrl } from "../sprites/assets";
 import { marioSheetUrl } from "../sprites/mario-sheet";
 import { objectDefinitions } from "../objects";
 import { actorBehaviours, actorCapabilities } from "../objects/actors";
@@ -23,7 +22,7 @@ const compile = (blocking: RehearsalBlocking) =>
   );
 const behaviours = actorBehaviours(objectDefinitions).behaviours;
 
-/** Dev Two's stage with only its controller trait mounted (no DOM or WebGL needed). */
+/** Dev Two's stage with only its controller traits mounted (no DOM or WebGL needed). */
 function session(blocking: RehearsalBlocking = devTwoBlocking) {
   const result = compile(blocking);
   if (!result.ok) throw new Error(result.diagnostics.map(({ message }) => message).join("\n"));
@@ -31,7 +30,9 @@ function session(blocking: RehearsalBlocking = devTwoBlocking) {
   const board = new CommandBoard();
   const controller = {
     ...devTwoRoom,
-    traits: devTwoRoom.traits.filter(({ trait }) => trait === "stage-occupancy"),
+    traits: devTwoRoom.traits.filter(({ trait }) =>
+      ["stage-occupancy", "release-control"].includes(trait),
+    ),
   };
   new ObjectInstance(controller, registerRehearsalTraits(new TraitRegistry<RehearsalContext>()), {
     root: undefined as never,
@@ -94,7 +95,6 @@ describe("Dev Two compile", () => {
     const skipped = compile({
       ...devTwoBlocking,
       actors: [{ actor: "nobody-local", ...entry, localArt: true }],
-      scatterEmitter: "nobody-local",
     });
     expect(skipped.ok).toBe(true);
     expect(skipped.ok && skipped.moves.has("nobody-local")).toBe(false);
@@ -140,27 +140,38 @@ describe("Dev Two rehearsal", () => {
     expect(rehearsal.state().actors.has("caterkiller")).toBe(false);
   });
 
-  it("releases rings from wherever Sonic is, and clears them after four seconds", () => {
+  it("puts Release Rings in Sonic's row, usable only while he's on stage", () => {
     const rehearsal = session();
-    if (!commonObjectsUrl) {
-      expect(() => rehearsal.canStart("ring", "release")).toThrow();
-      return;
-    }
+    expect(() => rehearsal.canStart("ring", "release")).toThrow();
+    // Offstage: disabled, and the command path refuses too, so no burst at a fallback mark.
+    expect(rehearsal.canStart("sonic", "release")).toBe(false);
+    rehearsal.run("release:sonic");
+    expect(rehearsal.state().effects).toEqual([]);
+  });
+
+  it("releases rings from Sonic's position at that frame, mid-move or standing", () => {
+    const rehearsal = session();
     rehearsal.run("bringOn:sonic");
-    frames(rehearsal, 36);
-    rehearsal.run("release:ring");
-    const sonic = rehearsal.state().actors.get("sonic")!.position;
+    frames(rehearsal, 18);
+    expect(rehearsal.canStart("sonic", "release")).toBe(true);
+    const walking = rehearsal.state().actors.get("sonic")!.position;
+    rehearsal.run("release:sonic");
     const first = rehearsal.state().effects;
     expect(first).toHaveLength(32);
-    for (const ring of first) expect(ring.position).toEqual(sonic);
-    expect(rehearsal.canStart("ring", "release")).toBe(false);
+    for (const ring of first) expect(ring.position).toEqual(walking);
+    frames(rehearsal, 30);
+    const standing = rehearsal.state().actors.get("sonic")!.position;
+    expect(standing).toEqual(leftSpot);
+    expect(standing).not.toEqual(walking);
+    rehearsal.run("release:sonic");
+    // The first burst carries on where it started; the second starts at Left Spot.
+    const effects = rehearsal.state().effects;
+    expect(effects).toHaveLength(64);
+    expect(effects.slice(32).every(({ position }) => position.x === standing.x)).toBe(true);
     // Sonic's own moves aren't blocked by a burst.
     expect(rehearsal.canStart("sonic", "sendOffLeft")).toBe(true);
-    frames(rehearsal, 95);
-    expect(rehearsal.state().effects).toHaveLength(32);
-    frames(rehearsal, 1);
+    frames(rehearsal, 96);
     expect(rehearsal.state().effects).toEqual([]);
-    expect(rehearsal.canStart("ring", "release")).toBe(true);
   });
 
   it("walks Mario in from Stage Left to the Left Spot and off again, when his sheet is here", () => {
