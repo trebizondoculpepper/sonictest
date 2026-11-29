@@ -24,6 +24,8 @@ export interface PreviewAction {
 export interface TraitAttachment {
   actions?(): readonly PreviewAction[];
   invoke?(action: string, inputs: Readonly<Record<string, ActionInputValue>>): void;
+  /** Named interfaces this attachment offers to rooms and controllers, such as a clip player. */
+  capabilities?: Readonly<Record<string, unknown>>;
   dispose?(): void;
 }
 
@@ -100,6 +102,18 @@ export class ObjectInstance {
     for (const input of owner.action.inputs)
       values[input.name] = inputs[input.name] ?? input.default;
     owner.attachment.invoke?.(name, values);
+  }
+
+  /**
+   * The first attachment's implementation of a named capability, or undefined when no trait
+   * on this object offers it. Callers choose behavior by capability, never by object ID.
+   */
+  capability<T>(name: string): T | undefined {
+    for (const attachment of this.#attachments) {
+      const found = attachment.capabilities?.[name];
+      if (found !== undefined) return found as T;
+    }
+    return undefined;
   }
 
   /** Dispose attachments in reverse attachment order. Safe to call more than once. */

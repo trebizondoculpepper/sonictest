@@ -101,3 +101,13 @@ footer {
   color: #b6cec4;
   pointer-events: none;
 }
+
+select {
+  font: inherit;
+  padding: 6px 8px;
+  border-radius: 7px;
+}
+#frame-counter {
+  min-width: 12ch;
+  font-variant-numeric: tabular-nums;
+}

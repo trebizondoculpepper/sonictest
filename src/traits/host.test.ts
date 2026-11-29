@@ -167,3 +167,14 @@ describe("trait host", () => {
     expect(instance.disposed).toBe(true);
   });
 });
+
+describe("capabilities", () => {
+  it("finds a capability offered by any attached trait, and none for unknown names", () => {
+    const registry = new TraitRegistry().register(animationClips());
+    const instance = new ObjectInstance(sonic, registry);
+    const player = instance.capability<{ active(): unknown }>("clip-player");
+    expect(player).toBeDefined();
+    expect(player!.active()).toBeUndefined();
+    expect(instance.capability("teleport")).toBeUndefined();
+  });
+});

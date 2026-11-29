@@ -1,3 +1,4 @@
+import { mountDevOne } from "./rooms/dev-one";
 import { mountScene } from "./scene";
 
 /** A page the app can open by name with ?room=NAME. */
@@ -29,8 +30,19 @@ const hillside: Room = {
   },
 };
 
+const devOne: Room = {
+  title: "Dev One",
+  async mount(root) {
+    stamp(root, "room-dev1");
+    await mountDevOne(root);
+  },
+};
+
 /** Every room, by the name used in ?room=NAME. Add a room by adding an entry. */
-export const rooms: ReadonlyMap<string, Room> = new Map([["hillside", hillside]]);
+export const rooms: ReadonlyMap<string, Room> = new Map([
+  ["hillside", hillside],
+  ["dev1", devOne],
+]);
 
 export const DEFAULT_ROOM = "hillside";
 

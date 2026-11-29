@@ -61,5 +61,13 @@ export const sonicClips: readonly Clip[] = [
 export const sonic: ObjectDefinition = {
   id: "sonic",
   label: "Sonic",
-  traits: [{ trait: "animation-clips", settings: { clips: sonicClips } }],
+  traits: [
+    {
+      trait: "animation-clips",
+      settings: {
+        sheet: { asset: "modgen-sonic", backgroundPixel: [15, 90] },
+        clips: sonicClips,
+      },
+    },
+  ],
 };
