@@ -48,14 +48,25 @@ export const sceneOneBlocking: SceneBlocking = {
       cycle: "dash",
       arrivalFacing: "right",
     },
+    // Sonic bursts through Motobug: he curls into his spinning ball before contact, is spinning
+    // at the impact frame (84, when his dash passes the Badnik Impact mark and Motobug goes),
+    // rolls on to the Left Spot and uncurls there into his idle, facing the freed rabbit.
     "sonic-bursts": {
-      pending: "Motobug breaks apart as Sonic dashes through. Badnik destruction effect pending.",
-      start: 84,
-      end: 90,
+      start: 78,
+      hold: 14,
+      cycle: "spin",
     }, // line 5
     "motobug-disappears": withArtwork(
       badniksSheetUrl,
-      { to: "badnik-impact", start: 84, arrive: 85, cycle: "hold" },
+      {
+        to: "badnik-impact",
+        start: 84,
+        arrive: 85,
+        cycle: "hold",
+        // Motobug just vanishes for now; the caption marks the missing effect at the impact.
+        standIn: "Motobug breaks apart as Sonic spins through. Badnik destruction effect pending.",
+        standInHold: 6,
+      },
       {
         pending: "Motobug disappears at impact. Local Motobug artwork unavailable.",
         start: 84,

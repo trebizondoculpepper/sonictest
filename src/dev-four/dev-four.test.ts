@@ -29,14 +29,55 @@ describe("Dev Four", () => {
   });
 
   it("captions a missing action at its authored frame and clears it when the cue ends", () => {
-    const { start, end } = beats["sonic-bursts"];
+    const { start, end } = beats["sonic-face-palms"];
     expect(at(start)).toContainEqual(
       expect.objectContaining({
         speaker: "[PENDING]",
-        text: expect.stringMatching(/destruction effect pending/i),
+        text: expect.stringMatching(/face-palm gesture/i),
       }),
     );
-    expect(at(end)).toEqual([]);
+    expect(at(end)).not.toContainEqual(expect.objectContaining({ speaker: "[PENDING]" }));
+  });
+
+  it("curls Sonic into his spinning ball through the Motobug, then uncurls him at Left Spot", () => {
+    const owned = actorBehaviours(sceneOneCast);
+    const scene = (frame: number) => evaluateScene(cues, openings, frame, owned.behaviours);
+    const sonicAt = (frame: number) => scene(frame).actors.get("sonic");
+    const curl = beats["sonic-bursts"].start;
+    const { arrive } = beats["sonic-dashes-in"];
+    const impact = beats["motobug-disappears"]?.start ?? 84;
+    expect(sonicAt(curl - 1)?.cycle).toBe("dash");
+    expect(sonicAt(curl)?.cycle).toBe("spin");
+    // Spinning on the impact frame, right where Motobug is.
+    const atImpact = sonicAt(impact)!;
+    expect(atImpact.cycle).toBe("spin");
+    const mark = resolveMark(
+      { ...greenHillDay, marks: { ...greenHillDay.marks, ...sceneOneBlocking.marks } },
+      "badnik-impact",
+    );
+    expect(atImpact.position.x).toBeCloseTo(mark.x);
+    // The missing destruction effect is captioned at the impact.
+    expect(
+      scene(impact).captions.some(({ text }) =>
+        /destruction effect pending|artwork unavailable/i.test(text),
+      ),
+    ).toBe(true);
+    // Still rolling until he reaches Left Spot, then upright in his idle facing the rabbit.
+    expect(sonicAt(arrive - 1)?.cycle).toBe("spin");
+    expect(sonicAt(arrive)).toMatchObject({ cycle: "idle", facing: "right" });
+    expect(sonicAt(beats["rabbit-free"].start)?.cycle).toBe("idle");
+    // Scrubbing and playing through agree.
+    const session = new PerformanceSession(
+      cues,
+      openings,
+      sceneOneBlocking.camera,
+      owned.behaviours,
+    );
+    session.run("toggle-play");
+    for (let i = 0; i < 4; i++) session.advance(impact / 24 / 4);
+    expect(session.frame).toBe(impact);
+    expect(session.state().actors.get("sonic")).toEqual(atImpact);
+    owned.dispose();
   });
 
   it("starts Sonic offstage, dashes left, and settles at Left Spot facing right", () => {
@@ -47,12 +88,11 @@ describe("Dev Four", () => {
     const takeoff = sonicAt(start)!;
     const arrival = sonicAt(arrive)!;
     expect(takeoff).toMatchObject({ cycle: "dash", facing: "left" });
-    expect(sonicAt(arrive - 1)).toMatchObject({ cycle: "dash", facing: "left" });
+    expect(sonicAt(arrive - 1)).toMatchObject({ facing: "left" });
     expect(takeoff.position.x).toBeGreaterThan(arrival.position.x);
     expect(arrival).toMatchObject({ facing: "right" });
     expect(arrival.cycle).not.toBe("dash");
     expect(sonicAt(beats["sonic-safe"].start)?.position).toEqual(arrival.position);
-    expect(at(beats["sonic-bursts"].start)[0].text).toMatch(/destruction effect pending/i);
   });
 
   it("plays the V-sign stand-in during its cue and returns to idle afterward", () => {

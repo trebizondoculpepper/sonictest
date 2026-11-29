@@ -10,7 +10,7 @@ Shot: Wide
 
 [SONIC enters.] {#sonic-dashes-in}
 
-[SONIC bursts through the MOTOBUG.] {#sonic-bursts}
+[SONIC gestures.] {#sonic-bursts}
 
 [MOTOBUG exits.] {#motobug-disappears}
 
