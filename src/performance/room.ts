@@ -9,7 +9,12 @@ import { PerformanceSession } from "./session";
 import { registerPerformanceTraits, type PerformanceContext } from "./traits";
 import { recordingUrl } from "../recordings/assets";
 import { WebAudioOutput } from "../recordings/audio-output";
-import { dialogueAudio, type DialogueAudioContext } from "../recordings/dialogue-audio";
+import {
+  DIALOGUE_AUDIO,
+  dialogueAudio,
+  type DialogueAudio,
+  type DialogueAudioContext,
+} from "../recordings/dialogue-audio";
 import { bindRecordings, formatRecordingDiagnostic } from "../recordings/manifest";
 import { inspectionRecordings } from "../scenes/inspection.recordings";
 
@@ -85,8 +90,21 @@ export function mountPerformance(root: HTMLElement) {
     takes: recordings.takes,
     audio,
   });
+  // Takes that can't play are listed under the shot; the scene plays on without them.
+  const panel = root.querySelector<HTMLElement>("#diagnostics")!;
+  const dialogue = room.capability<DialogueAudio>(DIALOGUE_AUDIO)!;
+  const showUnavailable = () => {
+    const lines = dialogue
+      .unavailable()
+      .map(({ beat, asset, reason }) => `Recording for ${beat} (${asset}) unavailable: ${reason}`);
+    panel.hidden = lines.length === 0;
+    panel.textContent = lines.join("\n");
+  };
+  showUnavailable();
+  const stopShowing = dialogue.onChange(showUnavailable);
   session.seek(0);
   return () => {
+    stopShowing();
     room.dispose();
     audio.dispose();
     owned.dispose();

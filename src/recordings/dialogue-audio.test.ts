@@ -27,7 +27,7 @@ class FakeAudio implements AudioOutput {
     return Promise.resolve(this.status(asset));
   }
   status(asset: string): TakeStatus {
-    return this.statuses[asset] ?? { state: "ready" };
+    return this.statuses[asset] ?? { state: "ready", duration: 60 };
   }
   start(asset: string, offset: number, out: number): Voice | undefined {
     if (this.status(asset).state !== "ready") return undefined;
@@ -135,6 +135,35 @@ describe("dialogue audio", () => {
     expect(audio.sounding()).toEqual([expect.objectContaining({ offset: 0.5 + 1 })]);
     session.run("restart");
     expect(audio.sounding()).toEqual([expect.objectContaining({ offset: 0.5 })]);
+  });
+
+  it("restarts from the in point on restart or a short seek, even within the drift tolerance", () => {
+    const { session, audio, play } = mount();
+    session.run("toggle-play");
+    play(2 / 24);
+    session.run("restart");
+    expect(audio.sounding()).toEqual([expect.objectContaining({ offset: 0.5 })]);
+    expect(audio.started).toHaveLength(2);
+    play(6 / 24);
+    const target = session.frame - 2;
+    session.seek(target);
+    expect(audio.sounding()).toEqual([expect.objectContaining({ offset: 0.5 + target / 24 })]);
+    expect(audio.started).toHaveLength(3);
+  });
+
+  it("reports a take whose out point is past the end of its file", async () => {
+    const audio = new FakeAudio({
+      "test-takes/officer-calls.wav": { state: "ready", duration: 1.5 },
+    });
+    const { room } = mount(inspectionRecordings, audio);
+    await Promise.resolve();
+    expect(room.capability<DialogueAudio>(DIALOGUE_AUDIO)!.unavailable()).toEqual([
+      {
+        beat: "officer-calls",
+        asset: "test-takes/officer-calls.wav",
+        reason: "Out point 2 s is past the end of the file (1.50 s)",
+      },
+    ]);
   });
 
   it("plays the visible line after the offscreen one, never both at once", () => {
