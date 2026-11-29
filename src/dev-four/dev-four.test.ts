@@ -374,6 +374,45 @@ describe("Dev Four", () => {
     expect(session.state()).toEqual(evaluateScene(cues, openings, session.frame, owned.behaviours));
   });
 
+  it('walks Sonic over to tap the signpost, spins it on arrival, and has him back before "this?"', () => {
+    const owned = actorBehaviours(sceneOneCast);
+    const scene = (frame: number) => evaluateScene(cues, openings, frame, owned.behaviours);
+    const set = { ...greenHillDay, marks: { ...greenHillDay.marks, ...sceneOneBlocking.marks } };
+    const there = beats["sonic-steps-to-signpost"];
+    const back = beats["sonic-steps-back"];
+    const line = beats["sonic-this"];
+    // One walk cycle (36 ticks, 15 frames) each way.
+    expect(there.arrive - there.start).toBe(15);
+    expect(back.arrive - back.start).toBe(15);
+    expect(scene(there.start + 7).actors.get("sonic")).toMatchObject({
+      cycle: "walk",
+      facing: "left",
+    });
+    expect(scene(there.arrive).actors.get("sonic")).toMatchObject({
+      position: resolveMark(set, "signpost-tap"),
+      facing: "left",
+    });
+    expect(resolveMark(set, "signpost-tap").x).toBeGreaterThan(resolveMark(set, "signpost-stop").x);
+    // The spin starts on the arrival frame and has finished turning by the line.
+    expect(beats["signpost-spins"].start).toBe(there.arrive);
+    expect(scene(there.arrive).actors.get("signpost")).toMatchObject({ cycle: "spin", tick: 0 });
+    const spin = signpostClips.find(({ name }) => name === "spin")!;
+    const atLine = scene(line.start).actors.get("signpost")!;
+    expect(sampleClip(spin, atLine.tick, TICKS_PER_SECOND).index).toBe(spin.frames.length - 1);
+    // Back on his mark, facing the officer, settled before he speaks.
+    expect(back.arrive).toBeLessThan(line.start);
+    expect(scene(line.start).actors.get("sonic")).toMatchObject({
+      position: resolveMark(set, "left-spot"),
+      facing: "right",
+      cycle: "idle",
+    });
+    const session = new PerformanceSession(cues, openings, "wide", owned.behaviours);
+    session.seek(there.start - 3);
+    session.run("toggle-play");
+    session.advance(1);
+    expect(session.state()).toEqual(scene(session.frame));
+  });
+
   it("plays the whole scene, pauses, restarts, and matches direct evaluation", () => {
     const session = new PerformanceSession(cues, openings, sceneOneBlocking.camera);
     expect(session.length).toBeGreaterThanOrEqual(beats["officer-beats-mario"].end);

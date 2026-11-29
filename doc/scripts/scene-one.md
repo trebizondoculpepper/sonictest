@@ -73,7 +73,12 @@ It's a slogan about running.
 **POLICE OFFICER** {#officer-sign}
 
 Again, that's your interpretation. And the intollerant sign you made with your hand?
+[SONIC turns.] {#sonic-faces-signpost}
+[SONIC walks.] {#sonic-steps-to-signpost}
 [SIGNPOST gestures.] {#signpost-spins}
+[SONIC walks.] {#sonic-steps-back}
+
+Sonic steps over and taps the signpost. It spins to his V-sign, and he steps back to his spot.
 **SONIC** {#sonic-this}
 
 this?
