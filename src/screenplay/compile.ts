@@ -91,7 +91,13 @@ const timingChecks: Record<string, (entry: Entry) => string | undefined> = {
   exit: (entry) => moveTiming(entry),
   dialogue: (entry) => holdTiming(entry),
   gesture: (entry) => holdTiming(entry),
-  hold: (entry) => holdTiming(entry),
+  hold: (entry) =>
+    holdTiming(entry) ??
+    (entry.behindFrom === undefined ||
+    ((entry.behindFrom as number) >= (entry.start as number) &&
+      (entry.behindFrom as number) < (entry.start as number) + (entry.hold as number))
+      ? undefined
+      : "behindFrom must fall within the hold"),
 };
 
 function holdTiming(entry: Entry) {
@@ -394,6 +400,7 @@ const stepHandlers: Record<string, StepHandler> = {
       target: beat.references.target,
       start: entry.start as number,
       end: (entry.start as number) + (entry.hold as number),
+      ...(entry.behindFrom === undefined ? {} : { behindFrom: entry.behindFrom as number }),
     }),
     frame: (cue) => (cue as HoldCue).start,
   },

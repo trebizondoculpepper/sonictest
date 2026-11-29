@@ -180,7 +180,7 @@ export const holdStep: StepDefinition = {
   pattern: "{actor} holds {target}",
   requires: "hold",
   meaning: "Pick up the target and carry it at the actor's hand anchor until the hold ends.",
-  blocking: { start: "frame", hold: "frame" },
+  blocking: { start: "frame", hold: "frame", "behindFrom?": "frame" },
 };
 
 export const pay: StepDefinition = {
