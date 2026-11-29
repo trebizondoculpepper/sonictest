@@ -15,6 +15,7 @@ import { formatDiagnostic } from "../screenplay/compile";
 import { greenHillDay } from "../sets/green-hill-day";
 import { ObjectInstance, TraitRegistry, type ObjectDefinition } from "../traits/host";
 import { compileSceneOne } from "./scene-one";
+import { rehearsalReport, type ReportContext } from "../report/trait";
 
 /**
  * Dev Four (also "Rehearsal") as data: Scene One on the fixed wide shot, with the narration bar
@@ -24,6 +25,7 @@ export const devFourRoom: ObjectDefinition = {
   id: "dev-four",
   label: "Dev Four",
   traits: [
+    { trait: "rehearsal-report", settings: { panel: "#report-panel", summary: "#report-summary" } },
     { trait: "shot-stage", settings: { viewport: "#viewport", unitsPerPixel: 2.45 / 48 } },
     {
       trait: "caption-controller",
@@ -52,7 +54,7 @@ export const devFourRoom: ObjectDefinition = {
   ],
 };
 
-type DevFourContext = PerformanceContext & CaptionContext;
+type DevFourContext = PerformanceContext & CaptionContext & ReportContext;
 
 /** Compile Scene One for rehearsal; errors (not gaps) show diagnostics and never play. */
 export function mountDevFour(root: HTMLElement) {
@@ -68,6 +70,7 @@ export function mountDevFour(root: HTMLElement) {
   }
   const session = new PerformanceSession(result.cues, openings, sceneOneBlocking.camera);
   const traits = new TraitRegistry<DevFourContext>()
+    .register(rehearsalReport)
     .register(shotStage)
     .register(captionController)
     .register(commandButtons)
@@ -80,6 +83,7 @@ export function mountDevFour(root: HTMLElement) {
     session,
     set: greenHillDay,
     projector: new Projector(),
+    notes: result.notes ?? [],
   });
   session.seek(0);
   return () => room.dispose();
