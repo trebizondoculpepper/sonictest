@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { compileSceneOne } from "../dev-four/scene-one";
 import { actorBehaviours } from "../objects/actors";
-import { evaluateScene } from "../performance/evaluate";
+import { evaluateScene, sceneLength } from "../performance/evaluate";
+import type { DeductCue } from "../screenplay/cues";
 import { PerformanceSession } from "../performance/session";
 import { sceneOneBlocking } from "../scenes/scene-one.blocking";
 import { sceneOneCast } from "../scenes/scene-one.cast";
@@ -45,5 +46,21 @@ describe("Sonic's ring balance", () => {
     expect([...evaluateScene(cues, openings, 0, owned.behaviours).balances.keys()]).toEqual([
       "sonic",
     ]);
+  });
+
+  it("reaches a payment made after every other cue, in playback and seeking", () => {
+    const fine: DeductCue = {
+      type: "deduct",
+      source: { file: "test.md", line: 1, text: "[SONIC pays.]" },
+      beat: "late-fine",
+      actor: "sonic",
+      at: 100,
+      amount: 32,
+    };
+    expect(sceneLength([fine], owned.behaviours)).toBe(100);
+    const session = new PerformanceSession([fine], openings, "wide", owned.behaviours);
+    session.seek(100);
+    expect(session.frame).toBe(100);
+    expect(session.state().balances.get("sonic")).toBe(33);
   });
 });

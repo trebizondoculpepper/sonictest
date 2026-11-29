@@ -6,6 +6,7 @@ import { escapeMovement } from "../traits/escape-movement";
 import { escapeAnimation } from "../traits/escape-animation";
 
 import { gesture } from "../traits/gesture";
+import { turn as turnTrait } from "../traits/turn";
 import { scatter } from "../traits/scatter";
 import { releases } from "../traits/releases";
 import { ringBalance } from "../traits/ring-balance";
@@ -22,6 +23,7 @@ export function objectTraitRegistry() {
     .register(escapeMovement)
     .register(escapeAnimation)
     .register(gesture)
+    .register(turnTrait)
     .register(scatter)
     .register(releases)
     .register(ringBalance)

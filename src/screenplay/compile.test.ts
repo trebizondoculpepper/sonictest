@@ -237,3 +237,31 @@ describe("escape cue", () => {
     ]);
   });
 });
+
+describe("turn cue", () => {
+  const screenplay = ["[SONIC turns.] {#look}"].join("\n");
+  const turnInput = (opening: SceneBlocking["opening"], toward: string) => ({
+    screenplay: parseScreenplay(screenplay, "scene.md", defaultSteps(), cast),
+    blocking: {
+      ...inspectionBlocking,
+      opening,
+      beats: { look: { at: 10, toward } } as unknown as SceneBlocking["beats"],
+    },
+    blockingFile: "scene.blocking.ts",
+    set: greenHillDay,
+    actors,
+  });
+
+  it("faces the actor toward the mark from where they stand", () => {
+    const standing = { sonic: { mark: "centre", cycle: "idle", facing: "right" as const } };
+    const left = compileScene(turnInput(standing, "stage-left"));
+    expect(left.ok && left.cues[0]).toMatchObject({ type: "face", at: 10, facing: "left" });
+    const right = compileScene(turnInput(standing, "stage-right"));
+    expect(right.ok && right.cues[0]).toMatchObject({ facing: "right" });
+  });
+
+  it("refuses a turn while the actor is offstage", () => {
+    const result = compileScene(turnInput({ sonic: "offstage" }, "stage-left"));
+    expect(result.ok).toBe(false);
+  });
+});

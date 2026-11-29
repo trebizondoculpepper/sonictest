@@ -4,6 +4,7 @@ import type { MarkPosition } from "../sets/marks";
 import type {
   CaptionPlacement,
   Cue,
+  DeductCue,
   DialogueCue,
   EscapeCue,
   FreezeCue,
@@ -11,6 +12,7 @@ import type {
   MoveCue,
   PlaceholderCue,
   ScatterCue,
+  FaceCue,
 } from "../screenplay/cues";
 import { positionAt } from "../screenplay/evaluate";
 import type { EscapeAnimator } from "../traits/escape-animation";
@@ -78,6 +80,8 @@ interface PoseState {
   /** A gesture playing over the blocking, until it ends. */
   overlay?: { cycle: string; since: Frame };
   facing: Facing;
+  /** The frame the facing was last set by the blocking (a move starting or arriving). */
+  facingSince: Frame;
 }
 
 const ticksSince = (since: Frame, frame: Frame) =>
@@ -159,6 +163,7 @@ const moveRule: PoseRule = {
     state.heldTick = undefined;
     state.heldCycle = undefined;
     state.facing = travelFacing(move) ?? state.facing;
+    state.facingSince = move.start;
   },
   settle: (cue, state, frame, rest) => {
     const move = cue as MoveCue;
@@ -167,6 +172,7 @@ const moveRule: PoseRule = {
     state.cycle = rest;
     state.since = move.arrive;
     state.facing = move.arrivalFacing ?? state.facing;
+    state.facingSince = move.arrive;
   },
 };
 
@@ -227,6 +233,7 @@ export function actorPoseAt(
     since: 0,
     heldTick: undefined,
     facing: opening.facing,
+    facingSince: 0,
   };
   const started = cues
     .flatMap((cue) => {
@@ -288,6 +295,14 @@ export function actorPoseAt(
   if (decided !== undefined) return decided ?? undefined;
   const position = positionAt(cues, actor, frame, opening.position, behaviours);
   if (!position) return undefined;
+  // Turns change only facing and never interrupt a move: each applies unless the blocking set
+  // the facing later (a move starting or arriving after the turn).
+  const turns = cues
+    .filter((cue): cue is FaceCue => cue.type === "face" && cue.actor === actor && cue.at <= frame)
+    .sort((a, b) => a.at - b.at);
+  for (const turn of turns) {
+    if (turn.at >= state.facingSince) state.facing = turn.facing;
+  }
   return { position, facing: state.facing, ...shown(state, frame) };
 }
 
@@ -320,6 +335,8 @@ const timingRules: ReadonlyMap<Cue["type"], TimingRule> = new Map<Cue["type"], T
   ],
   ["gesture", { span: (cue) => [(cue as GestureCue).start, (cue as GestureCue).end] }],
   ["freeze", { span: (cue) => [(cue as FreezeCue).at, (cue as FreezeCue).at] }],
+  ["face", { span: (cue) => [(cue as FaceCue).at, (cue as FaceCue).at] }],
+  ["deduct", { span: (cue) => [(cue as DeductCue).at, (cue as DeductCue).at] }],
   ["entrance", { span: (cue) => [(cue as MoveCue).start, (cue as MoveCue).arrive] }],
   ["exit", { span: (cue) => [(cue as MoveCue).start, (cue as MoveCue).arrive] }],
   // An escape lasts until the actor's Escape Movement says it finishes.
@@ -390,15 +407,14 @@ export function evaluateScene(
         )
       : [],
   );
-  // Each balance is its start less every deduction made by this frame.
+  // Each ring-carrying actor's Ring Balance samples its own deductions at the frame.
   const balances = new Map<string, number>();
   for (const [actor, { ringBalance }] of behaviours) {
     if (!ringBalance) continue;
-    let rings = ringBalance.start;
-    for (const cue of cues) {
-      if (cue.type === "deduct" && cue.actor === actor && cue.at <= frame) rings -= cue.amount;
-    }
-    balances.set(actor, rings);
+    const deductions = cues.filter(
+      (cue): cue is DeductCue => cue.type === "deduct" && cue.actor === actor,
+    );
+    balances.set(actor, ringBalance.sample(deductions, frame));
   }
   return { frame, actors, captions, effects, balances };
 }

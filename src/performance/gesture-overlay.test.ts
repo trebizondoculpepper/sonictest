@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Cue } from "../screenplay/cues";
 import { gesture, type GesturePlayer } from "../traits/gesture";
-import { actorPoseAt } from "./evaluate";
+import { actorPoseAt, sceneLength } from "./evaluate";
 
 const source = { file: "scene.md", line: 1, text: "" };
 const opening = { position: { x: 0, y: 0, z: 0 }, cycle: "idle", facing: "right" as const };
@@ -69,5 +69,46 @@ describe("gestures over the blocking", () => {
     const held = pose([spin, together], 10);
     expect(held.cycle).toBe("spin");
     for (const frame of [11, 20, 30, 60]) expect(pose([spin, together], frame)).toEqual(held);
+  });
+});
+
+describe("turns", () => {
+  const move = (start: number, arrive: number, arrivalFacing?: "left" | "right"): Cue => ({
+    type: "entrance",
+    source,
+    beat: "walk",
+    actor: "sonic",
+    start,
+    arrive,
+    from: { x: -5, y: 0, z: 0 },
+    to: { x: 0, y: 0, z: 0 },
+    fromMark: "a",
+    toMark: "b",
+    cycle: "walk",
+    ...(arrivalFacing ? { arrivalFacing } : {}),
+  });
+  const face = (at: number, facing: "left" | "right"): Cue => ({
+    type: "face",
+    source,
+    beat: `face-${at}`,
+    actor: "sonic",
+    at,
+    towardMark: "m",
+    toward: { x: 0, y: 0, z: 0 },
+    facing,
+  });
+
+  it("don't interrupt a move: it still arrives and rests, and a later arrival facing wins", () => {
+    const cues = [move(0, 20, "right"), face(10, "left")];
+    expect(pose(cues, 15).facing).toBe("left");
+    expect(pose(cues, 30)).toMatchObject({ cycle: "idle", facing: "right" });
+  });
+
+  it("count toward the scene's length, so playback reaches a final turn", () => {
+    expect(sceneLength([face(100, "left")])).toBe(100);
+  });
+
+  it("apply after the move has arrived", () => {
+    expect(pose([move(0, 20), face(25, "left")], 30).facing).toBe("left");
   });
 });
