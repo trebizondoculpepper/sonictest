@@ -1,4 +1,5 @@
 import type { Clip, ClipFrame } from "../animation/clip";
+import type { SheetSettings } from "../traits/animation-clips";
 import type { ObjectDefinition } from "../traits/host";
 
 // Frame rectangles were measured on src/assets/modgen-sonic.png (747 × 615) by finding each
@@ -8,6 +9,9 @@ import type { ObjectDefinition } from "../traits/host";
 function frames(ticks: number, ...rects: [number, number, number, number][]): ClipFrame[] {
   return rects.map(([x, y, width, height]) => ({ rect: { x, y, width, height }, ticks }));
 }
+
+/** The Mod.Gen mini-sheet; the pixel at (15, 90) is its background colour. */
+export const sonicSheet: SheetSettings = { asset: "modgen-sonic", backgroundPixel: [15, 90] };
 
 export const sonicClips: readonly Clip[] = [
   {
@@ -61,5 +65,13 @@ export const sonicClips: readonly Clip[] = [
 export const sonic: ObjectDefinition = {
   id: "sonic",
   label: "Sonic",
-  traits: [{ trait: "animation-clips", settings: { clips: sonicClips } }],
+  traits: [
+    {
+      trait: "animation-clips",
+      settings: {
+        sheet: sonicSheet,
+        clips: sonicClips,
+      },
+    },
+  ],
 };

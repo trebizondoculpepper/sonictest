@@ -4,7 +4,14 @@ import type { TraitDefinition } from "./host";
 /** One named clip an object can audition. Full frame data is optional for props without a sheet. */
 export type ClipSettings = Pick<Clip, "name" | "label"> & Partial<Clip>;
 
+/** Where a clip's frames are drawn: an asset key and a pixel showing the sheet's background. */
+export interface SheetSettings {
+  readonly asset: string;
+  readonly backgroundPixel: readonly [number, number];
+}
+
 export interface AnimationClipsSettings {
+  readonly sheet?: SheetSettings;
   readonly clips: readonly ClipSettings[];
 }
 
@@ -12,6 +19,25 @@ export interface AnimationClipsSettings {
 export interface ClipPlayback {
   clip: string | undefined;
   startFrame: number;
+}
+
+/** The capability a room uses to show the clip an action started. */
+export interface ClipPlayer {
+  readonly sheet: SheetSettings | undefined;
+  /** The clip the last invoked action started, when it has frame data. */
+  active(): Clip | undefined;
+}
+
+export const CLIP_PLAYER = "clip-player";
+
+function isPlayable(clip: ClipSettings): clip is Clip {
+  return (
+    clip.frames !== undefined &&
+    clip.frames.length > 0 &&
+    clip.loop !== undefined &&
+    clip.facing !== undefined &&
+    clip.baseline !== undefined
+  );
 }
 
 /**
@@ -23,7 +49,7 @@ export function animationClips(
 ): TraitDefinition<AnimationClipsSettings> {
   return {
     type: "animation-clips",
-    mount({ clips }) {
+    mount({ sheet, clips }) {
       const playback: ClipPlayback = { clip: undefined, startFrame: 0 };
       onMount(playback);
       const actions = clips.map(({ name, label }) => ({
@@ -31,8 +57,17 @@ export function animationClips(
         label,
         inputs: [{ name: "startFrame", label: "Start frame", default: 0 }],
       }));
+      const byName = new Map(clips.map((clip) => [clip.name, clip]));
+      const player: ClipPlayer = {
+        sheet,
+        active() {
+          const clip = playback.clip === undefined ? undefined : byName.get(playback.clip);
+          return clip && isPlayable(clip) ? clip : undefined;
+        },
+      };
       return {
         actions: () => actions,
+        capabilities: { [CLIP_PLAYER]: player },
         invoke(action, inputs) {
           playback.clip = action;
           playback.startFrame = Number(inputs.startFrame);
