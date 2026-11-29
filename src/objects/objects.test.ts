@@ -177,3 +177,37 @@ describe("Bad Cop (local pack)", () => {
     expect(Math.max(...xs)).toBe(xs.length - 1);
   });
 });
+
+describe("Badniks (local sheet)", async () => {
+  const { badniksSheetUrl } = await import("../sprites/badniks-sheet");
+  const { motobug, buzzBomber, motobugClips, buzzBomberClips } = await import("./badniks");
+  const { sampleClip, TICKS_PER_SECOND } = await import("../animation/clip");
+
+  it("lists Motobug and Buzz Bomber only when the sheet is present", () => {
+    expect(objectDefinitions.includes(motobug)).toBe(Boolean(badniksSheetUrl));
+    expect(objectDefinitions.includes(buzzBomber)).toBe(Boolean(badniksSheetUrl));
+    expect(publicObjectDefinitions.includes(motobug)).toBe(false);
+  });
+
+  it("gives each a movement loop and a held pose", () => {
+    expect(motobugClips.map(({ name, loop, frames }) => [name, loop, frames.length])).toEqual([
+      ["trundle", true, 4],
+      ["hold", false, 1],
+    ]);
+    expect(buzzBomberClips.map(({ name, loop, frames }) => [name, loop, frames.length])).toEqual([
+      ["fly", true, 4],
+      ["aim", false, 1],
+    ]);
+  });
+
+  it("anchors every frame on the bottom of its drawing", () => {
+    for (const clip of [...motobugClips, ...buzzBomberClips]) {
+      clip.frames.forEach((frame, index) => {
+        const tick = clip.frames.slice(0, index).reduce((sum, f) => sum + f.ticks, 0);
+        const { anchor } = sampleClip(clip, tick, TICKS_PER_SECOND);
+        expect(anchor.y).toBe(frame.ground);
+        expect(frame.ground! - frame.rect.y).toBeLessThanOrEqual(frame.rect.height);
+      });
+    }
+  });
+});
