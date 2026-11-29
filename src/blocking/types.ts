@@ -54,6 +54,8 @@ export interface SceneBlocking {
   readonly set: string;
   readonly camera: string;
   readonly fps: typeof TIMELINE_FPS;
+  /** Marks this scene adds to its set's shared marks, as reference-frame percentages. */
+  readonly marks?: Readonly<Record<string, number>>;
   readonly opening: Readonly<Record<string, OpeningPosition>>;
   /** Blocking for every executable beat, keyed by the beat's ID in the screenplay. */
   readonly beats: Readonly<Record<string, CueBlocking>>;
