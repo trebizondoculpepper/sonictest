@@ -67,3 +67,11 @@ Officer.
 ```
 
 The officer walks in from the left in two seconds. Robotnik walks in from the right in three seconds and ends facing left. Both use the same step definition, and only the data differs.
+
+## Who and when
+
+The Markdown owns what happens and to whom; the TypeScript blocking owns when and where. Rocky's loading beat on Sonic's "Look!" in Scene One is the worked example, proved in `src/dev-four/script-driven.test.ts`:
+
+- `[ROBOTNIK holds ROCKY.]` compiles to a hold whose target is Rocky. Change it to `[ROBOTNIK holds POCKY.]` and the same blocking carries Pocky instead; name someone outside the cast and the compiler reports the Markdown line.
+- Change the hold's `start` in `src/scenes/scene-one.blocking.ts` and only its frames move.
+- `[ROBOTNIK loads ROCKY into CATERKILLER.]` has no animation yet, so its blocking is pending. Rehearsal captions the Markdown action, and the rehearsal report gives the reason ("Needs a loading pose.") in its own column.
