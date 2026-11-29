@@ -11,6 +11,7 @@ import { compileScene, type CompileResult } from "../screenplay/compile";
 import { parseScreenplay } from "../screenplay/parse";
 import { Cast, defaultSteps } from "../screenplay/steps";
 import type { OpeningPose } from "./evaluate";
+import { cameraRigs } from "../cameras/rigs";
 
 /** Compile a scene from its screenplay text and blocking against the shared cast and set. */
 export function compileShot(
@@ -28,7 +29,26 @@ export function compileShot(
     set,
     actors: actorCapabilities(objectDefinitions),
   });
-  return { result, openings: openingPoses(blocking, set, result) };
+  // Report an unknown camera rig like any other invalid reference, before playback.
+  const checked: CompileResult =
+    cameraRigs.some(({ id }) => id === blocking.camera) || !result.ok
+      ? result
+      : {
+          ok: false,
+          diagnostics: [
+            {
+              file: blocking.screenplay,
+              line: 1,
+              blocking: `${blockingFile}#camera`,
+              message: `Unknown camera rig "${blocking.camera}".`,
+            },
+          ],
+        };
+  // Opening poses resolve marks, so only build them once the scene has compiled.
+  return {
+    result: checked,
+    openings: checked.ok ? openingPoses(blocking, set, checked) : new Map<string, OpeningPose>(),
+  };
 }
 
 /** Every actor the scene uses, with their frame-0 pose. Offstage actors rest in "idle". */

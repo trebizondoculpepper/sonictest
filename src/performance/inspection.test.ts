@@ -47,10 +47,10 @@ describe("the officer's entrance", () => {
 
   it("gives the same arrival frame by playing through as by jumping straight to it", () => {
     const { arrive } = beats["officer-enters"];
-    const session = new PerformanceSession(cues, openings);
+    const session = new PerformanceSession(cues, openings, "wide");
     session.run("toggle-play");
     for (let i = 0; i < arrive * 3; i++) session.advance(1 / 72);
-    session.seek(arrive);
+    expect(session.frame).toBe(arrive);
     const played = session.state();
     expect(played).toEqual(at(arrive));
   });
@@ -61,13 +61,13 @@ describe("the officer's entrance", () => {
       "I'm going to have to ask you not to say that.",
     ]);
     expect(at(start + hold).captions).toEqual([]);
-    expect(new PerformanceSession(cues, openings).length).toBe(start + hold);
+    expect(new PerformanceSession(cues, openings, "wide").length).toBe(start + hold);
   });
 });
 
 describe("performance session", () => {
   it("steps, pauses, restarts and stops on the last frame", () => {
-    const session = new PerformanceSession(cues, openings);
+    const session = new PerformanceSession(cues, openings, "wide");
     session.run("next-frame");
     expect(session.frame).toBe(1);
     expect(session.playing).toBe(false);
@@ -77,5 +77,14 @@ describe("performance session", () => {
     expect(session.playing).toBe(false);
     session.run("restart");
     expect(session.frame).toBe(0);
+  });
+});
+
+describe("camera rig", () => {
+  it("frames the shot with the rig the blocking selects", async () => {
+    const { mountRig } = await import("../cameras/rigs");
+    const mounted = mountRig(inspectionBlocking.camera);
+    expect(mounted?.controller(0)).toEqual({ truck: 0, dolly: 18, orbit: 0 });
+    expect(mountRig("crane")).toBeUndefined();
   });
 });

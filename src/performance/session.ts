@@ -22,6 +22,8 @@ export class PerformanceSession {
   constructor(
     readonly cues: readonly Cue[],
     readonly openings: ReadonlyMap<string, OpeningPose>,
+    /** The camera rig the shot selects, by ID. */
+    readonly camera: string,
   ) {
     this.length = sceneLength(cues);
   }

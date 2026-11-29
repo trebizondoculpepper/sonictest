@@ -3,6 +3,7 @@
 import * as THREE from "three";
 import { sampleClip, TICKS_PER_SECOND } from "../animation/clip";
 import { createCamera } from "../camera";
+import { mountRig } from "../cameras/rigs";
 import { commandButtons, element, keyboardCommands, listen } from "../controls/commands";
 import { objectDefinitions } from "../objects";
 import { objectTraitRegistry } from "../objects/traits";
@@ -113,10 +114,12 @@ export const shotStage: TraitDefinition<
 
     const scene = new THREE.Scene();
     const { referenceCamera } = set;
-    const rig = createCamera(referenceCamera);
-    rig.camera.aspect = referenceCamera.aspect;
-    rig.camera.updateProjectionMatrix();
-    rig.position(referenceCamera.truck, referenceCamera.dolly, referenceCamera.orbit);
+    const camera = createCamera(referenceCamera);
+    camera.camera.aspect = referenceCamera.aspect;
+    camera.camera.updateProjectionMatrix();
+    // The shot's camera rig decides the framing; the stage only applies its evaluated pose.
+    const mounted = mountRig(session.camera);
+    if (!mounted) throw new Error(`Unknown camera rig "${session.camera}".`);
 
     const registry = objectTraitRegistry();
     const textures = new FrameTextures();
@@ -154,7 +157,10 @@ export const shotStage: TraitDefinition<
     resize.observe(viewport);
 
     function draw() {
+      if (disposed) return;
       const state = session.state();
+      const pose = mounted!.controller(state.frame);
+      camera.position(pose.truck, pose.dolly, pose.orbit);
       scenery?.update(state.frame / 24);
       for (const [id, { player, sprite, material }] of actors) {
         const pose = state.actors.get(id);
@@ -182,7 +188,7 @@ export const shotStage: TraitDefinition<
         sprite.center.set(0.5, (rect.y + rect.height - sample.anchor.y) / rect.height);
         sprite.position.set(pose.position.x, pose.position.y, pose.position.z);
       }
-      renderer.render(scene, rig.camera);
+      renderer.render(scene, camera.camera);
     }
     const stop = session.onChange(draw);
 
@@ -190,6 +196,7 @@ export const shotStage: TraitDefinition<
       dispose() {
         disposed = true;
         stop();
+        mounted.rig.dispose();
         resize.disconnect();
         scenery?.dispose();
         for (const { instance, material } of actors.values()) {

@@ -1,6 +1,7 @@
 import { greenHillDay } from "../sets/green-hill-day";
 import { formatDiagnostic } from "../screenplay/compile";
 import { ObjectInstance, TraitRegistry, type ObjectDefinition } from "../traits/host";
+import { inspectionBlocking } from "../scenes/inspection.blocking";
 import { compileInspection } from "./inspection";
 import { PerformanceSession } from "./session";
 import { registerPerformanceTraits, type PerformanceContext } from "./traits";
@@ -46,10 +47,12 @@ export function mountPerformance(root: HTMLElement) {
     for (const line of lines) console.error(line);
     const panel = root.querySelector<HTMLElement>("#diagnostics")!;
     panel.hidden = false;
+    // Show the diagnostics in place of the shot.
+    root.querySelector<HTMLElement>(".shot")!.hidden = true;
     panel.textContent = lines.join("\n");
     return () => {};
   }
-  const session = new PerformanceSession(result.cues, openings);
+  const session = new PerformanceSession(result.cues, openings, inspectionBlocking.camera);
   const traits = registerPerformanceTraits(new TraitRegistry<PerformanceContext>());
   const room = new ObjectInstance(performanceRoom, traits, { root, session, set: greenHillDay });
   session.seek(0);
