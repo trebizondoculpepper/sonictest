@@ -177,9 +177,10 @@ export const sceneOneBlocking: SceneBlocking = {
     "sonic-peace": { start: 1680, hold: 51 }, // line 77
     "officer-angle": { start: 1737, hold: 69 }, // line 81
     "robotnik-calls": { start: 1812, hold: 36 }, // line 87
+    // The officer turns toward Robotnik's offstage voice as he speaks; Sonic follows after it.
+    "officer-turns-to-voice": { at: 1812, toward: "stage-right" },
     // Robotnik calls from offstage right: Sonic and the officer turn toward his voice.
     "all-turn": { at: 1854, toward: "stage-right" }, // line 89
-    "officer-turns-to-voice": { at: 1854, toward: "stage-right" },
     "robotnik-enters": {
       from: "stage-right",
       to: "right-spot",
@@ -215,8 +216,11 @@ export const sceneOneBlocking: SceneBlocking = {
     "sonic-torturers": { start: 2283, hold: 78 }, // line 101
     "officer-turns-to-robotnik": { at: 2364, toward: "right-spot" },
     "robotnik-framing": { start: 2367, hold: 114 }, // line 105
+    "officer-turns-to-sonic-trapped": { at: 2487, toward: "left-spot" },
     "sonic-trapped": { start: 2487, hold: 132 }, // line 109
+    "officer-turns-to-robotnik-hurtful": { at: 2625, toward: "right-spot" },
     "robotnik-hurtful": { start: 2625, hold: 222 }, // line 113
+    "officer-turns-to-sonic-burrows": { at: 2853, toward: "left-spot" },
     "sonic-burrows": { start: 2853, hold: 204 }, // line 117
     // Rocky waddles in from the left during Sonic's line and reaches Robotnik on "Look!".
     "rocky-crosses": {
@@ -252,6 +256,7 @@ export const sceneOneBlocking: SceneBlocking = {
       start: LOOK + 36,
       end: LOOK + 78,
     },
+    "officer-turns-to-rocky": { at: 3117, toward: "rocky-drop" },
     "rocky-help": { start: 3117, hold: 36 }, // line 123
     // Without the supplied animals sheet, Rocky has no escape movement, so it's captioned instead.
     "rocky-wriggles-free": withArtwork(
@@ -271,17 +276,22 @@ export const sceneOneBlocking: SceneBlocking = {
       cycle: "walk",
       arrivalFacing: "left",
     },
+    "officer-turns-to-sonic-see": { at: 3159, toward: "left-spot" },
     "sonic-see": { start: 3159, hold: 36 }, // line 127
     "officer-opinion": { start: 3201, hold: 204 }, // line 131
     "sonic-displaced": { start: 3411, hold: 168 }, // line 135
     "officer-promised": { start: 3585, hold: 186 }, // line 139
     "sonic-1991": { start: 3777, hold: 105 }, // line 143
+    "officer-turns-to-robotnik-rhetoric": { at: 3888, toward: "right-spot" },
     "robotnik-rhetoric": { start: 3888, hold: 159 }, // line 147
+    "officer-turns-to-sonic-not-charging": { at: 4053, toward: "left-spot" },
     "officer-not-charging": { start: 4053, hold: 240 }, // line 151
     "sonic-thank-god": { start: 4299, hold: 42 }, // line 155
     "officer-resolution": { start: 4347, hold: 87 }, // line 159
     "sonic-what": { start: 4440, hold: 36 }, // line 163
+    "officer-turns-to-robotnik-compensation": { at: 4482, toward: "right-spot" },
     "robotnik-compensation": { start: 4482, hold: 132 }, // line 167
+    "officer-turns-to-sonic-fifty": { at: 4620, toward: "left-spot" },
     "officer-fifty": { start: 4620, hold: 69 }, // line 171
     // Sonic starts with 65 rings (his Ring Balance). On each fine's frame he pays 32 and drops a
     // burst of rings from where he stands; they bounce and despawn after four seconds.
@@ -299,7 +309,9 @@ export const sceneOneBlocking: SceneBlocking = {
     }, // line 173
     // "Come here little one-" is called after Rocky: Robotnik turns toward where he fled.
     "robotnik-turns-to-rocky": { at: 4785, toward: "stage-right" },
+    "officer-turns-to-robotnik-come-here": { at: 4785, toward: "right-spot" },
     "robotnik-come-here": { start: 4785, hold: 69 }, // line 177
+    "officer-turns-to-sonic-good-luck": { at: 4914, toward: "left-spot" },
     "sonic-good-luck": { start: 4914, hold: 96 }, // line 183
     "officer-another-fifty": { start: 5016, hold: 78 }, // line 187
     "sonic-drops-second-fine": { at: SECOND_FINE },
