@@ -41,6 +41,8 @@ export const sceneOneBlocking: SceneBlocking = {
     "rocky-drop": 74,
     "signpost-stop": 25,
     "officer-stop": 55,
+    // Where Robotnik steps in to make his point, a little nearer the officer.
+    "robotnik-point": 63,
   },
   opening: {
     sonic: "offstage",
@@ -189,6 +191,8 @@ export const sceneOneBlocking: SceneBlocking = {
     }, // line 89
     "officer-ah": { start: 1980, hold: 51 }, // line 93
     "robotnik-thanks": { start: 2037, hold: 240 }, // line 97
+    // Dialogue accents: a held smile as he thanks the officer, then back to Idle.
+    "robotnik-thanks-smile": { start: 2040, hold: 36, cycle: "smile" },
     // The officer's attention follows the argument: to Sonic as he objects, back to Robotnik.
     "officer-turns-to-sonic": { at: 2280, toward: "left-spot" },
     "sonic-torturers": { start: 2283, hold: 78 }, // line 101
@@ -196,6 +200,8 @@ export const sceneOneBlocking: SceneBlocking = {
     "robotnik-framing": { start: 2367, hold: 114 }, // line 105
     "sonic-trapped": { start: 2487, hold: 132 }, // line 109
     "robotnik-hurtful": { start: 2625, hold: 222 }, // line 113
+    // Shocked on the opening of the hurtful line, held briefly.
+    "robotnik-hurt": { start: 2625, hold: 30, cycle: "shocked" },
     "sonic-burrows": { start: 2853, hold: 204 }, // line 117
     // Rocky waddles in from the left during Sonic's line and reaches Robotnik on "Look!".
     "rocky-crosses": {
@@ -256,11 +262,30 @@ export const sceneOneBlocking: SceneBlocking = {
     "officer-promised": { start: 3585, hold: 186 }, // line 139
     "sonic-1991": { start: 3777, hold: 105 }, // line 143
     "robotnik-rhetoric": { start: 3888, hold: 159 }, // line 147
+    // On "This sort of rhetoric" he steps in toward the officer, and back once he's made it.
+    "robotnik-steps-in": {
+      from: "right-spot",
+      to: "robotnik-point",
+      start: 3912,
+      arrive: 3927,
+      cycle: "walk",
+      arrivalFacing: "left",
+    },
+    "robotnik-steps-back": {
+      from: "robotnik-point",
+      to: "right-spot",
+      start: 4029,
+      arrive: 4047,
+      cycle: "walk",
+      arrivalFacing: "left",
+    },
     "officer-not-charging": { start: 4053, hold: 240 }, // line 151
     "sonic-thank-god": { start: 4299, hold: 42 }, // line 155
     "officer-resolution": { start: 4347, hold: 87 }, // line 159
     "sonic-what": { start: 4440, hold: 36 }, // line 163
     "robotnik-compensation": { start: 4482, hold: 132 }, // line 167
+    // A held smile on "Though naturally I will accept it."
+    "robotnik-accepts": { start: 4566, hold: 36, cycle: "smile" },
     "officer-fifty": { start: 4620, hold: 69 }, // line 171
     // Sonic starts with 65 rings (his Ring Balance). On each fine's frame he pays 32 and drops a
     // burst of rings from where he stands; they bounce and despawn after four seconds.

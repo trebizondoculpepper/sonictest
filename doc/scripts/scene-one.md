@@ -115,6 +115,7 @@ Ah Doctor Robotnik.
 **ROBOTNIK** {#robotnik-thanks}
 
 Thank you for coming. I don't want to cause a fuss, but I can't cope with this Hedgehog hate speech. I simply wish to feel safe in my own community.
+[ROBOTNIK gestures.] {#robotnik-thanks-smile}
 [POLICE OFFICER turns.] {#officer-turns-to-sonic}
 **SONIC** {#sonic-torturers}
 
@@ -131,6 +132,7 @@ You trapped a baby rabbit inside a robot of a larger rabbit.
 **ROBOTNIK** {#robotnik-hurtful}
 
 That's a very hurtful way of describing my work. I pay my taxes, I'm a doctor, i'm a pillar of this community.
+[ROBOTNIK gestures.] {#robotnik-hurt}
 
 [ROCKY enters.] {#rocky-crosses}
 
@@ -181,6 +183,10 @@ He arrived in 1991 in a giant flying egg.
 **ROBOTNIK** {#robotnik-rhetoric}
 
 You see? This sort of rhetoric creates an environment where robot-builders no longer feel welcome.
+[ROBOTNIK walks.] {#robotnik-steps-in}
+[ROBOTNIK walks.] {#robotnik-steps-back}
+
+Robotnik steps in toward the officer to make his point, then back to his spot.
 
 **POLICE OFFICER** {#officer-not-charging}
 
@@ -201,6 +207,7 @@ What?
 **ROBOTNIK** {#robotnik-compensation}
 
 Please, Officer. I don't want compensation. Though naturally I will accept it.
+[ROBOTNIK gestures.] {#robotnik-accepts}
 
 **POLICE OFFICER** {#officer-fifty}
 
