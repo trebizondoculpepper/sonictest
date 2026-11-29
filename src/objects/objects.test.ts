@@ -209,12 +209,15 @@ describe("Bad Cop (local pack)", () => {
 
 describe("Badniks (local sheet)", async () => {
   const { badniksSheetUrl } = await import("../sprites/badniks-sheet");
-  const { motobug, buzzBomber, motobugClips, buzzBomberClips } = await import("./badniks");
+  const { motobug, buzzBomber, caterkiller, motobugClips, buzzBomberClips, caterkillerClips } =
+    await import("./badniks");
   const { sampleClip, TICKS_PER_SECOND } = await import("../animation/clip");
 
-  it("lists Motobug and Buzz Bomber only when the sheet is present", () => {
-    expect(objectDefinitions.includes(motobug)).toBe(Boolean(badniksSheetUrl));
-    expect(objectDefinitions.includes(buzzBomber)).toBe(Boolean(badniksSheetUrl));
+  it("lists Motobug, Buzz Bomber and Caterkiller only when the sheet is present", () => {
+    for (const badnik of [motobug, buzzBomber, caterkiller]) {
+      expect(objectDefinitions.includes(badnik)).toBe(Boolean(badniksSheetUrl));
+      expect(devOneCatalogue.includes(badnik)).toBe(Boolean(badniksSheetUrl));
+    }
     expect(publicObjectDefinitions.includes(motobug)).toBe(false);
   });
 
@@ -227,10 +230,14 @@ describe("Badniks (local sheet)", async () => {
       ["fly", true, 4],
       ["aim", false, 1],
     ]);
+    expect(caterkillerClips.map(({ name, loop, frames }) => [name, loop, frames.length])).toEqual([
+      ["compact", false, 1],
+      ["crawl", true, 2],
+    ]);
   });
 
   it("anchors every frame on the bottom of its drawing", () => {
-    for (const clip of [...motobugClips, ...buzzBomberClips]) {
+    for (const clip of [...motobugClips, ...buzzBomberClips, ...caterkillerClips]) {
       clip.frames.forEach((frame, index) => {
         const tick = clip.frames.slice(0, index).reduce((sum, f) => sum + f.ticks, 0);
         const { anchor } = sampleClip(clip, tick, TICKS_PER_SECOND);

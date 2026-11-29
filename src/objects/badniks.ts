@@ -76,6 +76,30 @@ export const buzzBomberClips: readonly Clip[] = [
   },
 ];
 
+/**
+ * Caterkiller / Nal: the sheet's Compact cells (40 × 32, ground row 278) and Straightened Out
+ * cells (56 × 24, ground row 327), mouth closed. The crawl alternates bunched and stretched, the
+ * way a caterpillar inches along. The sheet has no open-panel pose.
+ */
+export const caterkillerClips: readonly Clip[] = [
+  {
+    name: "compact",
+    label: "Compact (held)",
+    frames: [frame(360, 247, 40, 32, 278, 60)],
+    loop: false,
+    facing: "left",
+    baseline: 278,
+  },
+  {
+    name: "crawl",
+    label: "Crawl",
+    frames: [frame(360, 247, 40, 32, 278, 12), frame(360, 304, 56, 24, 327, 12)],
+    loop: true,
+    facing: "left",
+    baseline: 278,
+  },
+];
+
 export const motobug: ObjectDefinition = {
   id: "motobug",
   label: "Motobug (local)",
@@ -89,4 +113,13 @@ export const buzzBomber: ObjectDefinition = {
   id: "buzz-bomber",
   label: "Buzz Bomber (local)",
   traits: [{ trait: "animation-clips", settings: { sheet: badniksSheet, clips: buzzBomberClips } }],
+};
+
+export const caterkiller: ObjectDefinition = {
+  id: "caterkiller",
+  label: "Caterkiller (local)",
+  traits: [
+    { trait: "animation-clips", settings: { sheet: badniksSheet, clips: caterkillerClips } },
+    { trait: "screenplay-names", settings: { names: ["Caterkiller", "Nal"] } },
+  ],
 };
