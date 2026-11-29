@@ -18,6 +18,7 @@ import type { EscapeTrajectory } from "../traits/escape-movement";
 
 import type { GesturePlayer } from "../traits/gesture";
 import type { Scatterer } from "../traits/scatter";
+import type { Releases } from "../traits/releases";
 
 /** An actor at frame 0: where they stand and what they are doing, or offstage. */
 export interface OpeningPose {
@@ -97,6 +98,8 @@ export interface ActorBehaviours {
   readonly rest?: string;
   /** For a prop that can be released as a burst of copies. */
   readonly scatter?: Scatterer;
+  /** For an actor that can release a prop, such as Sonic dropping rings. */
+  readonly releases?: Releases;
   readonly escape?: EscapeTrajectory;
   readonly escapePose?: EscapeAnimator;
 }
