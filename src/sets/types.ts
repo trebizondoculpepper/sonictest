@@ -2,18 +2,14 @@ import type { TraitConfig } from "../traits/host";
 
 /** A reusable set: its scenery planes, reference camera, walking line and named stage marks. */
 
-/** One scenery plane: which registered builder assembles its texture, and where it sits. */
+/**
+ * One scenery plane: a registered builder assembles its texture, and its traits give it
+ * behaviour. Sprite Plane shows it in the scene; Falling Water animates parts of it.
+ */
 export interface PlaneConfig {
   readonly name: string;
-  /** A builder registered in src/sets/build.ts. */
+  /** A texture builder registered in src/sets/build.ts. */
   readonly builder: string;
-  /** World-space depth (z) of the plane. */
-  readonly depth: number;
-  /** World-space y of the plane's top edge. */
-  readonly top: number;
-  readonly x: number;
-  readonly unitsPerPixel: number;
-  /** Behaviour composed onto the plane, such as Falling Water, each with its own settings. */
   readonly traits: readonly TraitConfig[];
 }
 

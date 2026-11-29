@@ -29,9 +29,12 @@ describe("Falling Water", () => {
     expect(red(frame, 1, 2)).toBe(2);
   });
 
-  it("is configured per plane in set data", () => {
+  it("is configured per plane in set data, after the plane's Sprite Plane", () => {
     const valley = greenHillDay.planes.find(({ builder }) => builder === "waterfall-valley")!;
-    expect(valley.traits).toEqual([expect.objectContaining({ trait: "falling-water" })]);
-    expect(greenHillDay.planes.filter(({ traits }) => traits.length > 0)).toHaveLength(1);
+    expect(valley.traits.map(({ trait }) => trait)).toEqual(["sprite-plane", "falling-water"]);
+    const animated = greenHillDay.planes.filter(({ traits }) =>
+      traits.some(({ trait }) => trait === "falling-water"),
+    );
+    expect(animated).toHaveLength(1);
   });
 });

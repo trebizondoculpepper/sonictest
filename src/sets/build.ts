@@ -8,8 +8,9 @@ import {
   type PlaneContext,
   type SceneUpdate,
 } from "../traits/falling-water";
+import { REFRESH_TEXTURE, spritePlane, type RefreshTexture } from "../traits/sprite-plane";
 import { ObjectInstance, TraitRegistry } from "../traits/host";
-import type { PlaneConfig, SetDefinition } from "./types";
+import type { SetDefinition } from "./types";
 
 async function loadSheet(url: string) {
   const image = new Image();
@@ -29,7 +30,7 @@ function spriteCanvas(width: number, height: number) {
 type PlaneBuilder = () => Promise<CanvasRenderingContext2D>;
 
 /** Every trait a scenery plane may declare. */
-const planeTraits = new TraitRegistry<PlaneContext>().register(fallingWater);
+const planeTraits = new TraitRegistry<PlaneContext>().register(spritePlane).register(fallingWater);
 
 /** Texture builders by the name set data uses. Add a builder to add a kind of plane. */
 const builders: ReadonlyMap<string, PlaneBuilder> = new Map<string, PlaneBuilder>([
@@ -84,48 +85,40 @@ const builders: ReadonlyMap<string, PlaneBuilder> = new Map<string, PlaneBuilder
   ],
 ]);
 
-function addPlane(scene: THREE.Scene, config: PlaneConfig, canvas: HTMLCanvasElement) {
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.magFilter = THREE.NearestFilter;
-  texture.minFilter = THREE.NearestFilter;
-  texture.generateMipmaps = false;
-
-  const height = canvas.height * config.unitsPerPixel;
-  const mesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(canvas.width * config.unitsPerPixel, height),
-    new THREE.MeshBasicMaterial({ map: texture, alphaTest: 0.5 }),
-  );
-  mesh.name = config.name;
-  mesh.position.set(config.x, config.top - height / 2, config.depth);
-  scene.add(mesh);
-  return mesh;
-}
-
-/** Build a set's scenery planes into a scene. Returns a function that animates them. */
+/**
+ * Build a set's scenery planes into a scene by mounting each plane's traits over its
+ * assembled texture. Returns the scene-clock update and a dispose that frees every plane.
+ */
 export async function addSetScenery(scene: THREE.Scene, set: SetDefinition) {
-  const built = await Promise.all(
+  const planes = await Promise.all(
     set.planes.map(async (config) => {
       const builder = builders.get(config.builder);
       if (!builder) {
         throw new Error(`Set "${set.id}" uses unknown plane builder "${config.builder}".`);
       }
       const canvas = await builder();
-      const mesh = addPlane(scene, config, canvas.canvas);
-      const plane = new ObjectInstance(
+      return new ObjectInstance(
         { id: config.name, label: config.name, traits: config.traits },
         planeTraits,
-        { canvas },
+        { name: config.name, canvas, scene },
       );
-      return { mesh, updates: plane.capabilities<SceneUpdate>(SCENE_UPDATE) };
     }),
   );
-  return (seconds: number) => {
-    for (const { mesh, updates } of built) {
-      // Run every attachment, in order, and redraw if any of them changed the texture.
-      let changed = false;
-      for (const update of updates) changed = update(seconds) || changed;
-      if (changed) mesh.material.map!.needsUpdate = true;
-    }
+  const wired = planes.map((plane) => ({
+    updates: plane.capabilities<SceneUpdate>(SCENE_UPDATE),
+    refreshes: plane.capabilities<RefreshTexture>(REFRESH_TEXTURE),
+  }));
+  return {
+    update(seconds: number) {
+      for (const { updates, refreshes } of wired) {
+        // Run every attachment, in order, and refresh the texture if any changed it.
+        let changed = false;
+        for (const update of updates) changed = update(seconds) || changed;
+        if (changed) for (const refresh of refreshes) refresh();
+      }
+    },
+    dispose() {
+      for (const plane of planes) plane.dispose();
+    },
   };
 }

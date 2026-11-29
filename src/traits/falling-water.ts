@@ -1,3 +1,4 @@
+import type { Scene } from "three";
 import type { TraitDefinition } from "./host";
 
 /** A rectangle of a plane's texture that holds falling water. */
@@ -15,9 +16,11 @@ export interface FallingWaterSettings {
   readonly stepsPerSecond: number;
 }
 
-/** What a plane host gives its traits: the 2D canvas its texture is drawn from. */
+/** What a plane host gives its traits: the plane's name, its assembled canvas, and the scene. */
 export interface PlaneContext {
+  readonly name: string;
   readonly canvas: CanvasRenderingContext2D;
+  readonly scene: Scene;
 }
 
 /** Redraw for a time on the scene clock; returns true when the texture changed. */
@@ -67,16 +70,18 @@ export const fallingWater: TraitDefinition<FallingWaterSettings, PlaneContext> =
       frame.data.set(source.data);
       return { region, source, frame };
     });
-    let shown = 0;
+    let shown = -1;
+    // Redraw from the untouched water on every update, so the result depends only on the time
+    // even when several attachments touch the same pixels. Report a change when the step moves.
     const update: SceneUpdate = (seconds) => {
       const step = waterStep(settings, seconds);
-      if (step === shown) return false;
-      shown = step;
       for (const { region, source, frame } of regions) {
         scrollWater(source, frame, region.width, region.height, step * settings.pixelsPerStep);
         canvas.putImageData(frame, region.left, region.top);
       }
-      return true;
+      const changed = step !== shown;
+      shown = step;
+      return changed;
     };
     return { capabilities: { [SCENE_UPDATE]: update } };
   },

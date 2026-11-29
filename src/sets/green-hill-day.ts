@@ -8,20 +8,15 @@ export const greenHillDay: SetDefinition = {
     {
       name: "Sky and distant mountains",
       builder: "landscape-band",
-      depth: -36,
-      top: 27,
-      x: 0,
-      unitsPerPixel: 0.27,
-      traits: [],
+      traits: [
+        { trait: "sprite-plane", settings: { depth: -36, top: 27, x: 0, unitsPerPixel: 0.27 } },
+      ],
     },
     {
       name: "Cliffs, waterfalls and water",
       builder: "waterfall-valley",
-      depth: -12,
-      top: 10,
-      x: -17,
-      unitsPerPixel: 0.12,
       traits: [
+        { trait: "sprite-plane", settings: { depth: -12, top: 10, x: -17, unitsPerPixel: 0.12 } },
         {
           trait: "falling-water",
           // The three falls in the assembled valley texture. The foam at their base stays still.
@@ -40,11 +35,9 @@ export const greenHillDay: SetDefinition = {
     {
       name: "Tiled walking path",
       builder: "tiled-ledge",
-      depth: 0,
-      top: -2,
-      x: 0,
-      unitsPerPixel: 0.065,
-      traits: [],
+      traits: [
+        { trait: "sprite-plane", settings: { depth: 0, top: -2, x: 0, unitsPerPixel: 0.065 } },
+      ],
     },
   ],
   // Today's starting view: truck 0, dolly 18, orbit 0, at 16:9.
