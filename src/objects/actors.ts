@@ -1,3 +1,4 @@
+import { TUMBLE, type Tumbler } from "../traits/tumble";
 import type { ActorCapabilities } from "../screenplay/compile";
 import { ObjectInstance, type ObjectDefinition } from "../traits/host";
 import { objectTraitRegistry } from "./traits";
@@ -9,6 +10,7 @@ import { GESTURE, type GesturePlayer } from "../traits/gesture";
 import { SCATTER, type Scatterer } from "../traits/scatter";
 import { RELEASES, type Releases } from "../traits/releases";
 import { HOLD, type Hold } from "../traits/hold";
+import { RING_BALANCE, type RingBalance } from "../traits/ring-balance";
 import { REST_POSE, type RestPose } from "../traits/rest-pose";
 
 /** Each definition's animation cycles (the actions its traits publish) and capability names. */
@@ -51,9 +53,11 @@ export function actorBehaviours(definitions: readonly ObjectDefinition[]): Owned
           gesture: instance.capability<GesturePlayer>(GESTURE),
           escape: instance.capability<EscapeTrajectory>(ESCAPE_MOVEMENT),
           escapePose: instance.capability<EscapeAnimator>(ESCAPE_ANIMATION),
+          tumble: instance.capability<Tumbler>(TUMBLE),
           scatter: instance.capability<Scatterer>(SCATTER),
           releases: instance.capability<Releases>(RELEASES),
           hold: instance.capability<Hold>(HOLD),
+          ringBalance: instance.capability<RingBalance>(RING_BALANCE),
           rest: instance.capability<RestPose>(REST_POSE)?.cycle,
         },
       ]),

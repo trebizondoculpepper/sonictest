@@ -31,11 +31,11 @@ describe("Dev Four", () => {
   });
 
   it("captions a missing action at its authored frame and clears it when the cue ends", () => {
-    const { start, end } = beats["sonic-face-palms"];
+    const { start, end } = beats["officer-beats-mario"];
     expect(at(start)).toContainEqual(
       expect.objectContaining({
         speaker: "[PENDING]",
-        text: expect.stringMatching(/face-palm gesture/i),
+        text: expect.stringMatching(/truncheon/i),
       }),
     );
     expect(at(end)).not.toContainEqual(expect.objectContaining({ speaker: "[PENDING]" }));
@@ -140,8 +140,17 @@ describe("Dev Four", () => {
         const lifted = actorsAt(release.start + 8).get("rabbit")!;
         expect(lifted.position.x).toBe(takeoff.position.x);
         expect(lifted.position.y).toBeGreaterThan(takeoff.position.y);
-        expect(at(release.start + 12)).toEqual(
-          expect.arrayContaining([expect.objectContaining({ speaker: "[STAND-IN]" })]),
+        // Pocky tumbles in his freed pose through the pop, then hops in the usual way.
+        expect(lifted).toMatchObject({ cycle: "freed" });
+        expect(lifted.rotation).toBeLessThan(0);
+        expect(actorsAt(release.start + 16).get("rabbit")?.rotation).toBeUndefined();
+        expect(at(release.start + 12).map(({ speaker }) => speaker)).not.toContain("[STAND-IN]");
+        const session = new PerformanceSession(cues, openings, "wide", ownedActors.behaviours);
+        session.seek(release.start + 2);
+        session.run("toggle-play");
+        session.advance(0.25);
+        expect(session.state()).toEqual(
+          evaluateScene(cues, openings, session.frame, ownedActors.behaviours),
         );
         expect(actorsAt(beats["rabbit-free"].start).has("rabbit")).toBe(true);
       } else {
@@ -299,6 +308,30 @@ describe("Dev Four", () => {
       beats["sonic-safe"].start,
     ).captions;
     expect(captions.map(({ speaker }) => speaker)).toEqual(["SONIC", "[STAND-IN]"]);
+  });
+
+  it("sinks Sonic into his Crouch on Mario's line, holds it low, and returns him to Idle on his mark", () => {
+    const owned = actorBehaviours(sceneOneCast);
+    const sonicAt = (frame: number) =>
+      evaluateScene(cues, openings, frame, owned.behaviours).actors.get("sonic")!;
+    const { start, hold } = beats["sonic-face-palms"];
+    const line = beats["mario-its-a-me"];
+    expect(start).toBeGreaterThan(line.start);
+    expect(start).toBeLessThanOrEqual(line.start + line.hold);
+    expect(start + hold).toBeLessThanOrEqual(beats["officer-pipe-diving"].start);
+    const mark = sonicAt(start - 1).position;
+    expect(sonicAt(start - 1).cycle).toBe("idle");
+    expect(sonicAt(start)).toMatchObject({ cycle: "crouch", tick: 0, position: mark });
+    expect(sonicAt(start + hold - 1)).toMatchObject({ cycle: "crouch", position: mark });
+    expect(sonicAt(start + hold)).toMatchObject({ cycle: "idle", position: mark });
+    expect(
+      evaluateScene(cues, openings, start, owned.behaviours).captions.map(({ speaker }) => speaker),
+    ).not.toContain("[PENDING]");
+    const session = new PerformanceSession(cues, openings, "wide", owned.behaviours);
+    session.seek(start - 4);
+    session.run("toggle-play");
+    for (let i = 0; i < 2; i++) session.advance(1);
+    expect(session.state()).toEqual(evaluateScene(cues, openings, session.frame, owned.behaviours));
   });
 
   it("plays the whole scene, pauses, restarts, and matches direct evaluation", () => {

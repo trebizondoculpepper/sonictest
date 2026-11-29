@@ -32,6 +32,12 @@ export interface HoldBlocking {
   readonly target: string;
 }
 
+/** Take rings from the actor's balance at a frame. */
+export interface DeductBlocking {
+  readonly at: Frame;
+  readonly amount: number;
+}
+
 /** Turn the actor where they stand to face a mark. */
 export interface FaceBlocking {
   readonly at: Frame;
@@ -92,6 +98,7 @@ export type CueBlocking =
       | DialogueBlocking
       | FreezeBlocking
       | HoldBlocking
+      | DeductBlocking
       | FaceBlocking
       | GestureBlocking
       | EntranceBlocking

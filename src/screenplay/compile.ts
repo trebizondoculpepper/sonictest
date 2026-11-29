@@ -11,6 +11,7 @@ import type {
   GestureCue,
   MoveCue,
   HoldCue,
+  DeductCue,
   FaceCue,
 } from "./cues";
 import { positionAt, type MotionBehaviours } from "./evaluate";
@@ -82,6 +83,8 @@ const fieldChecks: Record<
       : input.actors.has(value)
         ? undefined
         : `names "${value}", who isn't in the cast`,
+  count: (value) =>
+    Number.isInteger(value) && (value as number) > 0 ? undefined : "must be a whole number ≥ 1",
 };
 
 /** Timing rules beyond field types, by step name. */
@@ -348,6 +351,17 @@ const stepHandlers: Record<string, StepHandler> = {
       end: (entry.start as number) + (entry.hold as number),
     }),
     frame: (cue) => (cue as HoldCue).start,
+  },
+  deduct: {
+    build: ({ beat, entry, source }) => ({
+      type: "deduct",
+      source,
+      beat: beat.id,
+      actor: beat.actor,
+      at: entry.at as number,
+      amount: entry.amount as number,
+    }),
+    frame: (cue) => (cue as DeductCue).at,
   },
   face: {
     build: ({ beat, entry, set, source }) => ({
