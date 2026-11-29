@@ -85,6 +85,9 @@ export const mario: ObjectDefinition = {
   label: "Mario",
   traits: [
     { trait: "animation-clips", settings: { sheet: marioSheet, clips: marioClips } },
+    // He draws in front of the signpost, and of anything else on the default layer, wherever
+    // they overlap on the walking line.
+    { trait: "stage-layer", settings: { layer: 1 } },
     { trait: "screenplay-names", settings: { names: ["Mario"] } },
   ],
 };

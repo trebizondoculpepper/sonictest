@@ -1,3 +1,4 @@
+import { STAGE_LAYER, type StageLayer } from "../traits/stage-layer";
 // Reusable traits for performance rooms. Each binds one control or view to a
 // PerformanceSession and owns its cleanup. A room declares them in its definition.
 import * as THREE from "three";
@@ -152,6 +153,8 @@ export const shotStage: TraitDefinition<{ viewport: string; unitsPerPixel: numbe
           const material = new THREE.SpriteMaterial({ alphaTest: 0.5 });
           const sprite = new THREE.Sprite(material);
           sprite.visible = false;
+          // Actors share the walking line's depth, so their Stage Layer sets who draws in front.
+          sprite.renderOrder = instance?.capability<StageLayer>(STAGE_LAYER)?.layer ?? 0;
           scene.add(sprite);
           return [
             id,
