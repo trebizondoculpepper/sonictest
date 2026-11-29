@@ -2,8 +2,8 @@ import type { SceneBlocking } from "../blocking/types";
 import { resolveMark, type MarkPosition } from "../sets/marks";
 import type { SetDefinition } from "../sets/types";
 import type { Frame } from "../blocking/types";
-import type { Cue, CueSource, DialogueCue, FreezeCue, MoveCue } from "./cues";
-import { positionAt } from "./evaluate";
+import type { Cue, CueSource, DialogueCue, EscapeCue, FreezeCue, MoveCue } from "./cues";
+import { positionAt, type MotionBehaviours } from "./evaluate";
 import type { FieldType, ParsedBeat, ParsedScreenplay } from "./types";
 
 /** A compile problem, located in the screenplay and, when relevant, the blocking entry. */
@@ -18,6 +18,8 @@ export interface CompileDiagnostic {
 /** What the compiler needs to know about an actor: the animation cycles it publishes. */
 export interface ActorCapabilities {
   readonly cycles: ReadonlySet<string>;
+  /** Names of the capabilities the actor's traits offer, such as "escape-movement". */
+  readonly capabilities: ReadonlySet<string>;
 }
 
 export interface CompileInput {
@@ -26,6 +28,8 @@ export interface CompileInput {
   readonly blockingFile: string;
   readonly set: SetDefinition;
   readonly actors: ReadonlyMap<string, ActorCapabilities>;
+  /** Actor capabilities that drive motion (such as escape paths), for resolving positions. */
+  readonly behaviours?: ReadonlyMap<string, MotionBehaviours>;
 }
 
 export type CompileResult =
@@ -60,6 +64,8 @@ const fieldChecks: Record<
         : `names cycle "${value}", which ${actor} does not have`,
   facing: (value) =>
     value === "left" || value === "right" ? undefined : 'must be "left" or "right"',
+  placement: (value) =>
+    value === "subtitle" || value === "above" ? undefined : 'must be "subtitle" or "above"',
 };
 
 /** Timing rules beyond field types, by step name. */
@@ -141,6 +147,13 @@ export function compileScene(input: CompileInput): CompileResult {
       });
       continue;
     }
+    if (Object.hasOwn(entry, "pending")) {
+      diagnostics.push({
+        ...at,
+        message: `Beat "${beat.id}" is pending: ${String(entry.pending)}.`,
+      });
+      continue;
+    }
     if (!input.actors.has(beat.actor)) {
       diagnostics.push({
         ...at,
@@ -149,9 +162,22 @@ export function compileScene(input: CompileInput): CompileResult {
       continue;
     }
 
+    const required = beat.step.requires;
+    if (required && !input.actors.get(beat.actor)!.capabilities.has(required)) {
+      diagnostics.push({
+        ...at,
+        message: `Beat "${beat.id}" needs ${beat.actor} to have ${required}, which it does not declare.`,
+      });
+      continue;
+    }
+
     const problems: string[] = [];
     const schema = beat.step.blocking;
-    const known = new Set(Object.keys(schema).map((field) => field.replace(/\?$/, "")));
+    // Any wired cue may name a stand-in; rehearsal reports it.
+    const known = new Set([
+      ...Object.keys(schema).map((field) => field.replace(/\?$/, "")),
+      "standIn",
+    ]);
     for (const [field, type] of Object.entries(schema)) {
       const optional = field.endsWith("?");
       const name = field.replace(/\?$/, "");
@@ -190,7 +216,7 @@ export function compileScene(input: CompileInput): CompileResult {
 
   return diagnostics.length > 0
     ? { ok: false, diagnostics }
-    : resolveCues(cues, positions, set, blockingFile);
+    : resolveCues(cues, positions, set, blockingFile, input.behaviours);
 }
 
 type Positions = Map<string, { mark: string; position: MarkPosition } | undefined>;
@@ -239,6 +265,20 @@ function markAt(set: SetDefinition, position: MarkPosition) {
 
 /** Step handlers by step name. Each builds after its blocking has passed validation. */
 const stepHandlers: Record<string, StepHandler> = {
+  escape: {
+    build: ({ beat, entry, set, source }) => ({
+      type: "escape",
+      source,
+      beat: beat.id,
+      actor: beat.actor,
+      start: entry.start as number,
+      releaseMark: entry.release as string,
+      exitMark: entry.exit as string,
+      release: resolveMark(set, entry.release as string),
+      exit: resolveMark(set, entry.exit as string),
+    }),
+    frame: (cue) => (cue as EscapeCue).start,
+  },
   dialogue: {
     build: ({ beat, entry, source }) => ({
       type: "dialogue",
@@ -250,6 +290,7 @@ const stepHandlers: Record<string, StepHandler> = {
       speaker: beat.dialogue!.speaker,
       text: beat.dialogue!.text,
       offscreen: beat.dialogue!.offscreen,
+      ...(entry.placement ? { placement: entry.placement as "subtitle" | "above" } : {}),
     }),
     frame: (cue) => (cue as DialogueCue).start,
   },
@@ -302,6 +343,7 @@ function resolveCues(
   positions: Positions,
   set: SetDefinition,
   blockingFile: string,
+  behaviours: ReadonlyMap<string, MotionBehaviours> = new Map(),
 ): CompileResult {
   const result = [...cues];
   const diagnostics: CompileDiagnostic[] = [];
@@ -311,12 +353,13 @@ function resolveCues(
   for (const { index } of order) {
     const cue = result[index];
     const resolve = stepHandlers[cue.type].resolve;
-    if (!resolve) continue;
+    if (!resolve || cue.actor === undefined) continue;
+    const actor = cue.actor;
     const others = result.filter((_, i) => i !== index);
-    const opening = positions.get(cue.actor)?.position;
+    const opening = positions.get(actor)?.position;
     const resolved = resolve(cue, {
       set,
-      positionAt: (frame) => positionAt(others, cue.actor, frame, opening),
+      positionAt: (frame) => positionAt(others, actor, frame, opening, behaviours.get(actor)),
     });
     if (typeof resolved === "string") {
       diagnostics.push({

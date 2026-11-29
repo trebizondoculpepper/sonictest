@@ -1,6 +1,12 @@
 import { TIMELINE_FPS, type Frame } from "../blocking/types";
 import type { Cue } from "../screenplay/cues";
-import { evaluateScene, sceneLength, type OpeningPose, type SceneState } from "./evaluate";
+import {
+  evaluateScene,
+  sceneLength,
+  type ActorBehaviours,
+  type OpeningPose,
+  type SceneState,
+} from "./evaluate";
 
 /**
  * A shot's playhead over compiled cues. It holds no DOM or Three.js objects. Browser time only
@@ -9,6 +15,7 @@ import { evaluateScene, sceneLength, type OpeningPose, type SceneState } from ".
 export class PerformanceSession {
   #frame = 0;
   #playing = false;
+  #seeks = 0;
   readonly #listeners = new Set<() => void>();
   readonly length: Frame;
 
@@ -24,8 +31,10 @@ export class PerformanceSession {
     readonly openings: ReadonlyMap<string, OpeningPose>,
     /** The camera rig the shot selects, by ID. */
     readonly camera: string,
+    /** What actors' traits contribute to evaluation, such as escape paths. */
+    readonly behaviours: ReadonlyMap<string, ActorBehaviours> = new Map(),
   ) {
-    this.length = sceneLength(cues);
+    this.length = sceneLength(cues, behaviours);
   }
 
   /** The whole frame shown. */
@@ -35,13 +44,18 @@ export class PerformanceSession {
   get playing() {
     return this.#playing;
   }
+  /** How many times the playhead has jumped (seek, restart, step), as opposed to advancing. */
+  get seeks() {
+    return this.#seeks;
+  }
 
   state(): SceneState {
-    return evaluateScene(this.cues, this.openings, this.frame);
+    return evaluateScene(this.cues, this.openings, this.frame, this.behaviours);
   }
 
   seek(frame: Frame) {
     this.#frame = Math.min(Math.max(0, Math.floor(frame)), this.length);
+    this.#seeks += 1;
     this.#notify();
   }
 

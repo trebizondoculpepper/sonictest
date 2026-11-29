@@ -1,5 +1,5 @@
 import { objectDefinitions } from "../objects";
-import { actorCapabilities } from "../objects/actors";
+import { actorBehaviours, actorCapabilities } from "../objects/actors";
 import { castFromDefinitions } from "../objects/cast";
 import { devTwoBlocking } from "../scenes/dev-two.blocking";
 import { greenHillDay } from "../sets/green-hill-day";
@@ -13,16 +13,18 @@ export const devTwoRoom: ObjectDefinition = {
   id: "dev-two",
   label: "Dev Two",
   traits: [
-    // The rehearsal policy: one actor holds Inspection from Bring On until their exit ends.
+    // The rehearsal policy: an actor holds their spot from Bring On until their exit ends.
     {
       trait: "stage-occupancy",
       settings: {
         initial: "offstage",
-        holding: ["entering", "onstage", "exiting"],
+        holding: ["entering", "onstage", "exiting", "escaping"],
         rules: [
           { move: "bringOn", from: ["offstage"], during: "entering", after: "onstage" },
           { move: "sendOffLeft", from: ["onstage"], during: "exiting", after: "offstage" },
           { move: "sendOffRight", from: ["onstage"], during: "exiting", after: "offstage" },
+          { move: "escapeLeft", from: ["offstage"], during: "escaping", after: "offstage" },
+          { move: "escapeRight", from: ["offstage"], during: "escaping", after: "offstage" },
         ],
       },
     },
@@ -34,6 +36,8 @@ export const devTwoRoom: ObjectDefinition = {
           { move: "bringOn", label: "Bring On" },
           { move: "sendOffLeft", label: "Send Off Left" },
           { move: "sendOffRight", label: "Send Off Right" },
+          { move: "escapeLeft", label: "Escape Left" },
+          { move: "escapeRight", label: "Escape Right" },
         ],
       },
     },
@@ -44,17 +48,21 @@ export const devTwoRoom: ObjectDefinition = {
 
 /** Compile every actor's moves first; a failure shows diagnostics and never rehearses. */
 export function mountDevTwo(root: HTMLElement) {
+  const owned = actorBehaviours(objectDefinitions);
+  const { behaviours } = owned;
   const result = compileRehearsal(
     devTwoBlocking,
     greenHillDay,
     castFromDefinitions(objectDefinitions),
     actorCapabilities(objectDefinitions),
+    behaviours,
   );
   if (!result.ok) {
     showDiagnostics(root, result.diagnostics);
+    owned.dispose();
     return () => {};
   }
-  const session = new RehearsalStage(result.moves, devTwoBlocking.camera);
+  const session = new RehearsalStage(result.moves, devTwoBlocking.camera, behaviours);
   const traits = registerRehearsalTraits(new TraitRegistry<RehearsalContext>());
   const room = new ObjectInstance(devTwoRoom, traits, {
     root,
@@ -62,5 +70,8 @@ export function mountDevTwo(root: HTMLElement) {
     board: new CommandBoard(),
     set: greenHillDay,
   });
-  return () => room.dispose();
+  return () => {
+    room.dispose();
+    owned.dispose();
+  };
 }

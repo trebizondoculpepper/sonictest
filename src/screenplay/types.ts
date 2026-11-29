@@ -3,7 +3,16 @@ export interface Diagnostic {
   readonly file: string;
   readonly line: number;
   readonly message: string;
+  /** The beat ID the problem belongs to, when the line has one. */
+  readonly beat?: string;
+  /** What kind of problem, for callers that treat some kinds differently. */
+  readonly code?: DiagnosticCode;
+  /** The source line, exactly as written. */
+  readonly source?: string;
 }
+
+/** Kinds of parse problem: no step matches, two match, or the actor is unknown. */
+export type DiagnosticCode = "unmatched" | "ambiguous" | "unknown-actor";
 
 /** An actor the screenplay can name: its ID and every name or alias it answers to. */
 export interface CastMember {
@@ -12,7 +21,7 @@ export interface CastMember {
 }
 
 /** The type of one blocking field, checked by the compiler (#13). */
-export type FieldType = "frame" | "mark" | "cycle" | "facing";
+export type FieldType = "frame" | "mark" | "cycle" | "facing" | "placement";
 
 /** The blocking a step needs: field name to type. Optional fields end with "?". */
 export type BlockingSchema = Readonly<Record<string, FieldType>>;
@@ -27,6 +36,8 @@ export interface StepDefinition {
   /** What the cue means, for people reading compiler output. */
   readonly meaning: string;
   readonly blocking: BlockingSchema;
+  /** A capability the actor's traits must offer for this step, such as "escape-movement". */
+  readonly requires?: string;
 }
 
 /** One executable beat after parsing. */
