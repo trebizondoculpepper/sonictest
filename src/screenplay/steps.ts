@@ -146,6 +146,14 @@ export const gesture: StepDefinition = {
   blocking: { start: "frame", hold: "frame", cycle: "cycle" },
 };
 
+export const pay: StepDefinition = {
+  name: "deduct",
+  pattern: "{actor} pays",
+  requires: "ring-balance",
+  meaning: "Take rings from the actor's balance at a frame.",
+  blocking: { at: "frame", amount: "count" },
+};
+
 export const escapeStep: StepDefinition = {
   name: "escape",
   pattern: "{actor} escapes",
@@ -160,6 +168,7 @@ export function defaultSteps() {
     .register(entrance)
     .register(exit)
     .register(freeze)
+    .register(pay)
     .register(gesture)
     .register(escapeStep);
 }

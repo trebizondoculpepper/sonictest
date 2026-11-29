@@ -24,6 +24,12 @@ export interface FreezeBlocking {
   readonly at: Frame;
 }
 
+/** Take rings from the actor's balance at a frame. */
+export interface DeductBlocking {
+  readonly at: Frame;
+  readonly amount: number;
+}
+
 /** Play a configured pose or animation on a timed interval. */
 export interface GestureBlocking {
   readonly start: Frame;
@@ -77,6 +83,7 @@ export type CueBlocking =
   | ((
       | DialogueBlocking
       | FreezeBlocking
+      | DeductBlocking
       | GestureBlocking
       | EntranceBlocking
       | ExitBlocking

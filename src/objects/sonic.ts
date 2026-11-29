@@ -154,6 +154,8 @@ export const sonic: ObjectDefinition = {
     { trait: "gesture", settings: {} },
     // Sonic drops rings when fined; the ring prop's Scatter trait spreads them.
     { trait: "releases", settings: { prop: "ring" } },
+    // Sonic starts Scene One with 65 rings; fines deduct from them.
+    { trait: "ring-balance", settings: { start: 65 } },
     { trait: "screenplay-names", settings: { names: ["Sonic"] } },
   ],
 };

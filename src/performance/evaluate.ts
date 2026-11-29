@@ -19,6 +19,7 @@ import type { EscapeTrajectory } from "../traits/escape-movement";
 import type { GesturePlayer } from "../traits/gesture";
 import type { Scatterer } from "../traits/scatter";
 import type { Releases } from "../traits/releases";
+import type { RingBalance } from "../traits/ring-balance";
 
 /** An actor at frame 0: where they stand and what they are doing, or offstage. */
 export interface OpeningPose {
@@ -60,6 +61,8 @@ export interface SceneState {
   readonly actors: ReadonlyMap<string, ActorPose>;
   /** Prop copies released by effects, such as scattered rings. */
   readonly effects: readonly EffectSprite[];
+  /** Each ring-carrying actor's balance at the frame. */
+  readonly balances: ReadonlyMap<string, number>;
   readonly captions: readonly Caption[];
 }
 
@@ -98,6 +101,8 @@ export interface ActorBehaviours {
   readonly rest?: string;
   /** For a prop that can be released as a burst of copies. */
   readonly scatter?: Scatterer;
+  /** For an actor that carries rings: the balance it starts the scene with. */
+  readonly ringBalance?: RingBalance;
   /** For an actor that can release a prop, such as Sonic dropping rings. */
   readonly releases?: Releases;
   readonly escape?: EscapeTrajectory;
@@ -385,7 +390,17 @@ export function evaluateScene(
         )
       : [],
   );
-  return { frame, actors, captions, effects };
+  // Each balance is its start less every deduction made by this frame.
+  const balances = new Map<string, number>();
+  for (const [actor, { ringBalance }] of behaviours) {
+    if (!ringBalance) continue;
+    let rings = ringBalance.start;
+    for (const cue of cues) {
+      if (cue.type === "deduct" && cue.actor === actor && cue.at <= frame) rings -= cue.amount;
+    }
+    balances.set(actor, rings);
+  }
+  return { frame, actors, captions, effects, balances };
 }
 
 /** The last frame any cue uses, so a shot knows its length. */
