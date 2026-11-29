@@ -59,7 +59,7 @@ export const signpostClips: readonly Clip[] = [
 /** The goal signpost: a prop that can show either face and spin from Eggman to Sonic. */
 export const signpost: ObjectDefinition = {
   id: "signpost",
-  label: "Goal signpost (local)",
+  label: "Goal signpost",
   traits: [
     { trait: "animation-clips", settings: { sheet: commonObjectsSheet, clips: signpostClips } },
     // Scenes cue the spin as a gesture.

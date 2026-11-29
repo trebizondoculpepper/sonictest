@@ -66,7 +66,7 @@ export const ringScatter: ScatterSettings = {
 /** A ring: visual only, with no pickup behaviour. It can be released as a burst. */
 export const ring: ObjectDefinition = {
   id: "ring",
-  label: "Ring (local)",
+  label: "Ring",
   traits: [
     { trait: "animation-clips", settings: { sheet: commonObjectsSheet, clips: ringClips } },
     { trait: "scatter", settings: ringScatter },
