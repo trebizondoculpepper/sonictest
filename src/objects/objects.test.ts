@@ -23,7 +23,18 @@ describe("Dev One objects", () => {
       "Waterfall",
     ]);
     expect(listed).toEqual([
-      ["Idle", "Walk", "Run", "Spinning ball"],
+      [
+        "Idle",
+        "Walk",
+        "Run",
+        "Spinning ball",
+        "Look up",
+        "Crouch",
+        "Head-first dash",
+        "Airborne",
+        "Tumble",
+        "V-sign (stand-in: raised hand)",
+      ],
       ["Idle", "Walk", "Run", "Laugh", "Shocked", "Angry", "Tinkering", "Jump"],
       ["Idle", "Walk"],
       ["Flow", "Still"],
