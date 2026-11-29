@@ -31,6 +31,13 @@
       "usedBy": "The police officer (Dev One, Dev Two, Dev Four, performance room)"
     },
     {
+      "id": "paper-mario-extras",
+      "file": "paper-mario-extras.png",
+      "source": "local-assets/paper-mario/Nintendo 64 - Paper Mario - Miscellaneous - Battle Extras & HUD.png",
+      "credit": "Paper Mario (Nintendo 64) Battle Extras & HUD sheet, ripped by Kimimaru (no credit required), The Spriters Resource (asset 110327). © Nintendo / Intelligent Systems.",
+      "usedBy": "Impact stars effect (Dev One; the baton contact in #87)"
+    },
+    {
       "id": "common-objects",
       "file": "common-objects.png",
       "source": "local-assets/other/Sega Genesis - Sonic the Hedgehog - Stage Objects - Objects (Common).png",

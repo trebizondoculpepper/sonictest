@@ -7,6 +7,9 @@ import { badniksSheetUrl } from "./badniks-sheet";
 import { marioSheetUrl } from "./mario-sheet";
 import { privateAssetUrl } from "../assets/private";
 
+/** The Paper Mario Battle Extras & HUD sheet (private demo asset), for the impact stars. */
+export const paperMarioExtrasUrl = privateAssetUrl("paper-mario-extras");
+
 /** The Sonic 1 Common Objects sheet (private demo asset), for rings and other stage objects. */
 export const commonObjectsUrl = privateAssetUrl("common-objects");
 
@@ -40,6 +43,7 @@ export const privateSheets: ReadonlyMap<string, (() => Promise<Pixels>) | undefi
   ["badniks", badniksSheetUrl ? image(badniksSheetUrl) : undefined],
   ["animals", animalsSheetUrl ? image(animalsSheetUrl) : undefined],
   ["mario", marioSheetUrl ? image(marioSheetUrl) : undefined],
+  ["paper-mario-extras", paperMarioExtrasUrl ? image(paperMarioExtrasUrl) : undefined],
   ["common-objects", commonObjectsUrl ? image(commonObjectsUrl) : undefined],
 ]);
 
