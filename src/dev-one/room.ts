@@ -7,7 +7,7 @@ import { objectTraitRegistry } from "../objects/traits";
 /** Dev One as data: the controls it composes and how each is configured. */
 export const devOneRoom: ObjectDefinition = {
   id: "dev-one",
-  label: "Dev One",
+  label: "Character Test Room",
   traits: [
     { trait: "object-picker", settings: { select: "#object" } },
     { trait: "action-picker", settings: { select: "#action" } },
@@ -20,6 +20,15 @@ export const devOneRoom: ObjectDefinition = {
           { selector: "#previous-frame", command: "previous-frame" },
           { selector: "#next-frame", command: "next-frame" },
           { selector: "#loop-mode", command: "cycle-loop" },
+          { selector: '[data-shortcut="previous-object"]', command: "previous-object" },
+          { selector: '[data-shortcut="next-object"]', command: "next-object" },
+          { selector: '[data-shortcut="previous-action"]', command: "previous-action" },
+          { selector: '[data-shortcut="next-action"]', command: "next-action" },
+          { selector: '[data-shortcut="toggle-play"]', command: "toggle-play" },
+          { selector: '[data-shortcut="restart"]', command: "restart" },
+          { selector: '[data-shortcut="previous-frame"]', command: "previous-frame" },
+          { selector: '[data-shortcut="next-frame"]', command: "next-frame" },
+          { selector: '[data-shortcut="cycle-loop"]', command: "cycle-loop" },
         ],
       },
     },

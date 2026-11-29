@@ -57,6 +57,7 @@ export const keyboardCommands: TraitDefinition<
     const stop = listen(window, "keydown", (event) => {
       const target = event.target as HTMLElement | null;
       if (target?.closest("input, select, textarea, [contenteditable]")) return;
+      if (event.key === " " && target?.closest("button")) return;
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
       const command = Object.hasOwn(keys, key) ? keys[key] : undefined;

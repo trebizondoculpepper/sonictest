@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Hillside Camera Test</title>
+    <title>Green Hill Zone Camera Test</title>
   </head>
   <body>
     <main>
@@ -14,9 +14,9 @@
         resources by SEGA &amp; Sonic Team. Scenery sprites from Sonic Mania.
       </footer>
     </main>
-    <template id="room-hillside">
+    <template id="room-green-hill">
       <header>
-        <h1>Hillside Camera Test</h1>
+        <h1>Green Hill Zone Camera Test</h1>
         <p>Walk with <kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd>.</p>
       </header>
       <div id="viewport"><p id="status" role="status">Loading the scene…</p></div>
@@ -46,12 +46,69 @@
     </template>
     <template id="room-dev1">
       <header>
-        <h1>Dev One</h1>
-        <p>
-          <kbd>↑</kbd> <kbd>↓</kbd> object · <kbd>←</kbd> <kbd>→</kbd> action ·
-          <kbd>Space</kbd> play/pause · <kbd>R</kbd> restart · <kbd>,</kbd> <kbd>.</kbd> step ·
-          <kbd>L</kbd> loop
-        </p>
+        <h1>Character Test Room</h1>
+        <div class="preview-shortcuts" role="group" aria-label="Preview shortcuts">
+          <span class="preview-shortcut">
+            <button
+              type="button"
+              data-shortcut="previous-object"
+              aria-label="Previous object"
+              disabled
+            >
+              ↑
+            </button>
+            <button type="button" data-shortcut="next-object" aria-label="Next object" disabled>
+              ↓
+            </button>
+            Object
+          </span>
+          <span class="preview-shortcut">
+            <button
+              type="button"
+              data-shortcut="previous-action"
+              aria-label="Previous action"
+              disabled
+            >
+              ←
+            </button>
+            <button type="button" data-shortcut="next-action" aria-label="Next action" disabled>
+              →
+            </button>
+            Action
+          </span>
+          <span class="preview-shortcut">
+            <button type="button" data-shortcut="toggle-play" aria-label="Play or pause" disabled>
+              Space
+            </button>
+            Play/pause
+          </span>
+          <span class="preview-shortcut">
+            <button type="button" data-shortcut="restart" aria-label="Restart playback" disabled>
+              R
+            </button>
+            Restart
+          </span>
+          <span class="preview-shortcut">
+            <button
+              type="button"
+              data-shortcut="previous-frame"
+              aria-label="Previous frame"
+              disabled
+            >
+              ,
+            </button>
+            <button type="button" data-shortcut="next-frame" aria-label="Next frame" disabled>
+              .
+            </button>
+            Step
+          </span>
+          <span class="preview-shortcut">
+            <button type="button" data-shortcut="cycle-loop" aria-label="Change loop mode" disabled>
+              L
+            </button>
+            Loop
+          </span>
+        </div>
       </header>
       <section aria-label="Object and action">
         <label for="object"

@@ -15,7 +15,7 @@ function clipNamed(name: string): Clip {
 }
 
 /**
- * The hillside's walking Sonic. Frames come from Sonic's configured clips and are chosen by
+ * Sonic walking through Green Hill Zone. Frames come from Sonic's configured clips and are chosen by
  * sampleClip, the same evaluator Dev One previews them with.
  */
 export async function createActor() {

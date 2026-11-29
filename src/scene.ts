@@ -18,7 +18,7 @@ export async function mountScene(
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.domElement.setAttribute(
     "aria-label",
-    "A sprite walking through a layered tropical hillside",
+    "A sprite walking through a layered view of Green Hill Zone",
   );
   renderer.domElement.setAttribute("role", "img");
   viewport.replaceChildren(renderer.domElement);
