@@ -49,6 +49,6 @@ export const badCopClips: readonly Clip[] = [
 /** The police officer as Bad Cop. Local checkouts only; the public build keeps the placeholder. */
 export const badCop: ObjectDefinition = {
   id: "bad-cop",
-  label: "Police officer (Bad Cop, local)",
+  label: "Police officer (Bad Cop)",
   traits: [{ trait: "animation-clips", settings: { sheet: badCopSheet, clips: badCopClips } }],
 };

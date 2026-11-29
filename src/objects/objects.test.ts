@@ -252,3 +252,41 @@ describe("Animal Friends (local sheet)", async () => {
     expect(animals.mouseStandIn.label).toMatch(/stand-in/);
   });
 });
+
+describe("Dev One audition catalogue", async () => {
+  const { auditionCatalogue, devOneCatalogue } = await import(".");
+  const { policeOfficer } = await import("./police-officer");
+  const { sonic } = await import("./sonic");
+  const officers = (list: readonly { id: string }[]) =>
+    list.filter(({ id }) => id === "police-officer" || id === "bad-cop");
+
+  it("never lists the placeholder officer", () => {
+    expect(devOneCatalogue.includes(policeOfficer)).toBe(false);
+  });
+
+  it("lists one officer, Bad Cop, when the local pack is present", () => {
+    const withPack = auditionCatalogue([
+      { definition: sonic, available: true },
+      { definition: badCop, available: true },
+    ]);
+    expect(officers(withPack)).toEqual([badCop]);
+    expect(badCop.label).toBe("Police officer (Bad Cop)");
+  });
+
+  it("omits the officer without the pack and keeps the rest selectable", () => {
+    const withoutPack = auditionCatalogue([
+      { definition: sonic, available: true },
+      { definition: badCop, available: false },
+    ]);
+    expect(officers(withoutPack)).toEqual([]);
+    expect(withoutPack).toEqual([sonic]);
+  });
+
+  it("matches this checkout's assets", () => {
+    expect(officers(devOneCatalogue)).toEqual(hasBadCopPack ? [badCop] : []);
+  });
+
+  it("keeps the placeholder in the cast Dev Two and Performance Mode use", () => {
+    expect(objectDefinitions.includes(policeOfficer)).toBe(true);
+  });
+});
