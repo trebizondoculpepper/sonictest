@@ -1,3 +1,5 @@
+import type { TraitConfig } from "../traits/host";
+
 /** A reusable set: its scenery planes, reference camera, walking line and named stage marks. */
 
 /** One scenery plane: which registered builder assembles its texture, and where it sits. */
@@ -11,6 +13,8 @@ export interface PlaneConfig {
   readonly top: number;
   readonly x: number;
   readonly unitsPerPixel: number;
+  /** Behaviour composed onto the plane, such as Falling Water, each with its own settings. */
+  readonly traits: readonly TraitConfig[];
 }
 
 /** The fixed framing that stage marks are measured against. */

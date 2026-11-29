@@ -2,7 +2,13 @@ import * as THREE from "three";
 import clifftopsUrl from "../assets/green-hill/clifftops.png";
 import landscapeUrl from "../assets/green-hill/mountains-and-water.png";
 import terrainUrl from "../assets/green-hill/terrain.png";
-import { animateWaterfalls } from "../waterfall";
+import {
+  fallingWater,
+  SCENE_UPDATE,
+  type PlaneContext,
+  type SceneUpdate,
+} from "../traits/falling-water";
+import { ObjectInstance, TraitRegistry } from "../traits/host";
 import type { PlaneConfig, SetDefinition } from "./types";
 
 async function loadSheet(url: string) {
@@ -19,13 +25,11 @@ function spriteCanvas(width: number, height: number) {
   return canvas.getContext("2d")!;
 }
 
-/** A plane's texture and, for animated planes, a function that redraws it for a time. */
-interface BuiltPlane {
-  readonly canvas: HTMLCanvasElement;
-  readonly update?: (seconds: number) => boolean;
-}
+/** Assembles a plane's texture. Behaviour such as Falling Water is configured as plane traits. */
+type PlaneBuilder = () => Promise<CanvasRenderingContext2D>;
 
-type PlaneBuilder = () => Promise<BuiltPlane>;
+/** Every trait a scenery plane may declare. */
+const planeTraits = new TraitRegistry<PlaneContext>().register(fallingWater);
 
 /** Texture builders by the name set data uses. Add a builder to add a kind of plane. */
 const builders: ReadonlyMap<string, PlaneBuilder> = new Map<string, PlaneBuilder>([
@@ -36,7 +40,7 @@ const builders: ReadonlyMap<string, PlaneBuilder> = new Map<string, PlaneBuilder
       const landscape = await loadSheet(landscapeUrl);
       const mountains = spriteCanvas(1024, 256);
       mountains.drawImage(landscape, 0, 0, 1024, 256, 0, 0, 1024, 256);
-      return { canvas: mountains.canvas };
+      return mountains;
     },
   ],
   [
@@ -47,7 +51,7 @@ const builders: ReadonlyMap<string, PlaneBuilder> = new Map<string, PlaneBuilder
       const valley = spriteCanvas(1024, 352);
       valley.drawImage(clifftops, 0, 160, 1024, 96, 0, 0, 1024, 96);
       valley.drawImage(landscape, 0, 256, 1024, 256, 0, 96, 1024, 256);
-      return { canvas: valley.canvas, update: animateWaterfalls(valley) };
+      return valley;
     },
   ],
   [
@@ -75,7 +79,7 @@ const builders: ReadonlyMap<string, PlaneBuilder> = new Map<string, PlaneBuilder
           );
         }
       }
-      return { canvas: ledge.canvas };
+      return ledge;
     },
   ],
 ]);
@@ -103,10 +107,17 @@ export async function addSetScenery(scene: THREE.Scene, set: SetDefinition) {
   const built = await Promise.all(
     set.planes.map(async (config) => {
       const builder = builders.get(config.builder);
-      if (!builder)
+      if (!builder) {
         throw new Error(`Set "${set.id}" uses unknown plane builder "${config.builder}".`);
-      const plane = await builder();
-      return { mesh: addPlane(scene, config, plane.canvas), update: plane.update };
+      }
+      const canvas = await builder();
+      const mesh = addPlane(scene, config, canvas.canvas);
+      const plane = new ObjectInstance(
+        { id: config.name, label: config.name, traits: config.traits },
+        planeTraits,
+        { canvas },
+      );
+      return { mesh, update: plane.capability<SceneUpdate>(SCENE_UPDATE) };
     }),
   );
   return (seconds: number) => {
