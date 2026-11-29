@@ -7,6 +7,10 @@
   </head>
   <body>
     <main>
+      <div id="app"><p id="status" role="status">Loading…</p></div>
+      <footer>Sonic sprites by the Mod.Gen Project Team. Scenery sprites from Sonic Mania.</footer>
+    </main>
+    <template id="room-hillside">
       <header>
         <h1>Hillside Camera Test</h1>
         <p>Walk with <kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd>.</p>
@@ -35,8 +39,7 @@
           <output id="orbit-angle" for="orbit" aria-hidden="true">0°</output>
         </label>
       </section>
-      <footer>Sonic sprites by the Mod.Gen Project Team. Scenery sprites from Sonic Mania.</footer>
-    </main>
+    </template>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

@@ -1,0 +1,41 @@
+import { mountScene } from "./scene";
+
+/** A page the app can open by name with ?room=NAME. */
+export interface Room {
+  readonly title: string;
+  mount(root: HTMLElement): Promise<void>;
+}
+
+/** Clone a room's markup from its <template> into the root. */
+function stamp(root: HTMLElement, templateId: string) {
+  const template = document.querySelector<HTMLTemplateElement>(`#${templateId}`);
+  if (!template) throw new Error(`Missing template #${templateId}.`);
+  root.replaceChildren(template.content.cloneNode(true));
+}
+
+const hillside: Room = {
+  title: "Hillside Camera Test",
+  async mount(root) {
+    stamp(root, "room-hillside");
+    const find = <T extends Element>(selector: string) => root.querySelector<T>(selector)!;
+    await mountScene(
+      find<HTMLElement>("#viewport"),
+      find<HTMLButtonElement>("#play"),
+      find<HTMLInputElement>("#truck"),
+      find<HTMLInputElement>("#dolly"),
+      find<HTMLInputElement>("#orbit"),
+      find<HTMLOutputElement>("#orbit-angle"),
+    );
+  },
+};
+
+/** Every room, by the name used in ?room=NAME. Add a room by adding an entry. */
+export const rooms: ReadonlyMap<string, Room> = new Map([["hillside", hillside]]);
+
+export const DEFAULT_ROOM = "hillside";
+
+/** The registered room named by the URL's ?room= parameter, or the default room. */
+export function roomFromUrl(search: string) {
+  const name = new URLSearchParams(search).get("room") ?? DEFAULT_ROOM;
+  return { name, room: rooms.get(name) };
+}
