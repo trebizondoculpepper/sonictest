@@ -121,8 +121,22 @@ export interface HoldCue {
   readonly end: Frame;
 }
 
+/** Turn an actor to face a mark where they stand; the facing is resolved when compiled. */
+export interface FaceCue {
+  readonly type: "face";
+  readonly source: CueSource;
+  readonly beat: string;
+  readonly actor: string;
+  readonly at: Frame;
+  readonly towardMark: string;
+  readonly toward: MarkPosition;
+  /** Left or right of the actor's position at `at`; set by the compiler. */
+  readonly facing: Facing;
+}
+
 export type Cue =
   | HoldCue
+  | FaceCue
   | DialogueCue
   | FreezeCue
   | GestureCue

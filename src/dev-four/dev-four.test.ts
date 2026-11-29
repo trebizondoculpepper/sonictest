@@ -213,6 +213,23 @@ describe("Dev Four", () => {
     expect(signpost!.position.x).toBeGreaterThan(resolveMark(set, "mario-stop").x);
   });
 
+  it("turns Sonic and the officer toward Robotnik's voice, then the officer follows the argument", () => {
+    const facing = (actor: string, frame: number) =>
+      evaluateScene(cues, openings, frame).actors.get(actor);
+    const voice = beats["all-turn"].at;
+    expect(facing("police-officer", voice - 1)?.facing).toBe("left");
+    for (const actor of ["sonic", "police-officer"]) {
+      const before = facing(actor, voice - 1)!;
+      const after = facing(actor, voice)!;
+      expect(after.facing).toBe("right");
+      // They turn where they stand, in the same clip.
+      expect(after.position).toEqual(before.position);
+      expect(after.cycle).toBe(before.cycle);
+    }
+    expect(facing("police-officer", beats["officer-turns-to-sonic"].at)?.facing).toBe("left");
+    expect(facing("police-officer", beats["officer-turns-to-robotnik"].at)?.facing).toBe("right");
+  });
+
   it('spins the signpost to Sonic\'s V-sign before "this?" and holds it through the line', () => {
     const owned = actorBehaviours(sceneOneCast);
     try {

@@ -147,6 +147,7 @@ export const robotnik: ObjectDefinition = {
     { trait: "gesture", settings: {} },
     // He carries what he picks up in front of him at chest height.
     { trait: "hold", settings: { anchor: { forward: 0.9, up: 1.2 } } },
+    { trait: "turn", settings: {} },
     { trait: "screenplay-names", settings: { names: ["Robotnik", "Dr. Robotnik", "Eggman"] } },
   ],
 };

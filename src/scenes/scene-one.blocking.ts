@@ -141,11 +141,9 @@ export const sceneOneBlocking: SceneBlocking = {
     "sonic-peace": { start: 1680, hold: 51 }, // line 77
     "officer-angle": { start: 1737, hold: 69 }, // line 81
     "robotnik-calls": { start: 1812, hold: 36 }, // line 87
-    "all-turn": {
-      pending: "They turn toward the voice. Needs a turn-to-face step.",
-      start: 1854,
-      end: 1866,
-    }, // line 89
+    // Robotnik calls from offstage right: Sonic and the officer turn toward his voice.
+    "all-turn": { at: 1854, toward: "stage-right" }, // line 89
+    "officer-turns-to-voice": { at: 1854, toward: "stage-right" },
     "robotnik-enters": {
       from: "stage-right",
       to: "right-spot",
@@ -162,7 +160,10 @@ export const sceneOneBlocking: SceneBlocking = {
     }, // line 89
     "officer-ah": { start: 1980, hold: 51 }, // line 93
     "robotnik-thanks": { start: 2037, hold: 240 }, // line 97
+    // The officer's attention follows the argument: to Sonic as he objects, back to Robotnik.
+    "officer-turns-to-sonic": { at: 2280, toward: "left-spot" },
     "sonic-torturers": { start: 2283, hold: 78 }, // line 101
+    "officer-turns-to-robotnik": { at: 2364, toward: "right-spot" },
     "robotnik-framing": { start: 2367, hold: 114 }, // line 105
     "sonic-trapped": { start: 2487, hold: 132 }, // line 109
     "robotnik-hurtful": { start: 2625, hold: 222 }, // line 113

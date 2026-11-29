@@ -16,6 +16,7 @@ import type {
   PlaceholderKind,
   ScatterCue,
   HoldCue,
+  FaceCue,
 } from "./cues";
 import type { ParsedBeat } from "./types";
 
@@ -27,6 +28,7 @@ const spans: Record<Cue["type"], (cue: Cue) => readonly [Frame, Frame]> = {
   gesture: (cue) => [(cue as GestureCue).start, (cue as GestureCue).end],
   freeze: (cue) => [(cue as FreezeCue).at, (cue as FreezeCue).at + 1],
   hold: (cue) => [(cue as HoldCue).start, (cue as HoldCue).end],
+  face: (cue) => [(cue as FaceCue).at, (cue as FaceCue).at + 1],
   entrance: (cue) => [(cue as MoveCue).start, (cue as MoveCue).arrive],
   exit: (cue) => [(cue as MoveCue).start, (cue as MoveCue).arrive],
   escape: (cue) => [(cue as EscapeCue).start, (cue as EscapeCue).start + 1],
