@@ -28,10 +28,10 @@ export const publicSheets: ReadonlyMap<string, () => Promise<Pixels>> = new Map(
 ]);
 
 /**
- * Sheets from the private demo assets (#99), keyed by the same asset IDs as
- * src/assets/private-assets.json; each is present only when staged in this build.
+ * Sheets from the supplied assets (#99), keyed by the same asset IDs as
+ * src/assets/supplied-assets.json; each is present once promoted.
  */
-export const privateSheets: ReadonlyMap<string, (() => Promise<Pixels>) | undefined> = new Map([
+export const suppliedSheets: ReadonlyMap<string, (() => Promise<Pixels>) | undefined> = new Map([
   ["bad-cop", hasBadCopPack ? badCopStrip : undefined],
   ["badniks", badniksSheetUrl ? image(badniksSheetUrl) : undefined],
   ["animals", animalsSheetUrl ? image(animalsSheetUrl) : undefined],
@@ -41,5 +41,5 @@ export const privateSheets: ReadonlyMap<string, (() => Promise<Pixels>) | undefi
 /** Sprite sheets by the asset key that object settings use, for the sheets this build has. */
 export const sheetSources: ReadonlyMap<string, () => Promise<Pixels>> = new Map([
   ...publicSheets,
-  ...[...privateSheets].flatMap(([id, load]) => (load ? [[id, load] as const] : [])),
+  ...[...suppliedSheets].flatMap(([id, load]) => (load ? [[id, load] as const] : [])),
 ]);
