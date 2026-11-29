@@ -65,6 +65,7 @@ export function compileRehearsal(
         set: blocking.set,
         camera: blocking.camera,
         fps: TIMELINE_FPS,
+        ...(blocking.marks ? { marks: blocking.marks } : {}),
         opening: { [actor]: opening },
         beats: { [id]: beat },
       },
@@ -109,14 +110,43 @@ export function compileRehearsal(
       ...walk,
       to: blocking.exits.right,
     });
-    if (bringOn && sendOffLeft && sendOffRight) {
+    // A second mark: walk there from the spot, and back, with the same walk cycle.
+    const second = entry.secondMark;
+    const stops = second
+      ? {
+          toSecondMark: scene("enters", "to-second-mark", onstage, {
+            start: 0,
+            arrive: second.walkFrames,
+            cycle: entry.cycle,
+            from: entry.mark,
+            to: second.mark,
+            ...(second.arrivalFacing ? { arrivalFacing: second.arrivalFacing } : {}),
+          }),
+          toFirstMark: scene(
+            "enters",
+            "to-first-mark",
+            { ...onstage, mark: second.mark, facing: second.arrivalFacing ?? onstage.facing },
+            {
+              start: 0,
+              arrive: second.walkFrames,
+              cycle: entry.cycle,
+              from: second.mark,
+              to: entry.mark,
+              ...(entry.arrivalFacing ? { arrivalFacing: entry.arrivalFacing } : {}),
+            },
+          ),
+        }
+      : {};
+    const extra = Object.entries(stops);
+    if (bringOn && sendOffLeft && sendOffRight && extra.every(([, cue]) => cue)) {
       moves.set(entry.actor, {
         label: name,
         mark: entry.mark,
-        moves: new Map([
+        moves: new Map<string, Cue>([
           ["bringOn", bringOn],
           ["sendOffLeft", sendOffLeft],
           ["sendOffRight", sendOffRight],
+          ...extra.map(([move, cue]) => [move, cue!] as const),
         ]),
       });
     }

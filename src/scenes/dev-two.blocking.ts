@@ -17,12 +17,23 @@ export interface RehearsalActor {
   readonly localArt?: boolean;
   /** Facing to hold on arrival onstage, when it should differ from the travel direction. */
   readonly arrivalFacing?: Facing;
+  /** A second named mark the actor can walk to from their spot, and back. */
+  readonly secondMark?: SecondMark;
+}
+
+/** A second mark for an actor: where it is, how long the walk takes, and the facing there. */
+export interface SecondMark {
+  readonly mark: MarkName;
+  readonly walkFrames: Frame;
+  readonly arrivalFacing?: Facing;
 }
 
 export interface RehearsalBlocking {
   readonly set: string;
   readonly camera: string;
   readonly exits: { readonly left: MarkName; readonly right: MarkName };
+  /** Marks this room adds to its set's shared marks, as reference-frame percentages. */
+  readonly marks?: Readonly<Record<string, number>>;
   readonly actors: readonly RehearsalActor[];
   /**
    * The visible mark escapes are released from. Any actor whose traits declare Escape Movement
@@ -36,6 +47,9 @@ export const devTwoBlocking: RehearsalBlocking = {
   set: "green-hill-day",
   camera: "wide",
   exits: { left: "stage-left", right: "stage-right" },
+  // The officer's baton mark matches Scene One's walk-up (#131): 10%, five points right of
+  // Mario's 5% stop.
+  marks: { "baton-mark": 10 },
   actors: [
     { actor: "sonic", entrance: "stage-left", mark: "left-spot", cycle: "walk", walkFrames: 36 },
     {
@@ -53,6 +67,8 @@ export const devTwoBlocking: RehearsalBlocking = {
       cycle: "walk",
       walkFrames: 54,
       arrivalFacing: "left",
+      // He walks up to the baton mark facing left toward Mario, and can walk back.
+      secondMark: { mark: "baton-mark", walkFrames: 48, arrivalFacing: "left" },
     },
     // Caterkiller crawls in behind Robotnik's spot, to check spacing for the Rocky cameo (#47).
     {

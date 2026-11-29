@@ -258,4 +258,53 @@ describe("Dev Two rehearsal", () => {
       expect(rehearsal.state().actors.has("police-officer")).toBe(false);
     }
   });
+
+  it("walks the officer from his spot to the baton mark, facing Mario, and back", () => {
+    const batonMark = resolveMark(
+      { ...greenHillDay, marks: { ...greenHillDay.marks, ...devTwoBlocking.marks } },
+      "baton-mark",
+    );
+    // Five points right of Mario's 5% stop in Scene One.
+    expect(devTwoBlocking.marks?.["baton-mark"]).toBe(10);
+    const rehearsal = session();
+    expect(rehearsal.canStart("police-officer", "toSecondMark")).toBe(false);
+    rehearsal.run("bringOn:police-officer");
+    frames(rehearsal, 54);
+    expect(rehearsal.canStart("police-officer", "toFirstMark")).toBe(false);
+    rehearsal.run("toSecondMark:police-officer");
+    frames(rehearsal, 20);
+    expect(rehearsal.state().actors.get("police-officer")).toMatchObject({ cycle: "walk" });
+    frames(rehearsal, 28);
+    expect(rehearsal.state().actors.get("police-officer")).toMatchObject({
+      position: batonMark,
+      facing: "left",
+      cycle: "idle",
+    });
+    expect(rehearsal.canStart("police-officer", "toSecondMark")).toBe(false);
+    rehearsal.run("toFirstMark:police-officer");
+    frames(rehearsal, 48);
+    expect(rehearsal.state().actors.get("police-officer")).toMatchObject({
+      position: centre,
+      facing: "left",
+      cycle: "idle",
+    });
+  });
+
+  it("still exits the officer from the baton mark, and agrees when jumped or stepped", () => {
+    const stepped = session();
+    const jumped = session();
+    for (const rehearsal of [stepped, jumped]) {
+      rehearsal.run("bringOn:police-officer");
+      frames(rehearsal, 54);
+      rehearsal.run("toSecondMark:police-officer");
+    }
+    frames(stepped, 30);
+    jumped.advance(30 / 24);
+    expect(jumped.stage.frame).toBe(stepped.stage.frame);
+    expect(jumped.state()).toEqual(stepped.state());
+    frames(stepped, 18);
+    stepped.run("sendOffRight:police-officer");
+    frames(stepped, 54);
+    expect(stepped.state().actors.has("police-officer")).toBe(false);
+  });
 });
