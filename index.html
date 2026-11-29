@@ -187,7 +187,7 @@
         <h1>Dev Four — Scene One rehearsal</h1>
         <p><kbd>Space</kbd> play/pause · <kbd>R</kbd> restart · <kbd>,</kbd> <kbd>.</kbd> step</p>
       </header>
-      <details class="report">
+      <details class="report" id="report">
         <summary id="report-summary">Rehearsal report</summary>
         <h2>Gaps</h2>
         <div id="report-panel"></div>
@@ -208,6 +208,7 @@
           >Frame <input id="shot-frame" type="range" min="0" max="0" value="0" disabled
         /></label>
         <output id="shot-counter"></output>
+        <button id="report-toggle" type="button">Rehearsal report</button>
       </section>
     </template>
     <p id="version" aria-label="Build version"></p>

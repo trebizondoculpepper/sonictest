@@ -18,6 +18,7 @@ import { greenHillDay } from "../sets/green-hill-day";
 import { ObjectInstance, TraitRegistry, type ObjectDefinition } from "../traits/host";
 import { compileSceneOne } from "./scene-one";
 import { rehearsalReport, type ReportContext } from "../report/trait";
+import { panelToggle } from "../controls/panel-toggle";
 import { recordingUrl } from "../recordings/assets";
 import { WebAudioOutput } from "../recordings/audio-output";
 import { recordingAvailability } from "../recordings/availability";
@@ -41,6 +42,7 @@ export const devFourRoom: ObjectDefinition = {
         summary: "#report-summary",
       },
     },
+    { trait: "panel-toggle", settings: { button: "#report-toggle", panel: "#report" } },
     { trait: "shot-stage", settings: { viewport: "#viewport", unitsPerPixel: 2.45 / 48 } },
     {
       trait: "caption-controller",
@@ -100,6 +102,7 @@ export function mountDevFour(root: HTMLElement) {
   );
   const traits = new TraitRegistry<DevFourContext>()
     .register(rehearsalReport)
+    .register(panelToggle)
     .register(shotStage)
     .register(captionController)
     .register(commandButtons)
