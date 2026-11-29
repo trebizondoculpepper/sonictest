@@ -211,3 +211,28 @@ describe("Badniks (local sheet)", async () => {
     }
   });
 });
+
+describe("Animal Friends (local sheet)", async () => {
+  const { animalsSheetUrl } = await import("../sprites/animals-sheet");
+  const animals = await import("./animals");
+
+  it("lists the rabbit, squirrel and mouse stand-in only when the sheet is present", () => {
+    for (const animal of [animals.rabbit, animals.squirrel, animals.mouseStandIn]) {
+      expect(objectDefinitions.includes(animal)).toBe(Boolean(animalsSheetUrl));
+      expect(publicObjectDefinitions.includes(animal)).toBe(false);
+    }
+  });
+
+  it("gives each a held freed pose and a two-frame movement loop", () => {
+    for (const clips of [animals.rabbitClips, animals.squirrelClips, animals.mouseStandInClips]) {
+      expect(clips.map(({ loop, frames }) => [loop, frames.length])).toEqual([
+        [false, 1],
+        [true, 2],
+      ]);
+    }
+  });
+
+  it("labels the mouse as a stand-in", () => {
+    expect(animals.mouseStandIn.label).toMatch(/stand-in/);
+  });
+});
