@@ -134,7 +134,7 @@ export const dialogue: StepDefinition = {
   name: "dialogue",
   pattern: "{actor}",
   meaning: "Caption a line of dialogue for the speaker.",
-  blocking: { start: "frame", hold: "frame" },
+  blocking: { start: "frame", hold: "frame", "placement?": "placement" },
 };
 
 export const escapeStep: StepDefinition = {

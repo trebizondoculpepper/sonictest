@@ -1,0 +1,86 @@
+import { captionController, type CaptionContext } from "../captions/controller";
+import { Projector } from "../captions/projector";
+import { commandButtons, keyboardCommands } from "../controls/commands";
+import { retroCaptionStyle } from "../dev-three/room";
+import { PerformanceSession } from "../performance/session";
+import {
+  shotStage,
+  timelineClock,
+  timelineReadout,
+  timelineScrubber,
+  type PerformanceContext,
+} from "../performance/traits";
+import { sceneOneBlocking } from "../scenes/scene-one.blocking";
+import { formatDiagnostic } from "../screenplay/compile";
+import { greenHillDay } from "../sets/green-hill-day";
+import { ObjectInstance, TraitRegistry, type ObjectDefinition } from "../traits/host";
+import { compileSceneOne } from "./scene-one";
+
+/**
+ * Dev Four (also "Rehearsal") as data: Scene One on the fixed wide shot, with the narration bar
+ * and above-actor captions from Dev Three's caption controller, and the playback controls.
+ */
+export const devFourRoom: ObjectDefinition = {
+  id: "dev-four",
+  label: "Dev Four",
+  traits: [
+    { trait: "shot-stage", settings: { viewport: "#viewport", unitsPerPixel: 2.45 / 48 } },
+    {
+      trait: "caption-controller",
+      settings: { layer: "#caption-layer", style: retroCaptionStyle },
+    },
+    {
+      trait: "command-buttons",
+      settings: {
+        buttons: [
+          { selector: "#shot-play", command: "toggle-play" },
+          { selector: "#shot-restart", command: "restart" },
+          { selector: "#shot-previous", command: "previous-frame" },
+          { selector: "#shot-next", command: "next-frame" },
+        ],
+      },
+    },
+    {
+      trait: "keyboard-commands",
+      settings: {
+        keys: { " ": "toggle-play", r: "restart", ",": "previous-frame", ".": "next-frame" },
+      },
+    },
+    { trait: "timeline-scrubber", settings: { input: "#shot-frame" } },
+    { trait: "timeline-readout", settings: { counter: "#shot-counter", playButton: "#shot-play" } },
+    { trait: "timeline-clock", settings: { maxStepSeconds: 0.1 } },
+  ],
+};
+
+type DevFourContext = PerformanceContext & CaptionContext;
+
+/** Compile Scene One for rehearsal; errors (not gaps) show diagnostics and never play. */
+export function mountDevFour(root: HTMLElement) {
+  const { result, openings } = compileSceneOne();
+  if (!result.ok) {
+    const lines = result.diagnostics.map(formatDiagnostic);
+    for (const line of lines) console.error(line);
+    const panel = root.querySelector<HTMLElement>("#diagnostics")!;
+    panel.hidden = false;
+    panel.textContent = lines.join("\n");
+    root.querySelector<HTMLElement>(".shot")!.hidden = true;
+    return () => {};
+  }
+  const session = new PerformanceSession(result.cues, openings, sceneOneBlocking.camera);
+  const traits = new TraitRegistry<DevFourContext>()
+    .register(shotStage)
+    .register(captionController)
+    .register(commandButtons)
+    .register(keyboardCommands)
+    .register(timelineScrubber)
+    .register(timelineReadout)
+    .register(timelineClock);
+  const room = new ObjectInstance(devFourRoom, traits, {
+    root,
+    session,
+    set: greenHillDay,
+    projector: new Projector(),
+  });
+  session.seek(0);
+  return () => room.dispose();
+}
