@@ -119,7 +119,11 @@ describe("Dev Four", () => {
         // and it has left the stage before Pocky pops free.
         expect(impact.get("motobug")?.cycle).toBe("destruction");
         const { start, hold } = beats["motobug-destroyed"];
-        expect(actorsAt(start + hold - 1).get("motobug")?.cycle).toBe("destruction");
+        // Destroyed on every frame until it leaves; never intact in between.
+        for (let frame = start; frame < start + hold; frame++) {
+          expect(actorsAt(frame).get("motobug")?.cycle).toBe("destruction");
+        }
+        expect(actorsAt(start + hold).has("motobug")).toBe(false);
         expect(actorsAt(beats["motobug-disappears"].arrive).has("motobug")).toBe(false);
         expect(beats["motobug-disappears"].arrive).toBeLessThanOrEqual(
           beats["rabbit-tumbles"].start,
