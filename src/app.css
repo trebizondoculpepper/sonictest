@@ -146,3 +146,31 @@ select {
   min-width: 14ch;
   font-variant-numeric: tabular-nums;
 }
+
+.caption-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  font-family: var(--caption-font);
+  font-size: var(--caption-size);
+  line-height: 1.6;
+  color: var(--caption-color);
+  text-shadow: var(--caption-shadow);
+}
+.caption-layer p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.caption-subtitles {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: 6%;
+  text-align: center;
+}
+.caption-above p {
+  position: absolute;
+  max-width: 40%;
+  transform: translate(-50%, calc(-100% - 6px));
+  text-align: center;
+}

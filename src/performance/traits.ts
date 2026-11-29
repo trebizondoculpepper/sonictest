@@ -14,6 +14,7 @@ import { CLIP_PLAYER, type ClipPlayer } from "../traits/animation-clips";
 import { ObjectInstance, type TraitDefinition, type TraitRegistry } from "../traits/host";
 import type { OpeningPose, SceneState } from "./evaluate";
 import type { PerformanceSession } from "./session";
+import type { Projector } from "../captions/projector";
 
 /** What a stage needs from a session: the actors, camera and evaluated state, and changes. */
 export interface StageSource {
@@ -33,6 +34,8 @@ export interface StageContext {
   readonly root: HTMLElement;
   readonly session: StageSource & ClockSource;
   readonly set: SetDefinition;
+  /** When present, the stage publishes where each actor's caption anchor is on screen. */
+  readonly projector?: Projector;
 }
 
 /** What a performance room gives its traits. */
@@ -123,7 +126,7 @@ export const timelineClock: TraitDefinition<{ maxStepSeconds: number }, StageCon
 export const shotStage: TraitDefinition<{ viewport: string; unitsPerPixel: number }, StageContext> =
   {
     type: "shot-stage",
-    mount(settings, { root, session, set }) {
+    mount(settings, { root, session, set, projector }) {
       const viewport = element<HTMLElement>(root, settings.viewport);
       const renderer = new THREE.WebGLRenderer({ antialias: false });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -208,13 +211,30 @@ export const shotStage: TraitDefinition<{ viewport: string; unitsPerPixel: numbe
           sprite.position.set(pose.position.x, pose.position.y, pose.position.z);
         }
         renderer.render(scene, camera.camera);
+        projector?.moved();
       }
       const stop = session.onChange(draw);
+
+      // An actor's caption anchor: just above the top of its sprite, in viewport pixels. Actors
+      // that are hidden, offstage or outside the frame have none.
+      const anchor = new THREE.Vector3();
+      const stopProjecting = projector?.provide((id) => {
+        const sprite = actors.get(id)?.sprite;
+        if (!sprite?.visible) return undefined;
+        const top = sprite.scale.y * (1 - sprite.center.y);
+        anchor
+          .set(sprite.position.x, sprite.position.y + top, sprite.position.z)
+          .project(camera.camera);
+        if (Math.abs(anchor.x) > 1 || Math.abs(anchor.y) > 1) return undefined;
+        const { clientWidth: width, clientHeight: height } = renderer.domElement;
+        return { x: ((anchor.x + 1) / 2) * width, y: ((1 - anchor.y) / 2) * height };
+      });
 
       return {
         dispose() {
           disposed = true;
           stop();
+          stopProjecting?.();
           mounted.rig.dispose();
           resize.disconnect();
           scenery?.dispose();

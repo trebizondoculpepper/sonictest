@@ -9,6 +9,9 @@ export interface CueSource {
   readonly text: string;
 }
 
+/** Subtitle at the bottom of the frame, or a caption above the speaking actor. */
+export type CaptionPlacement = "subtitle" | "above";
+
 /** Typed, frame-indexed instructions for the scene controller. */
 export interface DialogueCue {
   readonly type: "dialogue";
@@ -21,6 +24,8 @@ export interface DialogueCue {
   readonly speaker: string;
   readonly text: string;
   readonly offscreen: boolean;
+  /** Where to show the line: as a subtitle (default) or above the speaking actor. */
+  readonly placement?: CaptionPlacement;
 }
 
 export interface FreezeCue {

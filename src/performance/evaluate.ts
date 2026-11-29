@@ -1,7 +1,7 @@
 import { TICKS_PER_SECOND } from "../animation/clip";
 import { TIMELINE_FPS, type Facing, type Frame } from "../blocking/types";
 import type { MarkPosition } from "../sets/marks";
-import type { Cue, DialogueCue, FreezeCue, MoveCue } from "../screenplay/cues";
+import type { CaptionPlacement, Cue, DialogueCue, FreezeCue, MoveCue } from "../screenplay/cues";
 import { positionAt } from "../screenplay/evaluate";
 
 /** An actor at frame 0: where they stand and what they are doing, or offstage. */
@@ -24,6 +24,9 @@ export interface Caption {
   readonly speaker: string;
   readonly offscreen: boolean;
   readonly text: string;
+  /** The speaking actor, for above-actor placement. */
+  readonly actor: string;
+  readonly placement: CaptionPlacement;
 }
 
 export interface SceneState {
@@ -134,8 +137,8 @@ const timingRules: ReadonlyMap<Cue["type"], TimingRule> = new Map<Cue["type"], T
     {
       span: (cue) => [(cue as DialogueCue).start, (cue as DialogueCue).end],
       caption: (cue) => {
-        const { speaker, offscreen, text } = cue as DialogueCue;
-        return { speaker, offscreen, text };
+        const { speaker, offscreen, text, actor, placement } = cue as DialogueCue;
+        return { speaker, offscreen, text, actor, placement: placement ?? "subtitle" };
       },
     },
   ],

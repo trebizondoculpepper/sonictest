@@ -22,7 +22,13 @@ describe("the officer's entrance", () => {
     const state = at(frame);
     expect(state.actors.has("police-officer")).toBe(false);
     expect(state.captions).toEqual([
-      { speaker: "POLICE OFFICER", offscreen: true, text: "Oi stop right there!" },
+      {
+        speaker: "POLICE OFFICER",
+        offscreen: true,
+        text: "Oi stop right there!",
+        actor: "police-officer",
+        placement: "subtitle",
+      },
     ]);
   });
 
