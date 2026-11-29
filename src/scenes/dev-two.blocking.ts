@@ -40,6 +40,19 @@ export interface RehearsalBlocking {
    * and Escape Animation gets Escape Left and Escape Right.
    */
   readonly escapeRelease: MarkName;
+  /** Props standing in place from the start, each optionally with an action it plays there. */
+  readonly props?: readonly RehearsalProp[];
+}
+
+/** A prop placed on a mark, holding a pose, that may play one configured action in place. */
+export interface RehearsalProp {
+  readonly actor: string;
+  readonly mark: MarkName;
+  /** The pose it holds while standing. */
+  readonly cycle: string;
+  readonly facing?: Facing;
+  /** An action it plays in place, holding the action's last frame afterwards. */
+  readonly action?: { readonly move: string; readonly cycle: string; readonly frames: Frame };
 }
 
 /** Dev Two: entrances and exits for the cast. A fourth actor is one more entry. */
@@ -49,7 +62,7 @@ export const devTwoBlocking: RehearsalBlocking = {
   exits: { left: "stage-left", right: "stage-right" },
   // The officer's baton mark matches Scene One's walk-up (#131): 10%, five points right of
   // Mario's 5% stop.
-  marks: { "mario-stop": 5, "baton-mark": 10 },
+  marks: { "mario-stop": 5, "baton-mark": 10, "signpost-spot": 25 },
   actors: [
     { actor: "sonic", entrance: "stage-left", mark: "left-spot", cycle: "walk", walkFrames: 36 },
     {
@@ -90,4 +103,14 @@ export const devTwoBlocking: RehearsalBlocking = {
     },
   ],
   escapeRelease: "centre",
+  // The goal signpost stands where it does in Scene One, showing Eggman, and spins to Sonic's
+  // V-sign in place: the spin's turns take about 39 frames, then it holds the V-sign.
+  props: [
+    {
+      actor: "signpost",
+      mark: "signpost-spot",
+      cycle: "eggman",
+      action: { move: "spin", cycle: "spin", frames: 45 },
+    },
+  ],
 };

@@ -18,7 +18,16 @@ export const devTwoRoom: ObjectDefinition = {
       trait: "stage-occupancy",
       settings: {
         initial: "offstage",
-        holding: ["entering", "onstage", "exiting", "escaping", "walking", "at-second-mark"],
+        holding: [
+          "entering",
+          "onstage",
+          "exiting",
+          "escaping",
+          "walking",
+          "at-second-mark",
+          "placed",
+          "acting",
+        ],
         rules: [
           { move: "bringOn", from: ["offstage"], during: "entering", after: "onstage" },
           {
@@ -35,6 +44,8 @@ export const devTwoRoom: ObjectDefinition = {
           },
           { move: "toSecondMark", from: ["onstage"], during: "walking", after: "at-second-mark" },
           { move: "toFirstMark", from: ["at-second-mark"], during: "walking", after: "onstage" },
+          // A placed prop plays its action in place.
+          { move: "spin", from: ["placed"], during: "acting", after: "placed" },
           { move: "escapeLeft", from: ["offstage"], during: "escaping", after: "offstage" },
           { move: "escapeRight", from: ["offstage"], during: "escaping", after: "offstage" },
         ],
@@ -52,6 +63,7 @@ export const devTwoRoom: ObjectDefinition = {
           { move: "sendOffRight", label: "Send Off Right" },
           { move: "toSecondMark", label: "To Second Mark" },
           { move: "toFirstMark", label: "Back to Mark" },
+          { move: "spin", label: "Spin" },
           { move: "escapeLeft", label: "Escape Left" },
           { move: "escapeRight", label: "Escape Right" },
           { move: "release", label: "Release Rings" },

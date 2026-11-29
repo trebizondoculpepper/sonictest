@@ -1,3 +1,6 @@
+import { resolveMark } from "../sets/marks";
+import type { OpeningPose } from "../performance/evaluate";
+import type { Move } from "./session";
 import { SECOND_MARK } from "../traits/second-mark";
 import type { SceneBlocking } from "../blocking/types";
 import { TIMELINE_FPS } from "../blocking/types";
@@ -19,7 +22,11 @@ export interface ActorMoves {
   readonly label: string;
   /** The spot the actor holds while on stage or moving; one actor per spot. */
   readonly mark: string;
-  readonly moves: ReadonlyMap<string, Cue>;
+  readonly moves: ReadonlyMap<string, Move>;
+  /** Where a prop placed by blocking starts; actors without one start offstage. */
+  readonly opening?: OpeningPose;
+  /** The controller phase the actor starts in, when it isn't the room's usual one. */
+  readonly phase?: string;
 }
 
 export type RehearsalCompile =
@@ -160,6 +167,57 @@ export function compileRehearsal(
         ]),
       });
     }
+  }
+
+  // Props: placed on their mark from the start. A prop's action plays in place as a gesture,
+  // with a freeze on its last frame so the final pose holds; it needs the Gesture trait.
+  const placedSet = { ...set, marks: { ...set.marks, ...blocking.marks } };
+  for (const prop of blocking.props ?? []) {
+    const name = members.find(({ id }) => id === prop.actor)?.names[0];
+    if (!name) continue; // Supplied artwork may be missing from this checkout.
+    const file = `${BLOCKING_FILE}#${prop.actor}`;
+    if (!Object.hasOwn(placedSet.marks, prop.mark)) {
+      diagnostics.push({
+        file,
+        line: 1,
+        message: `${prop.actor} names unknown mark "${prop.mark}".`,
+      });
+      continue;
+    }
+    if (!actors.get(prop.actor)?.cycles.has(prop.cycle)) {
+      diagnostics.push({ file, line: 1, message: `${prop.actor} has no "${prop.cycle}" pose.` });
+      continue;
+    }
+    const opening = {
+      mark: prop.mark,
+      cycle: prop.cycle,
+      facing: prop.facing ?? ("right" as const),
+    };
+    const moveList: [string, Move][] = [];
+    if (prop.action) {
+      const { move, cycle, frames } = prop.action;
+      const play = compileOne(prop.actor, name, file, "gestures", `${move}-plays`, opening, {
+        start: 0,
+        hold: frames,
+        cycle,
+      });
+      const hold = compileOne(prop.actor, name, file, "freezes", `${move}-holds`, opening, {
+        at: frames - 1,
+      });
+      if (!play || !hold) continue;
+      moveList.push([move, [play, hold]]);
+    }
+    moves.set(prop.actor, {
+      label: name,
+      mark: prop.mark,
+      moves: new Map(moveList),
+      opening: {
+        position: resolveMark(placedSet, prop.mark),
+        cycle: opening.cycle,
+        facing: opening.facing,
+      },
+      phase: "placed",
+    });
   }
 
   // Escapes: discovered from each actor's traits. An actor offers them when it declares Escape
