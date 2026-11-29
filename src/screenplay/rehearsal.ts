@@ -41,9 +41,10 @@ function authoredSpan(entry: Entry): readonly [Frame, Frame] {
 
 /**
  * Best-effort compile for rehearsal. Wired cues compile exactly as in the strict compiler.
- * Three things become timed placeholders instead of errors, keeping their authored frames so
+ * Two things become timed placeholders instead of errors, keeping their authored frames so
  * nothing later moves: a beat whose blocking is marked pending (including a direction no step
- * matches yet), and a cue whose animation cycle the actor lacks. A cue that names a stand-in
+ * matches yet), and a cue whose animation cycle the actor lacks (which still plays with a cycle
+ * the actor has, so its movement is kept). A cue that names a stand-in
  * plays and also gets a stand-in placeholder. Everything else (bad structure, contradictory
  * timing, unknown actors or marks) is still an error. Placeholders are cues, so the room and
  * the report read the same records.
@@ -147,6 +148,9 @@ export function compileRehearsal(
   const played: Cue[] = [];
   for (const cue of result.cues) {
     const beat = beats.get(cue.beat)!;
+    // A cue with a missing animation still plays (with a cycle the actor has) so its movement
+    // and everything resolved after it stay consistent; the placeholder says what is missing.
+    played.push(cue);
     const missing = missingCycles.get(cue.beat);
     if (missing !== undefined) {
       placeholders.push(
@@ -157,12 +161,10 @@ export function compileRehearsal(
           beat.source,
           beat.actor,
           cueSpan(cue),
-          `${beat.actor} has no "${missing}" animation yet (${beat.step.name})`,
+          `${beat.actor} has no "${missing}" animation yet (${beat.step.name}); shown with an available cycle`,
         ),
       );
-      continue;
     }
-    played.push(cue);
     const standIn = entries[cue.beat]?.standIn;
     if (typeof standIn !== "string") continue;
     placeholders.push(
