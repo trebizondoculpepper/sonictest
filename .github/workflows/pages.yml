@@ -18,12 +18,19 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      # Full history and tags: the build version counts the commits since the last release.
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Publish only a commit that passes the checks, the tests and the production build.
+      # A failure here skips deploy, so the last successful deployment stays live.
+      - run: npm run check
+      - run: npm test
       - run: npm run build
       - uses: actions/upload-pages-artifact@v5
         with:
