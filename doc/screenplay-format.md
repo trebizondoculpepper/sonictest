@@ -13,7 +13,7 @@ A formal screenplay is a Markdown file under `doc/scripts/`.
   - `[ACTOR enters.]`
   - `[ACTOR exits.]`
   - `[ACTOR freezes.]`
-- **Dialogue.** A bold speaker header followed by its ID, then one ordinary paragraph of dialogue, kept verbatim:
+- **Dialogue.** A bold speaker header followed by its ID, then one ordinary paragraph of dialogue, kept verbatim. A paragraph may wrap over several lines; it ends at a blank line, heading, direction or speaker header, and its lines are joined with a newline:
 
   ```markdown
   **POLICE OFFICER (O.S.)** {#officer-calls}

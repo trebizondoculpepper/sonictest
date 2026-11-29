@@ -1,0 +1,129 @@
+import type { CastMember, StepDefinition } from "./types";
+
+/** Escape text for use inside a regular expression. */
+const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+interface CompiledStep {
+  readonly definition: StepDefinition;
+  readonly regex: RegExp;
+}
+
+export type StepMatch =
+  | { readonly ok: true; readonly step: StepDefinition; readonly actor: string }
+  | { readonly ok: false; readonly message: string };
+
+/**
+ * Registered step definitions. A direction must match exactly one; the actor named in it is
+ * resolved through the cast's declared names, so every actor shares the same definitions.
+ */
+export class StepRegistry {
+  readonly #steps: CompiledStep[] = [];
+  readonly #dialogue: StepDefinition;
+
+  constructor(dialogue: StepDefinition) {
+    this.#dialogue = dialogue;
+  }
+
+  register(definition: StepDefinition) {
+    if (!definition.pattern.includes("{actor}")) {
+      throw new Error(`Step "${definition.name}" needs an {actor} placeholder.`);
+    }
+    const body = definition.pattern
+      .split("{actor}")
+      .map((part) => escape(part).replace(/\s+/g, "\\s+"))
+      .join("(?<actor>.+?)");
+    this.#steps.push({ definition, regex: new RegExp(`^\\s*${body}\\s*\\.?\\s*$`, "i") });
+    return this;
+  }
+
+  /** The step for a speaker header and its dialogue paragraph. */
+  get dialogue() {
+    return this.#dialogue;
+  }
+
+  match(direction: string, cast: Cast): StepMatch {
+    const candidates = this.#steps.flatMap(({ definition, regex }) => {
+      const found = regex.exec(direction);
+      return found?.groups ? [{ definition, name: found.groups.actor }] : [];
+    });
+    if (candidates.length === 0) {
+      return { ok: false, message: `No step definition matches "[${direction}]".` };
+    }
+    // Ambiguity is decided by the patterns alone, so cast membership cannot hide a conflict.
+    if (candidates.length > 1) {
+      const steps = candidates.map(({ definition }) => definition.name).join(", ");
+      return { ok: false, message: `"[${direction}]" is ambiguous: it matches ${steps}.` };
+    }
+    const [{ definition, name }] = candidates;
+    const actor = cast.resolve(name);
+    if (!actor) return { ok: false, message: `Unknown actor "${name}" in "[${direction}]".` };
+    return { ok: true, step: definition, actor };
+  }
+}
+
+/** Resolves screenplay names and aliases to actor IDs, ignoring case. */
+export class Cast {
+  readonly #byName = new Map<string, string>();
+
+  constructor(members: readonly CastMember[]) {
+    for (const { id, names } of members) {
+      for (const name of names) {
+        const key = Cast.#normalise(name);
+        const existing = this.#byName.get(key);
+        if (existing && existing !== id) {
+          throw new Error(`The name "${name}" belongs to both "${existing}" and "${id}".`);
+        }
+        this.#byName.set(key, id);
+      }
+    }
+  }
+
+  resolve(name: string) {
+    return this.#byName.get(Cast.#normalise(name));
+  }
+
+  static #normalise(name: string) {
+    return name.trim().replace(/\s+/g, " ").toLowerCase();
+  }
+}
+
+/** The first step definitions: entrance, exit, freeze, and dialogue. */
+export const entrance: StepDefinition = {
+  name: "entrance",
+  pattern: "{actor} enters",
+  meaning: "Walk the actor on from one mark to another.",
+  blocking: {
+    from: "mark",
+    to: "mark",
+    start: "frame",
+    arrive: "frame",
+    cycle: "cycle",
+    "arrivalFacing?": "facing",
+  },
+};
+
+export const exit: StepDefinition = {
+  name: "exit",
+  pattern: "{actor} exits",
+  meaning: "Walk the actor off from their current mark.",
+  blocking: { to: "mark", start: "frame", arrive: "frame", cycle: "cycle" },
+};
+
+export const freeze: StepDefinition = {
+  name: "freeze",
+  pattern: "{actor} freezes",
+  meaning: "Hold the actor's evaluated pose and position until a later cue changes it.",
+  blocking: { at: "frame" },
+};
+
+export const dialogue: StepDefinition = {
+  name: "dialogue",
+  pattern: "{actor}",
+  meaning: "Caption a line of dialogue for the speaker.",
+  blocking: { start: "frame", hold: "frame" },
+};
+
+/** A registry with the first step definitions. */
+export function defaultSteps() {
+  return new StepRegistry(dialogue).register(entrance).register(exit).register(freeze);
+}
