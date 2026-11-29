@@ -8,6 +8,6 @@ const appVersion = buildVersion(version, gitIn(import.meta.dirname));
 export default defineConfig({
   base: "./",
   define: { __APP_VERSION__: JSON.stringify(appVersion) },
-  fmt: { ignorePatterns: ["rules.md"] },
+  fmt: { ignorePatterns: ["RULES.md"] },
   lint: { options: { typeAware: true, typeCheck: true } },
 });
