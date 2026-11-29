@@ -3,7 +3,6 @@ import { Projector } from "../captions/projector";
 import { commandButtons, keyboardCommands } from "../controls/commands";
 import { retroCaptionStyle } from "../dev-three/room";
 import { actorBehaviours } from "../objects/actors";
-import { sceneOneCast } from "../scenes/scene-one.cast";
 import { PerformanceSession } from "../performance/session";
 import {
   shotStage,
@@ -12,11 +11,11 @@ import {
   timelineScrubber,
   type PerformanceContext,
 } from "../performance/traits";
-import { sceneOneBlocking } from "../scenes/scene-one.blocking";
 import { formatDiagnostic } from "../screenplay/compile";
 import { greenHillDay } from "../sets/green-hill-day";
 import { ObjectInstance, TraitRegistry, type ObjectDefinition } from "../traits/host";
-import { compileSceneOne } from "./scene-one";
+import { sceneOne } from "./scene-one";
+import { compileRehearsalScene, type RehearsalScene } from "./rehearsal-scene";
 import { rehearsalReport, type ReportContext } from "../report/trait";
 import { panelToggle } from "../controls/panel-toggle";
 import { recordingUrl } from "../recordings/assets";
@@ -24,7 +23,6 @@ import { WebAudioOutput } from "../recordings/audio-output";
 import { recordingAvailability } from "../recordings/availability";
 import { dialogueAudio, type DialogueAudioContext } from "../recordings/dialogue-audio";
 import { bindRecordings, formatRecordingDiagnostic } from "../recordings/manifest";
-import { sceneOneRecordings } from "../scenes/scene-one.recordings";
 
 /**
  * Dev Four (also "Rehearsal") as data: Scene One on the fixed wide shot, with the narration bar
@@ -74,11 +72,19 @@ export const devFourRoom: ObjectDefinition = {
 
 type DevFourContext = PerformanceContext & CaptionContext & ReportContext & DialogueAudioContext;
 
-/** Compile Scene One for rehearsal; errors (not gaps) show diagnostics and never play. */
-export function mountDevFour(root: HTMLElement) {
-  const { result, openings } = compileSceneOne();
+/** Dev Four: Scene One's rehearsal. */
+export const mountDevFour = (root: HTMLElement) => mountRehearsalRoom(root, sceneOne);
+
+/**
+ * A rehearsal room for a scene: compile it for rehearsal and play it with captions, recorded
+ * takes and the rehearsal report. Errors (not gaps) show diagnostics and never play.
+ */
+export function mountRehearsalRoom(root: HTMLElement, scene: RehearsalScene) {
+  const heading = root.querySelector("h1");
+  if (heading) heading.textContent = scene.title;
+  const { result, openings } = compileRehearsalScene(scene);
   const binding = result.ok
-    ? bindRecordings(result.cues, sceneOneRecordings, "src/scenes/scene-one.recordings.ts")
+    ? bindRecordings(result.cues, scene.recordings, scene.recordingsFile)
     : undefined;
   if (!result.ok || !binding?.ok) {
     const lines = result.ok
@@ -93,11 +99,11 @@ export function mountDevFour(root: HTMLElement) {
     root.querySelector<HTMLElement>(".shot")!.hidden = true;
     return () => {};
   }
-  const ownedActors = actorBehaviours(sceneOneCast);
+  const ownedActors = actorBehaviours(scene.cast);
   const session = new PerformanceSession(
     result.cues,
     openings,
-    sceneOneBlocking.camera,
+    scene.blocking.camera,
     ownedActors.behaviours,
   );
   const traits = new TraitRegistry<DevFourContext>()

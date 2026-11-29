@@ -2,7 +2,8 @@ import { mountDevOne } from "./dev-one/room";
 import { mountPerformance } from "./performance/room";
 import { mountDevTwo } from "./rehearsal/room";
 import { mountDevThree } from "./dev-three/room";
-import { mountDevFour } from "./dev-four/room";
+import { mountDevFour, mountRehearsalRoom } from "./dev-four/room";
+import { loadingGag } from "./scenes/loading-gag";
 import { mountScene } from "./scene";
 
 /** A page the app can open by name with ?room=NAME. */
@@ -92,6 +93,18 @@ const devFour: Room = {
   },
 };
 
+const devFive: Room = {
+  title: "Dev Five — the loading gag",
+  devRoom: {
+    name: "Dev Five: Loading gag",
+    test: "Audition Robotnik, Rocky and Caterkiller's loading gag on its own, with playback and frame steps.",
+  },
+  async mount(root) {
+    stamp(root, "room-dev4");
+    mountRehearsalRoom(root, loadingGag);
+  },
+};
+
 /** One Dev Rooms index entry: the room's name, what to test there, and its address. */
 export interface DevRoomEntry {
   readonly name: string;
@@ -142,6 +155,7 @@ export const rooms: ReadonlyMap<string, Room> = new Map([
   ["dev3", devThree],
   ["dev4", devFour],
   ["rehearsal", devFour],
+  ["dev5", devFive],
 ]);
 
 export const DEFAULT_ROOM = "green-hill";

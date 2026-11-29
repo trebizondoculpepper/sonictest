@@ -135,6 +135,7 @@ export const robotnik: ObjectDefinition = {
   label: "Robotnik",
   traits: [
     { trait: "animation-clips", settings: { sheet: robotnikSheet, clips: robotnikClips } },
+    { trait: "gesture", settings: {} },
     { trait: "screenplay-names", settings: { names: ["Robotnik", "Dr. Robotnik", "Eggman"] } },
   ],
 };

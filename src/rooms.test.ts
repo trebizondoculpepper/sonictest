@@ -23,6 +23,7 @@ describe("dev rooms index", () => {
       ["Dev Two: Blocking", "?room=dev2"],
       ["Dev Three: Caption Demo", "?room=dev3"],
       ["Dev Four: Rehearsal", "?room=dev4"],
+      ["Dev Five: Loading gag", "?room=dev5"],
     ]);
     for (const { href, test } of entries) {
       expect(roomFromUrl(href).room?.devRoom).toBeDefined();
