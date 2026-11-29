@@ -6,7 +6,10 @@ import { devTwoBlocking, type RehearsalBlocking } from "../scenes/dev-two.blocki
 import { greenHillDay } from "../sets/green-hill-day";
 import { resolveMark } from "../sets/marks";
 import { compileRehearsal } from "./compile";
-import { RehearsalSession } from "./session";
+import { devTwoRoom } from "./room";
+import { CommandBoard, RehearsalStage } from "./session";
+import { registerRehearsalTraits, type RehearsalContext } from "./traits";
+import { ObjectInstance, TraitRegistry } from "../traits/host";
 
 const compile = (blocking: RehearsalBlocking) =>
   compileRehearsal(
@@ -16,14 +19,34 @@ const compile = (blocking: RehearsalBlocking) =>
     actorCapabilities(objectDefinitions),
   );
 
+/** Dev Two's stage with only its controller trait mounted (no DOM or WebGL needed). */
 function session() {
   const result = compile(devTwoBlocking);
   if (!result.ok) throw new Error(result.diagnostics.map(({ message }) => message).join("\n"));
-  return new RehearsalSession(result.moves, devTwoBlocking.camera);
+  const stage = new RehearsalStage(result.moves, devTwoBlocking.camera);
+  const board = new CommandBoard();
+  const controller = {
+    ...devTwoRoom,
+    traits: devTwoRoom.traits.filter(({ trait }) => trait === "stage-occupancy"),
+  };
+  new ObjectInstance(controller, registerRehearsalTraits(new TraitRegistry<RehearsalContext>()), {
+    root: undefined as never,
+    session: stage,
+    board,
+    set: greenHillDay,
+  });
+  return {
+    stage,
+    run: (command: string) => board.get(command)!.run(),
+    canStart: (actor: string, move: string) => board.get(`${move}:${actor}`)!.enabled(),
+    state: () => stage.state(),
+    advance: (seconds: number) => stage.advance(seconds),
+  };
 }
+type Rehearsal = ReturnType<typeof session>;
 
 /** Advance the clock by whole frames. */
-const frames = (rehearsal: RehearsalSession, count: number) => {
+const frames = (rehearsal: Rehearsal, count: number) => {
   for (let i = 0; i < count; i++) rehearsal.advance(1 / 24);
 };
 

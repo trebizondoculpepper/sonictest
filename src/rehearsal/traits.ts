@@ -3,24 +3,27 @@ import { element, listen } from "../controls/commands";
 import { formatDiagnostic } from "../screenplay/compile";
 import type { TraitDefinition, TraitRegistry } from "../traits/host";
 import { shotStage, timelineClock, type StageContext } from "../performance/traits";
-import type { RehearsalSession } from "./session";
+import { stageOccupancy } from "./occupancy";
+import type { CommandBoard, RehearsalStage } from "./session";
 
 export interface RehearsalContext extends StageContext {
-  readonly session: RehearsalSession;
+  readonly session: RehearsalStage;
+  /** Commands published by controller traits, used by control traits. */
+  readonly board: CommandBoard;
 }
 
 type Move = "bringOn" | "sendOffLeft" | "sendOffRight";
 
 /**
- * One row of move buttons per actor, built from the session's actors. A button is enabled only
- * while its move can start, so transit and occupancy rules show directly in the controls.
+ * One row of move buttons per actor. Each button runs the board command "move:actor" and is
+ * enabled only while that command is, so the controller's rules show directly in the controls.
  */
 export const moveControls: TraitDefinition<
   { container: string; moves: readonly { move: Move; label: string }[] },
   RehearsalContext
 > = {
   type: "move-controls",
-  mount({ container, moves }, { root, session }) {
+  mount({ container, moves }, { root, session, board }) {
     const host = element<HTMLElement>(root, container);
     const stops: (() => void)[] = [];
     const buttons: { button: HTMLButtonElement; actor: string; move: Move }[] = [];
@@ -34,7 +37,7 @@ export const moveControls: TraitDefinition<
         for (const { move, label: text } of moves) {
           const button = document.createElement("button");
           button.textContent = text;
-          stops.push(listen(button, "click", () => session.run(`${move}:${actor}`)));
+          stops.push(listen(button, "click", () => board.get(`${move}:${actor}`)?.run()));
           buttons.push({ button, actor, move });
           row.append(button);
         }
@@ -42,8 +45,9 @@ export const moveControls: TraitDefinition<
       }),
     );
     const update = () => {
-      for (const { button, actor, move } of buttons)
-        button.disabled = !session.canStart(actor, move);
+      for (const { button, actor, move } of buttons) {
+        button.disabled = !board.get(`${move}:${actor}`)?.enabled();
+      }
     };
     update();
     stops.push(session.onChange(update));
@@ -53,7 +57,11 @@ export const moveControls: TraitDefinition<
 
 /** Register every rehearsal-room trait, including the shared stage and clock. */
 export function registerRehearsalTraits(registry: TraitRegistry<RehearsalContext>) {
-  return registry.register(moveControls).register(shotStage).register(timelineClock);
+  return registry
+    .register(stageOccupancy)
+    .register(moveControls)
+    .register(shotStage)
+    .register(timelineClock);
 }
 
 /** Show compile diagnostics in a panel and the console, in place of the rehearsal. */

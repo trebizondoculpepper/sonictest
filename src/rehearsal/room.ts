@@ -5,7 +5,7 @@ import { devTwoBlocking } from "../scenes/dev-two.blocking";
 import { greenHillDay } from "../sets/green-hill-day";
 import { ObjectInstance, TraitRegistry, type ObjectDefinition } from "../traits/host";
 import { compileRehearsal } from "./compile";
-import { RehearsalSession } from "./session";
+import { CommandBoard, RehearsalStage } from "./session";
 import { registerRehearsalTraits, showDiagnostics, type RehearsalContext } from "./traits";
 
 /** Dev Two as data: per-actor move controls, the shared stage and the clock. */
@@ -13,6 +13,19 @@ export const devTwoRoom: ObjectDefinition = {
   id: "dev-two",
   label: "Dev Two",
   traits: [
+    // The rehearsal policy: one actor holds Inspection from Bring On until their exit ends.
+    {
+      trait: "stage-occupancy",
+      settings: {
+        initial: "offstage",
+        holding: ["entering", "onstage", "exiting"],
+        rules: [
+          { move: "bringOn", from: ["offstage"], during: "entering", after: "onstage" },
+          { move: "sendOffLeft", from: ["onstage"], during: "exiting", after: "offstage" },
+          { move: "sendOffRight", from: ["onstage"], during: "exiting", after: "offstage" },
+        ],
+      },
+    },
     {
       trait: "move-controls",
       settings: {
@@ -41,8 +54,13 @@ export function mountDevTwo(root: HTMLElement) {
     showDiagnostics(root, result.diagnostics);
     return () => {};
   }
-  const session = new RehearsalSession(result.moves, devTwoBlocking.camera);
+  const session = new RehearsalStage(result.moves, devTwoBlocking.camera);
   const traits = registerRehearsalTraits(new TraitRegistry<RehearsalContext>());
-  const room = new ObjectInstance(devTwoRoom, traits, { root, session, set: greenHillDay });
+  const room = new ObjectInstance(devTwoRoom, traits, {
+    root,
+    session,
+    board: new CommandBoard(),
+    set: greenHillDay,
+  });
   return () => room.dispose();
 }
