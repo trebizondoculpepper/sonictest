@@ -117,12 +117,15 @@ export async function addSetScenery(scene: THREE.Scene, set: SetDefinition) {
         planeTraits,
         { canvas },
       );
-      return { mesh, update: plane.capability<SceneUpdate>(SCENE_UPDATE) };
+      return { mesh, updates: plane.capabilities<SceneUpdate>(SCENE_UPDATE) };
     }),
   );
   return (seconds: number) => {
-    for (const { mesh, update } of built) {
-      if (update?.(seconds)) mesh.material.map!.needsUpdate = true;
+    for (const { mesh, updates } of built) {
+      // Run every attachment, in order, and redraw if any of them changed the texture.
+      let changed = false;
+      for (const update of updates) changed = update(seconds) || changed;
+      if (changed) mesh.material.map!.needsUpdate = true;
     }
   };
 }

@@ -11,7 +11,12 @@ export interface MarkPosition {
  * looks straight down -z, so horizontal framing does not depend on height.
  */
 export function referenceHalfWidth(set: SetDefinition, z: number) {
-  const { aspect, fov, dolly } = set.referenceCamera;
+  const { aspect, fov, dolly, orbit } = set.referenceCamera;
+  // Marks are measured against a square-on reference shot. An orbited reference camera would
+  // need a ray-plane intersection per mark; reject it rather than mis-place marks.
+  if (orbit !== 0) {
+    throw new Error(`Set "${set.id}" has an orbited reference camera; marks need orbit 0.`);
+  }
   const distance = dolly - z;
   return distance * Math.tan(((fov / 2) * Math.PI) / 180) * aspect;
 }

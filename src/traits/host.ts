@@ -120,6 +120,14 @@ export class ObjectInstance<Context = unknown> {
     return undefined;
   }
 
+  /** Every attachment's implementation of a named capability, in attachment order. */
+  capabilities<T>(name: string): T[] {
+    return this.#attachments.flatMap((attachment) => {
+      const found = attachment.capabilities?.[name];
+      return found === undefined ? [] : [found as T];
+    });
+  }
+
   /** Dispose attachments in reverse attachment order. Safe to call more than once. */
   dispose() {
     if (this.#disposed) return;

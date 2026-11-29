@@ -51,4 +51,12 @@ describe("reference-frame stage marks", () => {
   it("reports an unknown mark by name", () => {
     expect(() => resolveMark(greenHillDay, "officer-stop")).toThrow(/no mark "officer-stop"/);
   });
+
+  it("rejects an orbited reference camera instead of mis-placing marks", () => {
+    const orbited = {
+      ...greenHillDay,
+      referenceCamera: { ...greenHillDay.referenceCamera, orbit: 30 },
+    };
+    expect(() => resolveMark(orbited, "inspection")).toThrow(/orbit 0/);
+  });
 });

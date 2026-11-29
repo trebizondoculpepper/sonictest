@@ -178,3 +178,26 @@ describe("capabilities", () => {
     expect(instance.capability("teleport")).toBeUndefined();
   });
 });
+
+describe("all capabilities", () => {
+  it("lists every attachment's capability in attachment order", () => {
+    const offer = (type: string, value: number): TraitDefinition<null> => ({
+      type,
+      mount: () => ({ capabilities: { tick: value } }),
+    });
+    const registry = new TraitRegistry().register(offer("a", 1)).register(offer("b", 2));
+    const instance = new ObjectInstance(
+      {
+        id: "x",
+        label: "X",
+        traits: [
+          { trait: "a", settings: null },
+          { trait: "b", settings: null },
+        ],
+      },
+      registry,
+    );
+    expect(instance.capabilities<number>("tick")).toEqual([1, 2]);
+    expect(instance.capabilities("none")).toEqual([]);
+  });
+});

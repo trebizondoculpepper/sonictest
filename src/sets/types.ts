@@ -24,6 +24,7 @@ export interface ReferenceCamera {
   readonly fov: number;
   readonly truck: number;
   readonly dolly: number;
+  /** Must be 0: stage marks are measured against a square-on reference shot. */
   readonly orbit: number;
   /** Height the camera sits at and looks along. */
   readonly height: number;
