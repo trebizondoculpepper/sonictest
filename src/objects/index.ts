@@ -4,7 +4,7 @@ import { badCop } from "./bad-cop";
 import { buzzBomber, motobug } from "./badniks";
 import { badniksSheetUrl } from "../sprites/badniks-sheet";
 import { animalsSheetUrl } from "../sprites/animals-sheet";
-import { mouseStandIn, rabbit, squirrel } from "./animals";
+import { bird, chicken, mouseStandIn, penguin, rabbit, seal, squirrel } from "./animals";
 import { policeOfficer } from "./police-officer";
 import { robotnik } from "./robotnik";
 import { sonic } from "./sonic";
@@ -22,7 +22,7 @@ export const publicObjectDefinitions: readonly ObjectDefinition[] = [
 const localObjectDefinitions: readonly ObjectDefinition[] = [
   ...(hasBadCopPack ? [badCop] : []),
   ...(badniksSheetUrl ? [motobug, buzzBomber] : []),
-  ...(animalsSheetUrl ? [rabbit, squirrel, mouseStandIn] : []),
+  ...(animalsSheetUrl ? [rabbit, squirrel, mouseStandIn, bird, chicken, penguin, seal] : []),
 ];
 
 /** Every object the preview rooms can audition, in picker order. */
