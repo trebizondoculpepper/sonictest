@@ -68,7 +68,7 @@ function openingPoses(blocking: SceneBlocking, set: SetDefinition, result: Compi
     );
   }
   for (const cue of result.ok ? result.cues : []) {
-    if (!openings.has(cue.actor)) {
+    if (cue.actor !== undefined && !openings.has(cue.actor)) {
       openings.set(cue.actor, { position: undefined, cycle: "idle", facing: "right" });
     }
   }

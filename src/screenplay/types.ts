@@ -3,6 +3,8 @@ export interface Diagnostic {
   readonly file: string;
   readonly line: number;
   readonly message: string;
+  /** The beat ID the problem belongs to, when the line has one. */
+  readonly beat?: string;
 }
 
 /** An actor the screenplay can name: its ID and every name or alias it answers to. */

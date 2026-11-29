@@ -48,4 +48,22 @@ export interface MoveCue {
   readonly arrivalFacing?: Facing;
 }
 
-export type Cue = DialogueCue | FreezeCue | MoveCue;
+/** Why a rehearsal shows a placeholder instead of (or alongside) a played cue. */
+export type PlaceholderKind = "pending" | "missing-animation" | "stand-in";
+
+/**
+ * A timed gap or stand-in in a rehearsal: it keeps the authored frames so everything around it
+ * plays on schedule, and says what is missing. Stand-ins mark a cue that still plays.
+ */
+export interface PlaceholderCue {
+  readonly type: "placeholder";
+  readonly kind: PlaceholderKind;
+  readonly source: CueSource;
+  readonly beat: string;
+  readonly actor?: string;
+  readonly start: Frame;
+  readonly end: Frame;
+  readonly description: string;
+}
+
+export type Cue = DialogueCue | FreezeCue | MoveCue | PlaceholderCue;

@@ -141,6 +141,13 @@ export function compileScene(input: CompileInput): CompileResult {
       });
       continue;
     }
+    if (Object.hasOwn(entry, "pending")) {
+      diagnostics.push({
+        ...at,
+        message: `Beat "${beat.id}" is pending: ${String(entry.pending)}.`,
+      });
+      continue;
+    }
     if (!input.actors.has(beat.actor)) {
       diagnostics.push({
         ...at,
@@ -151,7 +158,11 @@ export function compileScene(input: CompileInput): CompileResult {
 
     const problems: string[] = [];
     const schema = beat.step.blocking;
-    const known = new Set(Object.keys(schema).map((field) => field.replace(/\?$/, "")));
+    // Any wired cue may name a stand-in; rehearsal reports it.
+    const known = new Set([
+      ...Object.keys(schema).map((field) => field.replace(/\?$/, "")),
+      "standIn",
+    ]);
     for (const [field, type] of Object.entries(schema)) {
       const optional = field.endsWith("?");
       const name = field.replace(/\?$/, "");
@@ -311,12 +322,13 @@ function resolveCues(
   for (const { index } of order) {
     const cue = result[index];
     const resolve = stepHandlers[cue.type].resolve;
-    if (!resolve) continue;
+    if (!resolve || cue.actor === undefined) continue;
+    const actor = cue.actor;
     const others = result.filter((_, i) => i !== index);
-    const opening = positions.get(cue.actor)?.position;
+    const opening = positions.get(actor)?.position;
     const resolved = resolve(cue, {
       set,
-      positionAt: (frame) => positionAt(others, cue.actor, frame, opening),
+      positionAt: (frame) => positionAt(others, actor, frame, opening),
     });
     if (typeof resolved === "string") {
       diagnostics.push({
