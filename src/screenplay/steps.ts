@@ -1,3 +1,4 @@
+import { GESTURE } from "../traits/gesture";
 import type { CastMember, DiagnosticCode, StepDefinition } from "./types";
 
 /** Escape text for use inside a regular expression. */
@@ -137,6 +138,14 @@ export const dialogue: StepDefinition = {
   blocking: { start: "frame", hold: "frame", "placement?": "placement" },
 };
 
+export const gesture: StepDefinition = {
+  name: "gesture",
+  pattern: "{actor} gestures",
+  requires: GESTURE,
+  meaning: "Play the actor's configured animation for a timed interval.",
+  blocking: { start: "frame", hold: "frame", cycle: "cycle" },
+};
+
 export const escapeStep: StepDefinition = {
   name: "escape",
   pattern: "{actor} escapes",
@@ -151,5 +160,6 @@ export function defaultSteps() {
     .register(entrance)
     .register(exit)
     .register(freeze)
+    .register(gesture)
     .register(escapeStep);
 }

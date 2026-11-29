@@ -24,6 +24,13 @@ export interface FreezeBlocking {
   readonly at: Frame;
 }
 
+/** Play a configured pose or animation on a timed interval. */
+export interface GestureBlocking {
+  readonly start: Frame;
+  readonly hold: Frame;
+  readonly cycle: string;
+}
+
 /** Walk on from one mark to another. The authored arrival frame sets the speed. */
 export interface EntranceBlocking {
   readonly from: MarkName;
@@ -63,10 +70,18 @@ export interface PendingBlocking {
 /** Any wired cue may name a stand-in: it plays, and rehearsal reports what it stands in for. */
 export interface StandIn {
   readonly standIn?: string;
+  readonly standInHold?: Frame;
 }
 
 export type CueBlocking =
-  | ((DialogueBlocking | FreezeBlocking | EntranceBlocking | ExitBlocking | EscapeBlocking) &
+  | ((
+      | DialogueBlocking
+      | FreezeBlocking
+      | GestureBlocking
+      | EntranceBlocking
+      | ExitBlocking
+      | EscapeBlocking
+    ) &
       StandIn)
   | PendingBlocking;
 

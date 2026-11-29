@@ -79,7 +79,10 @@ export const buzzBomberClips: readonly Clip[] = [
 export const motobug: ObjectDefinition = {
   id: "motobug",
   label: "Motobug (local)",
-  traits: [{ trait: "animation-clips", settings: { sheet: badniksSheet, clips: motobugClips } }],
+  traits: [
+    { trait: "animation-clips", settings: { sheet: badniksSheet, clips: motobugClips } },
+    { trait: "screenplay-names", settings: { names: ["Motobug", "Badnik"] } },
+  ],
 };
 
 export const buzzBomber: ObjectDefinition = {

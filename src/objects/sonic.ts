@@ -139,6 +139,7 @@ export const sonic: ObjectDefinition = {
         clips: sonicClips,
       },
     },
+    { trait: "gesture", settings: {} },
     { trait: "screenplay-names", settings: { names: ["Sonic"] } },
   ],
 };

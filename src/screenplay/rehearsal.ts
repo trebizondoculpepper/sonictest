@@ -10,6 +10,7 @@ import type {
   DialogueCue,
   EscapeCue,
   FreezeCue,
+  GestureCue,
   MoveCue,
   PlaceholderCue,
   PlaceholderKind,
@@ -21,6 +22,7 @@ type Entry = Readonly<Record<string, unknown>>;
 /** The frames a cue occupies, by cue type. */
 const spans: Record<Cue["type"], (cue: Cue) => readonly [Frame, Frame]> = {
   dialogue: (cue) => [(cue as DialogueCue).start, (cue as DialogueCue).end],
+  gesture: (cue) => [(cue as GestureCue).start, (cue as GestureCue).end],
   freeze: (cue) => [(cue as FreezeCue).at, (cue as FreezeCue).at + 1],
   entrance: (cue) => [(cue as MoveCue).start, (cue as MoveCue).arrive],
   exit: (cue) => [(cue as MoveCue).start, (cue as MoveCue).arrive],
@@ -165,10 +167,12 @@ export function compileRehearsal(
         ),
       );
     }
-    const standIn = entries[cue.beat]?.standIn;
+    const { standIn, standInHold } = entries[cue.beat] ?? {};
     if (typeof standIn !== "string") continue;
+    const [start, end] = cueSpan(cue);
+    const span = [start, typeof standInHold === "number" ? start + standInHold : end] as const;
     placeholders.push(
-      placeholder("stand-in", cue.beat, beat.line, beat.source, beat.actor, cueSpan(cue), standIn),
+      placeholder("stand-in", cue.beat, beat.line, beat.source, beat.actor, span, standIn),
     );
   }
 

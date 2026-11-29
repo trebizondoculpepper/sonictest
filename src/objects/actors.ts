@@ -5,6 +5,8 @@ import type { ActorBehaviours } from "../performance/evaluate";
 import { ESCAPE_ANIMATION, type EscapeAnimator } from "../traits/escape-animation";
 import { ESCAPE_MOVEMENT, type EscapeTrajectory } from "../traits/escape-movement";
 
+import { GESTURE, type GesturePlayer } from "../traits/gesture";
+
 /** Each definition's animation cycles (the actions its traits publish) and capability names. */
 export function actorCapabilities(
   definitions: readonly ObjectDefinition[],
@@ -42,6 +44,7 @@ export function actorBehaviours(definitions: readonly ObjectDefinition[]): Owned
       instances.map(([id, instance]) => [
         id,
         {
+          gesture: instance.capability<GesturePlayer>(GESTURE),
           escape: instance.capability<EscapeTrajectory>(ESCAPE_MOVEMENT),
           escapePose: instance.capability<EscapeAnimator>(ESCAPE_ANIMATION),
         },

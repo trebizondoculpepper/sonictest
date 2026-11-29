@@ -7,12 +7,15 @@ import type {
   DialogueCue,
   EscapeCue,
   FreezeCue,
+  GestureCue,
   MoveCue,
   PlaceholderCue,
 } from "../screenplay/cues";
 import { positionAt } from "../screenplay/evaluate";
 import type { EscapeAnimator } from "../traits/escape-animation";
 import type { EscapeTrajectory } from "../traits/escape-movement";
+
+import type { GesturePlayer } from "../traits/gesture";
 
 /** An actor at frame 0: where they stand and what they are doing, or offstage. */
 export interface OpeningPose {
@@ -60,6 +63,7 @@ const ticksAt = (state: PoseState, frame: Frame) =>
 
 /** What an actor's traits contribute to evaluation, looked up by capability by the caller. */
 export interface ActorBehaviours {
+  readonly gesture?: GesturePlayer;
   readonly escape?: EscapeTrajectory;
   readonly escapePose?: EscapeAnimator;
 }
@@ -81,7 +85,13 @@ interface PoseRule {
   /** Apply the cue at its frame. */
   readonly begin: (cue: Cue, state: PoseState) => void;
   /** Apply anything that happens later in the cue (such as arriving), up to a frame. */
-  readonly settle?: (cue: Cue, state: PoseState, frame: Frame, rest: string) => void;
+  readonly settle?: (
+    cue: Cue,
+    state: PoseState,
+    frame: Frame,
+    rest: string,
+    behaviours: ActorBehaviours,
+  ) => void;
 }
 
 const travelFacing = (move: MoveCue): Facing | undefined =>
@@ -123,6 +133,18 @@ const poseRules: ReadonlyMap<Cue["type"], PoseRule> = new Map<Cue["type"], PoseR
   ["escape", escapeRule],
   ["entrance", moveRule],
   ["exit", moveRule],
+  [
+    "gesture",
+    {
+      at: (cue) => (cue as GestureCue).start,
+      begin: () => {},
+      settle: (cue, state, frame, rest, { gesture }) => {
+        if (!gesture) return;
+        Object.assign(state, gesture.sample(cue as GestureCue, frame, rest));
+        state.heldTick = undefined;
+      },
+    },
+  ],
   [
     "freeze",
     {
@@ -170,7 +192,7 @@ export function actorPoseAt(
     if (decided !== undefined && rule.holdsDecidedPose) return;
     decided = undefined;
     rule.begin(cue, state);
-    rule.settle?.(cue, state, until, opening.cycle);
+    rule.settle?.(cue, state, until, opening.cycle, behaviours);
   });
   if (decided !== undefined) return decided ?? undefined;
   const position = positionAt(cues, actor, frame, opening.position, behaviours);
@@ -205,6 +227,7 @@ const timingRules: ReadonlyMap<Cue["type"], TimingRule> = new Map<Cue["type"], T
       },
     },
   ],
+  ["gesture", { span: (cue) => [(cue as GestureCue).start, (cue as GestureCue).end] }],
   ["freeze", { span: (cue) => [(cue as FreezeCue).at, (cue as FreezeCue).at] }],
   ["entrance", { span: (cue) => [(cue as MoveCue).start, (cue as MoveCue).arrive] }],
   ["exit", { span: (cue) => [(cue as MoveCue).start, (cue as MoveCue).arrive] }],

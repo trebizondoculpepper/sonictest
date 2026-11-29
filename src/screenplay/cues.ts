@@ -36,6 +36,16 @@ export interface FreezeCue {
   readonly at: Frame;
 }
 
+export interface GestureCue {
+  readonly type: "gesture";
+  readonly source: CueSource;
+  readonly beat: string;
+  readonly actor: string;
+  readonly start: Frame;
+  readonly end: Frame;
+  readonly cycle: string;
+}
+
 export interface MoveCue {
   readonly type: "entrance" | "exit";
   readonly source: CueSource;
@@ -84,4 +94,4 @@ export interface PlaceholderCue {
   readonly description: string;
 }
 
-export type Cue = DialogueCue | FreezeCue | MoveCue | EscapeCue | PlaceholderCue;
+export type Cue = DialogueCue | FreezeCue | GestureCue | MoveCue | EscapeCue | PlaceholderCue;
