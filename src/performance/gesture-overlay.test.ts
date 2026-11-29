@@ -36,6 +36,16 @@ describe("gestures over the blocking", () => {
     for (const frame of [25, 30, 60]) expect(pose([spin, freeze], frame)).toEqual(atFreeze);
   });
 
+  it("release an earlier freeze, so the actor animates again after the gesture", () => {
+    const early: Cue = { ...freeze, at: 5 };
+    expect(pose([early, spin], 7).tick).toBe(pose([early, spin], 5).tick);
+    expect(pose([early, spin], 20).cycle).toBe("spin");
+    const after = pose([early, spin], 40);
+    expect(after.cycle).toBe("idle");
+    // Animated from the gesture's end, not held at the freeze.
+    expect(after.tick).toBeGreaterThan(pose([early, spin], 30).tick);
+  });
+
   it("let a freeze on a gesture's first frame hold that frame throughout", () => {
     const together: Cue = { ...freeze, at: 10 };
     const held = pose([spin, together], 10);

@@ -94,6 +94,8 @@ interface PoseRule {
     frame: Frame,
     behaviours: ActorBehaviours,
   ) => { cycle: string; since: Frame } | undefined;
+  /** For an overlay: the frame it ends, after which the blocking pose shows again. */
+  readonly ends?: (cue: Cue) => Frame;
   /** Apply anything that happens later in the cue (such as arriving), up to a frame. */
   readonly settle?: (
     cue: Cue,
@@ -149,6 +151,7 @@ const poseRules: ReadonlyMap<Cue["type"], PoseRule> = new Map<Cue["type"], PoseR
       at: (cue) => (cue as GestureCue).start,
       begin: () => {},
       overlay: (cue, frame, { gesture }) => gesture?.sample(cue as GestureCue, frame),
+      ends: (cue) => (cue as GestureCue).end,
     },
   ],
   [
@@ -222,6 +225,14 @@ export function actorPoseAt(
     rule.settle?.(cue, state, until, opening.cycle, behaviours);
   });
   if (decided !== undefined) return decided ?? undefined;
+  // An overlay that starts after a held pose (a freeze) is a later cue that changes the pose, so
+  // it releases the hold; once it ends, the blocking pose animates again from its end.
+  const release = overlays.findLast(({ at }) => at > lastHold);
+  if (release && state.heldTick !== undefined) {
+    const end = release.rule.ends?.(release.cue) ?? release.at;
+    state.heldTick = undefined;
+    state.since = Math.max(state.since, end);
+  }
   // The latest active overlay shows its pose, unless a held pose (a freeze) began with or after it.
   showOverlay(frame, lastHold);
   const position = positionAt(cues, actor, frame, opening.position, behaviours);
