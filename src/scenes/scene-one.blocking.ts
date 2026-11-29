@@ -22,13 +22,16 @@ export const sceneOneBlocking: SceneBlocking = {
   set: "green-hill-day",
   camera: "wide",
   fps: TIMELINE_FPS,
-  // Mario comes in from Stage Left and stops near the left edge (10%), clear of Sonic.
-  marks: { "badnik-impact": 65, "mario-stop": 10 },
+  // Mario comes in from Stage Left and stops near the left edge (10%), clear of Sonic. The goal
+  // signpost stands just left of Sonic's Left Spot, between them.
+  marks: { "badnik-impact": 65, "mario-stop": 10, "signpost-stop": 25 },
   opening: {
     sonic: "offstage",
     "police-officer": "offstage",
     robotnik: "offstage",
     mario: "offstage",
+    // Already in place, showing Eggman's face until the "This?" spin (#79).
+    signpost: { mark: "signpost-stop", cycle: "eggman", facing: "right" },
   },
   beats: {
     "badnik-trundles": withArtwork(

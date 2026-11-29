@@ -197,6 +197,18 @@ describe("Dev Four", () => {
     }
   });
 
+  it("stands the goal signpost just left of Sonic on Eggman's face", () => {
+    const set = { ...greenHillDay, marks: { ...greenHillDay.marks, ...sceneOneBlocking.marks } };
+    const signpost = evaluateScene(cues, openings, 0).actors.get("signpost");
+    expect(signpost).toMatchObject({
+      position: resolveMark(set, "signpost-stop"),
+      cycle: "eggman",
+    });
+    const sonicSpot = resolveMark(set, "left-spot").x;
+    expect(signpost!.position.x).toBeLessThan(sonicSpot);
+    expect(signpost!.position.x).toBeGreaterThan(resolveMark(set, "mario-stop").x);
+  });
+
   it("captions an offscreen line as a subtitle with its speaker", () => {
     const { start } = beats["officer-calls"];
     expect(at(start)).toEqual([

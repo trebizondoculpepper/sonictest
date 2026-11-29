@@ -48,6 +48,19 @@ export const marioClips: readonly Clip[] = [
     baseline: GROUND,
   },
   {
+    name: "hurt",
+    label: "Hurt",
+    // The sheet's two "Hurt" cells (48 × 56, feet on row 211): the blurred recoil, then the
+    // stunned pose, which holds until the next cue.
+    frames: [
+      { rect: { x: 816, y: 156, width: 48, height: 56 }, ticks: 5, ground: 211 },
+      { rect: { x: 865, y: 156, width: 48, height: 56 }, ticks: 30, ground: 211 },
+    ],
+    loop: false,
+    facing: "left",
+    baseline: 211,
+  },
+  {
     name: "fall-over",
     label: "Fall Over",
     // The sheet's five "Collapse" cells (rows 751 to 790): a flop onto the floor, legs kicking,
