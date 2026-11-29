@@ -73,7 +73,7 @@ describe("missing recordings", () => {
       beat: "rabbit-free",
       speaker: "RABBIT",
       frames: "126–177 (5.3–7.4 s)",
-      reference: "doc/scripts/scene-one.md:17",
+      reference: "doc/scripts/scene-one.md:19",
       reason: "No take chosen in the recording manifest",
     });
     expect(rows.map(({ beat }) => beat)).not.toContain("officer-calls");

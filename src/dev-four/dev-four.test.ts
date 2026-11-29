@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { actorBehaviours } from "../objects/actors";
+import { sceneOneCast } from "../scenes/scene-one.cast";
 import { evaluateScene } from "../performance/evaluate";
 import { PerformanceSession } from "../performance/session";
 import { rooms } from "../rooms";
@@ -19,9 +21,13 @@ describe("Dev Four", () => {
   });
 
   it("captions a missing action at its authored frame and clears it when the cue ends", () => {
-    const { start, end } = beats["badnik-trundles"];
-    expect(at(start).map(({ speaker }) => speaker)).toEqual(["[PENDING]"]);
-    expect(at(start)[0].text).toMatch(/Motobug trundles/);
+    const { start, end } = beats["sonic-bursts"];
+    expect(at(start)).toContainEqual(
+      expect.objectContaining({
+        speaker: "[PENDING]",
+        text: expect.stringMatching(/destruction effect pending/i),
+      }),
+    );
     expect(at(end)).toEqual([]);
   });
 
@@ -39,6 +45,41 @@ describe("Dev Four", () => {
     expect(arrival.cycle).not.toBe("dash");
     expect(sonicAt(beats["sonic-safe"].start)?.position).toEqual(arrival.position);
     expect(at(beats["sonic-bursts"].start)[0].text).toMatch(/destruction effect pending/i);
+  });
+
+  it("plays the V-sign stand-in during its cue and returns to idle afterward", () => {
+    const { start, hold } = beats["sonic-v-sign"];
+    const active = evaluateScene(cues, openings, start);
+    expect(active.actors.get("sonic")).toMatchObject({ cycle: "v-sign" });
+    expect(active.captions[0]).toMatchObject({ speaker: "[STAND-IN]" });
+    expect(evaluateScene(cues, openings, start + hold).actors.get("sonic")?.cycle).toBe("idle");
+  });
+
+  it("stages the Motobug and rabbit when their local artwork is present", () => {
+    const ownedActors = actorBehaviours(sceneOneCast);
+    try {
+      const actorsAt = (frame: number) =>
+        evaluateScene(cues, openings, frame, ownedActors.behaviours).actors;
+      const trundle = cues.find(({ beat }) => beat === "badnik-trundles")!;
+      if (trundle.type === "entrance") {
+        expect(actorsAt(60).get("motobug")).toMatchObject({ cycle: "trundle", facing: "right" });
+        expect(actorsAt(85).has("motobug")).toBe(false);
+      } else {
+        expect(trundle).toMatchObject({ type: "placeholder", kind: "pending" });
+      }
+      const release = cues.find(({ beat }) => beat === "rabbit-tumbles")!;
+      if (release.type === "escape") {
+        const takeoff = actorsAt(release.start).get("rabbit")!;
+        const lifted = actorsAt(release.start + 8).get("rabbit")!;
+        expect(lifted.position.x).toBe(takeoff.position.x);
+        expect(lifted.position.y).toBeGreaterThan(takeoff.position.y);
+        expect(actorsAt(beats["rabbit-free"].start).has("rabbit")).toBe(true);
+      } else {
+        expect(release).toMatchObject({ type: "placeholder", kind: "pending" });
+      }
+    } finally {
+      ownedActors.dispose();
+    }
   });
 
   it("captions an offscreen line as a subtitle with its speaker", () => {

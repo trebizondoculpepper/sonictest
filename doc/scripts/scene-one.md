@@ -6,13 +6,15 @@ Formal rehearsal mapping of [Sonic The Hedgemony](sonic-the-hedgemony.md), the w
 
 Shot: Wide
 
-[MOTOBUG trundles across the landscape.] {#badnik-trundles}
+[MOTOBUG enters.] {#badnik-trundles}
 
 [SONIC enters.] {#sonic-dashes-in}
 
 [SONIC bursts through the MOTOBUG.] {#sonic-bursts}
 
-[RABBIT tumbles out.] {#rabbit-tumbles}
+[MOTOBUG exits.] {#motobug-disappears}
+
+[RABBIT escapes.] {#rabbit-tumbles}
 
 **RABBIT** {#rabbit-free}
 
@@ -22,7 +24,7 @@ I'm free thankyou!
 
 You're safe now.
 
-[SONIC throws a V-sign.] {#sonic-v-sign}
+[SONIC gestures.] {#sonic-v-sign}
 
 **SONIC** {#sonic-catchphrase}
 
@@ -76,7 +78,7 @@ Again, that's your interpretation. And the intollerant sign you made with your h
 
 this?
 
-[SONIC holds up the V-sign.] {#sonic-holds-v-sign}
+[SONIC gestures.] {#sonic-holds-v-sign}
 
 **POLICE OFFICER** {#officer-pushing}
 

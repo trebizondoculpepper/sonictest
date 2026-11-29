@@ -2,6 +2,8 @@ import { captionController, type CaptionContext } from "../captions/controller";
 import { Projector } from "../captions/projector";
 import { commandButtons, keyboardCommands } from "../controls/commands";
 import { retroCaptionStyle } from "../dev-three/room";
+import { actorBehaviours } from "../objects/actors";
+import { sceneOneCast } from "../scenes/scene-one.cast";
 import { PerformanceSession } from "../performance/session";
 import {
   shotStage,
@@ -89,7 +91,13 @@ export function mountDevFour(root: HTMLElement) {
     root.querySelector<HTMLElement>(".shot")!.hidden = true;
     return () => {};
   }
-  const session = new PerformanceSession(result.cues, openings, sceneOneBlocking.camera);
+  const ownedActors = actorBehaviours(sceneOneCast);
+  const session = new PerformanceSession(
+    result.cues,
+    openings,
+    sceneOneBlocking.camera,
+    ownedActors.behaviours,
+  );
   const traits = new TraitRegistry<DevFourContext>()
     .register(rehearsalReport)
     .register(shotStage)
@@ -115,6 +123,7 @@ export function mountDevFour(root: HTMLElement) {
   session.seek(0);
   return () => {
     room.dispose();
+    ownedActors.dispose();
     recordings.dispose();
     audio.dispose();
   };

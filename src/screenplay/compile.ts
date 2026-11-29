@@ -2,7 +2,15 @@ import type { SceneBlocking } from "../blocking/types";
 import { resolveMark, type MarkPosition } from "../sets/marks";
 import type { SetDefinition } from "../sets/types";
 import type { Frame } from "../blocking/types";
-import type { Cue, CueSource, DialogueCue, EscapeCue, FreezeCue, MoveCue } from "./cues";
+import type {
+  Cue,
+  CueSource,
+  DialogueCue,
+  EscapeCue,
+  FreezeCue,
+  GestureCue,
+  MoveCue,
+} from "./cues";
 import { positionAt, type MotionBehaviours } from "./evaluate";
 import type { FieldType, ParsedBeat, ParsedScreenplay } from "./types";
 
@@ -72,8 +80,13 @@ const fieldChecks: Record<
 const timingChecks: Record<string, (entry: Entry) => string | undefined> = {
   entrance: (entry) => moveTiming(entry),
   exit: (entry) => moveTiming(entry),
-  dialogue: (entry) => ((entry.hold as number) > 0 ? undefined : "hold must be at least 1 frame"),
+  dialogue: (entry) => holdTiming(entry),
+  gesture: (entry) => holdTiming(entry),
 };
+
+function holdTiming(entry: Entry) {
+  return (entry.hold as number) > 0 ? undefined : "hold must be at least 1 frame";
+}
 
 function moveTiming(entry: Entry) {
   return (entry.arrive as number) > (entry.start as number)
@@ -293,6 +306,18 @@ const stepHandlers: Record<string, StepHandler> = {
       ...(entry.placement ? { placement: entry.placement as "subtitle" | "above" } : {}),
     }),
     frame: (cue) => (cue as DialogueCue).start,
+  },
+  gesture: {
+    build: ({ beat, entry, source }) => ({
+      type: "gesture",
+      source,
+      beat: beat.id,
+      actor: beat.actor,
+      start: entry.start as Frame,
+      end: (entry.start as Frame) + (entry.hold as Frame),
+      cycle: entry.cycle as string,
+    }),
+    frame: (cue) => (cue as GestureCue).start,
   },
   freeze: {
     build: ({ beat, entry, source }) => ({

@@ -7,6 +7,7 @@ import type {
   DialogueCue,
   EscapeCue,
   FreezeCue,
+  GestureCue,
   MoveCue,
   PlaceholderCue,
 } from "../screenplay/cues";
@@ -124,6 +125,24 @@ const poseRules: ReadonlyMap<Cue["type"], PoseRule> = new Map<Cue["type"], PoseR
   ["entrance", moveRule],
   ["exit", moveRule],
   [
+    "gesture",
+    {
+      at: (cue) => (cue as GestureCue).start,
+      begin: (cue, state) => {
+        const gesture = cue as GestureCue;
+        state.cycle = gesture.cycle;
+        state.since = gesture.start;
+        state.heldTick = undefined;
+      },
+      settle: (cue, state, frame, rest) => {
+        const { end } = cue as GestureCue;
+        if (frame < end) return;
+        state.cycle = rest;
+        state.since = end;
+      },
+    },
+  ],
+  [
     "freeze",
     {
       at: (cue) => (cue as FreezeCue).at,
@@ -205,6 +224,7 @@ const timingRules: ReadonlyMap<Cue["type"], TimingRule> = new Map<Cue["type"], T
       },
     },
   ],
+  ["gesture", { span: (cue) => [(cue as GestureCue).start, (cue as GestureCue).end] }],
   ["freeze", { span: (cue) => [(cue as FreezeCue).at, (cue as FreezeCue).at] }],
   ["entrance", { span: (cue) => [(cue as MoveCue).start, (cue as MoveCue).arrive] }],
   ["exit", { span: (cue) => [(cue as MoveCue).start, (cue as MoveCue).arrive] }],

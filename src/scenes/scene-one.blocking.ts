@@ -1,4 +1,14 @@
-import { TIMELINE_FPS, type SceneBlocking } from "../blocking/types";
+import {
+  TIMELINE_FPS,
+  type PendingBlocking,
+  type CueBlocking,
+  type SceneBlocking,
+} from "../blocking/types";
+import { animalsSheetUrl } from "../sprites/animals-sheet";
+import { badniksSheetUrl } from "../sprites/badniks-sheet";
+
+const withArtwork = (artwork: string | undefined, cue: CueBlocking, fallback: PendingBlocking) =>
+  artwork ? cue : fallback;
 
 /**
  * Rehearsal blocking for doc/scripts/scene-one.md: every beat of Scene One in screenplay order,
@@ -13,19 +23,22 @@ export const sceneOneBlocking: SceneBlocking = {
   camera: "wide",
   fps: TIMELINE_FPS,
   // The officer stops left of Sonic, Robotnik to his right.
-  marks: { "officer-stop": 42, "robotnik-stop": 62 },
+  marks: { "officer-stop": 42, "robotnik-stop": 62, "badnik-impact": 65 },
   opening: {
     sonic: "offstage",
     "police-officer": "offstage",
     robotnik: "offstage",
   },
   beats: {
-    "badnik-trundles": {
-      pending:
-        "Motobug trundles across the Green Hill landscape. Needs a Motobug cross-stage movement; the Motobug trundle clip exists in Dev One (local art).",
-      start: 12,
-      end: 60,
-    }, // line 5
+    "badnik-trundles": withArtwork(
+      badniksSheetUrl,
+      { from: "stage-left", to: "badnik-impact", start: 12, arrive: 84, cycle: "trundle" },
+      {
+        pending: "Motobug trundles in from the left. Local Motobug artwork unavailable.",
+        start: 12,
+        end: 66,
+      },
+    ), // line 5
     "sonic-dashes-in": {
       from: "stage-right",
       to: "inspection",
@@ -39,19 +52,36 @@ export const sceneOneBlocking: SceneBlocking = {
       start: 84,
       end: 90,
     }, // line 5
-    "rabbit-tumbles": {
-      pending:
-        "A terrified rabbit tumbles out of the broken Badnik. Needs a release pose; Escape Movement's pop could stand in.",
-      start: 96,
-      end: 120,
-    }, // line 7
+    "motobug-disappears": withArtwork(
+      badniksSheetUrl,
+      { to: "badnik-impact", start: 84, arrive: 85, cycle: "hold" },
+      {
+        pending: "Motobug disappears at impact. Local Motobug artwork unavailable.",
+        start: 84,
+        end: 85,
+      },
+    ),
+    "rabbit-tumbles": withArtwork(
+      animalsSheetUrl,
+      {
+        release: "badnik-impact",
+        exit: "stage-right",
+        start: 96,
+        standIn: "Rabbit pops free and hops away; tumble pose pending.",
+      },
+      {
+        pending: "Rabbit pops free from Motobug and escapes. Local rabbit artwork unavailable.",
+        start: 96,
+        end: 120,
+      },
+    ), // line 7
     "rabbit-free": { start: 126, hold: 51 }, // line 11
     "sonic-safe": { start: 183, hold: 51, placement: "above" }, // line 15
     "sonic-v-sign": {
-      pending:
-        "Sonic throws a V-sign. No V-sign step yet; Dev One has a raised-hand stand-in clip (v-sign) awaiting real art.",
       start: 240,
-      end: 264,
+      hold: 24,
+      cycle: "v-sign",
+      standIn: "Sonic’s V-sign uses the raised-hand stand-in.",
     }, // line 17
     "sonic-catchphrase": { start: 270, hold: 51 }, // line 21
     "officer-calls": { start: 327, hold: 60 }, // line 25
@@ -75,10 +105,10 @@ export const sceneOneBlocking: SceneBlocking = {
     "officer-sign": { start: 1368, hold: 141 }, // line 63
     "sonic-this": { start: 1515, hold: 36 }, // line 67
     "sonic-holds-v-sign": {
-      pending:
-        "Sonic holds up the V-sign. No V-sign step yet; the raised-hand stand-in clip exists in Dev One.",
       start: 1557,
-      end: 1581,
+      hold: 24,
+      cycle: "v-sign",
+      standIn: "Sonic holds up the raised-hand stand-in for the V-sign.",
     }, // line 69
     "officer-pushing": { start: 1587, hold: 87 }, // line 73
     "sonic-peace": { start: 1680, hold: 51 }, // line 77
