@@ -184,8 +184,10 @@ Please, Officer. I don't want compensation. Though naturally I will accept it.
 
 Thirty-two rings. For distress caused.
 
-[SONIC hands over thirty-two rings.] {#sonic-hands-rings}
+[SONIC releases.] {#sonic-hands-rings}
 [SONIC pays.] {#sonic-pays-first-fine}
+
+Sonic groans and hands over thirty-two rings.
 [ROBOTNIK pockets the rings.] {#robotnik-pockets}
 
 [ROBOTNIK turns to the MOUSE.] {#robotnik-turns-to-mouse}
@@ -203,6 +205,7 @@ Good luck little guy, you 'gotta go fast'.
 **POLICE OFFICER** {#officer-another-fifty}
 
 That's another thirty-two rings. Mr Hedgehog
+[SONIC releases.] {#sonic-drops-second-fine}
 [SONIC pays.] {#sonic-pays-second-fine}
 [MARIO enters.] {#mario-enters}
 

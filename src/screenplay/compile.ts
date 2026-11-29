@@ -12,6 +12,7 @@ import type {
   MoveCue,
   DeductCue,
   FaceCue,
+  ScatterCue,
 } from "./cues";
 import { positionAt, type MotionBehaviours } from "./evaluate";
 import type { FieldType, ParsedBeat, ParsedScreenplay } from "./types";
@@ -78,6 +79,12 @@ const fieldChecks: Record<
     value === "subtitle" || value === "above" ? undefined : 'must be "subtitle" or "above"',
   count: (value) =>
     Number.isInteger(value) && (value as number) > 0 ? undefined : "must be a whole number ≥ 1",
+  actor: (value, { input }) =>
+    typeof value !== "string"
+      ? "must be an actor ID"
+      : input.actors.has(value)
+        ? undefined
+        : `names "${value}", who isn't in the cast`,
 };
 
 /** Timing rules beyond field types, by step name. */
@@ -258,6 +265,8 @@ interface ResolveContext {
   readonly set: SetDefinition;
   /** Where the cue's actor is at a frame, from every other cue (already resolved if earlier). */
   readonly positionAt: (frame: Frame) => MarkPosition | undefined;
+  /** Where another actor (such as a release's emitter) is at a frame, from every other cue. */
+  readonly positionOf: (actor: string, frame: Frame) => MarkPosition | undefined;
 }
 
 /**
@@ -291,6 +300,26 @@ function markAt(set: SetDefinition, position: MarkPosition) {
 
 /** Step handlers by step name. Each builds after its blocking has passed validation. */
 const stepHandlers: Record<string, StepHandler> = {
+  // The actor releases a burst of a prop; the prop's Scatter trait flies the copies. The burst
+  // starts wherever the actor is on its frame, which depends on the actor's other cues.
+  scatter: {
+    build: ({ beat, entry, source }) => ({
+      type: "scatter",
+      source,
+      beat: beat.id,
+      actor: entry.prop as string,
+      emitter: beat.actor,
+      start: entry.at as number,
+      release: { x: 0, y: 0, z: 0 },
+    }),
+    frame: (cue) => (cue as ScatterCue).start,
+    resolve: (cue, { positionOf }) => {
+      const release = cue as ScatterCue;
+      const from = positionOf(release.emitter, release.start);
+      if (!from) return `Beat "${release.beat}": ${release.emitter} cannot release while offstage.`;
+      return { ...release, release: from };
+    },
+  },
   escape: {
     build: ({ beat, entry, set, source }) => ({
       type: "escape",
@@ -430,6 +459,8 @@ function resolveCues(
     const resolved = resolve(cue, {
       set,
       positionAt: (frame) => positionAt(others, actor, frame, opening, behaviours.get(actor)),
+      positionOf: (who, frame) =>
+        positionAt(others, who, frame, positions.get(who)?.position, behaviours.get(who)),
     });
     if (typeof resolved === "string") {
       diagnostics.push({

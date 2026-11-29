@@ -154,6 +154,15 @@ export const pay: StepDefinition = {
   blocking: { at: "frame", amount: "count" },
 };
 
+export const release: StepDefinition = {
+  // Named for the cue it builds, as the other steps are.
+  name: "scatter",
+  pattern: "{actor} releases",
+  requires: "releases",
+  meaning: "Release a burst of a prop (such as rings) from wherever the actor is at a frame.",
+  blocking: { at: "frame", prop: "actor" },
+};
+
 export const turn: StepDefinition = {
   // Named for the cue it builds, as the other steps are.
   name: "face",
@@ -178,6 +187,7 @@ export function defaultSteps() {
     .register(exit)
     .register(freeze)
     .register(pay)
+    .register(release)
     .register(turn)
     .register(gesture)
     .register(escapeStep);
