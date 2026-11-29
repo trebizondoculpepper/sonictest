@@ -1,4 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { badCop, badCopSheet } from "../objects/bad-cop";
+import { objectTraitRegistry } from "../objects/traits";
+import { sceneOneCast } from "../scenes/scene-one.cast";
+import { hasBadCopPack } from "../sprites/bad-cop-pack";
+import { CLIP_PLAYER, type ClipPlayer } from "../traits/animation-clips";
+import { ObjectInstance } from "../traits/host";
 import { evaluateScene } from "../performance/evaluate";
 import { PerformanceSession } from "../performance/session";
 import { rooms } from "../rooms";
@@ -23,6 +29,21 @@ describe("Dev Four", () => {
     expect(at(start).map(({ speaker }) => speaker)).toEqual(["[PENDING]"]);
     expect(at(start)[0].text).toMatch(/Motobug trundles/);
     expect(at(end)).toEqual([]);
+  });
+
+  it("uses Bad Cop for the officer’s entrance and keeps the rehearsal playable without the pack", () => {
+    const definition = sceneOneCast.find(({ id }) => id === "police-officer");
+    expect(definition).toBe(badCop);
+    const officer = new ObjectInstance(badCop, objectTraitRegistry());
+    try {
+      const player = officer.capability<ClipPlayer>(CLIP_PLAYER);
+      expect(player?.sheet).toEqual(hasBadCopPack ? badCopSheet : undefined);
+      expect(player?.clip("walk")?.frames.length).toBe(hasBadCopPack ? 12 : undefined);
+      const state = evaluateScene(cues, openings, beats["officer-enters"].start);
+      expect(state.actors.get("police-officer")?.cycle).toBe("walk");
+    } finally {
+      officer.dispose();
+    }
   });
 
   it("captions an offscreen line as a subtitle with its speaker", () => {

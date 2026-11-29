@@ -1,8 +1,7 @@
 import robotnikSheet from "../assets/dr-eggman-classic-expanded.png";
 import modgenSonic from "../assets/modgen-sonic.png";
 import type { Pixels } from "./isolate";
-import { officerPlaceholderSheet } from "./officer-placeholder";
-import { badCopStrip } from "./bad-cop-pack";
+import { badCopStrip, hasBadCopPack } from "./bad-cop-pack";
 import { animalsSheetUrl } from "./animals-sheet";
 import { badniksSheetUrl } from "./badniks-sheet";
 
@@ -25,8 +24,7 @@ const image = (url: string) => () => imagePixels(url);
 export const sheetSources: ReadonlyMap<string, () => Promise<Pixels>> = new Map([
   ["modgen-sonic", image(modgenSonic)],
   ["robotnik-classic", image(robotnikSheet)],
-  ["officer-placeholder", async () => officerPlaceholderSheet()],
-  ["bad-cop", badCopStrip],
+  ...(hasBadCopPack ? [["bad-cop", badCopStrip] as const] : []),
   ...(badniksSheetUrl ? [["badniks", image(badniksSheetUrl)] as const] : []),
   ...(animalsSheetUrl ? [["animals", image(animalsSheetUrl)] as const] : []),
 ]);

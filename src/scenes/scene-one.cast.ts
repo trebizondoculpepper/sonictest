@@ -1,4 +1,5 @@
 import { objectDefinitions } from "../objects";
+import { badCop } from "../objects/bad-cop";
 import type { ObjectDefinition } from "../traits/host";
 
 /** A character the script names but this checkout has no artwork or behaviour for. */
@@ -15,7 +16,7 @@ const scriptOnly = (id: string, label: string, names: readonly string[]): Object
  */
 const characters: readonly ObjectDefinition[] = [
   scriptOnly("sonic", "Sonic", ["Sonic"]),
-  scriptOnly("police-officer", "Police officer", ["Police Officer", "Officer"]),
+  badCop,
   scriptOnly("robotnik", "Robotnik", ["Robotnik", "Dr. Robotnik", "Eggman"]),
   scriptOnly("rabbit", "Rabbit", ["Rabbit", "Pocky"]),
   scriptOnly("squirrel", "Squirrel", ["Squirrel", "Ricky"]),
