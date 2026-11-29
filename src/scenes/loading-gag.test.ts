@@ -101,6 +101,24 @@ describe("the loading gag", () => {
     expect(held.diagnostics.map(({ message }) => message).join("\n")).toMatch(/at least 1 frame/);
   });
 
+  it("reports a cue that needs Rocky's footing while he is still held", () => {
+    const { result: early } = compileRehearsalScene({
+      ...loadingGag,
+      screenplayText: `${loadingGag.screenplayText}\n[ROCKY exits.] {#rocky-walks-off}\n`,
+      blocking: {
+        ...loadingGagBlocking,
+        beats: {
+          ...loadingGagBlocking.beats,
+          "rocky-walks-off": { to: "stage-right", start: 240, arrive: 270, cycle: "hop" },
+        },
+      },
+    });
+    if (early.ok) throw new Error("an exit while held must not compile");
+    expect(early.diagnostics.map(({ message }) => message).join("\n")).toMatch(
+      /seal is being held by robotnik/,
+    );
+  });
+
   it("captions the missing turn and loading poses while Robotnik tinkers, and Rocky cries for help", () => {
     const turn = beats["robotnik-turns-away"].start;
     const texts = scene(turn)

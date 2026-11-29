@@ -447,11 +447,24 @@ function resolveCues(
     const actor = cue.actor;
     const others = result.filter((_, i) => i !== index);
     const opening = positions.get(actor)?.position;
+    // A carried actor is shown at its carrier's hand, which only scene evaluation knows, so a
+    // cue that depends on where they stand can't take effect until they're set down.
+    let carriedBy: HoldCue | undefined;
     const resolved = resolve(cue, {
       set,
-      positionAt: (frame) => positionAt(others, actor, frame, opening, behaviours.get(actor)),
+      positionAt: (frame) => {
+        carriedBy ??= heldAt(others, actor, frame);
+        return positionAt(others, actor, frame, opening, behaviours.get(actor));
+      },
     });
-    if (typeof resolved === "string") {
+    if (carriedBy) {
+      diagnostics.push({
+        file: cue.source.file,
+        line: cue.source.line,
+        blocking: `${blockingFile}#${cue.beat}`,
+        message: `Beat "${cue.beat}": ${actor} is being held by ${carriedBy.actor} (beat "${carriedBy.beat}") then; end the hold first.`,
+      });
+    } else if (typeof resolved === "string") {
       diagnostics.push({
         file: cue.source.file,
         line: cue.source.line,
@@ -463,6 +476,14 @@ function resolveCues(
     }
   }
   return diagnostics.length > 0 ? { ok: false, diagnostics } : { ok: true, cues: result };
+}
+
+/** The hold carrying an actor at a frame, if any. */
+function heldAt(cues: readonly Cue[], actor: string, frame: Frame) {
+  return cues.find(
+    (cue): cue is HoldCue =>
+      cue.type === "hold" && cue.target === actor && cue.start <= frame && frame < cue.end,
+  );
 }
 
 /** One line per diagnostic, for the console and rehearsal UI. */
