@@ -236,6 +236,20 @@ describe("Dev Four", () => {
     expect(layer("mario")).toBeGreaterThan(layer("signpost"));
   });
 
+  it("keeps the signpost on the rearmost layer, behind the cast and Motobug", () => {
+    const layer = (id: string) => {
+      const definition = sceneOneCast.find((member) => member.id === id)!;
+      const instance = new ObjectInstance(definition, objectTraitRegistry());
+      try {
+        return instance.capability<StageLayer>(STAGE_LAYER)?.layer ?? 0;
+      } finally {
+        instance.dispose();
+      }
+    };
+    const others = sceneOneCast.filter(({ id }) => id !== "signpost").map(({ id }) => layer(id));
+    expect(layer("signpost")).toBeLessThan(Math.min(...others));
+  });
+
   it("turns Sonic and the officer toward Robotnik's voice, then the officer follows the argument", () => {
     const facing = (actor: string, frame: number) =>
       evaluateScene(cues, openings, frame).actors.get(actor);
