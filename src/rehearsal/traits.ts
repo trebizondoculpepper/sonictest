@@ -1,0 +1,78 @@
+// Traits for rehearsal rooms. Each owns its cleanup.
+import { element, listen } from "../controls/commands";
+import { formatDiagnostic } from "../screenplay/compile";
+import type { TraitDefinition, TraitRegistry } from "../traits/host";
+import { shotStage, timelineClock, type StageContext } from "../performance/traits";
+import { stageOccupancy } from "./occupancy";
+import type { CommandBoard, RehearsalStage } from "./session";
+
+export interface RehearsalContext extends StageContext {
+  readonly session: RehearsalStage;
+  /** Commands published by controller traits, used by control traits. */
+  readonly board: CommandBoard;
+}
+
+type Move = "bringOn" | "sendOffLeft" | "sendOffRight";
+
+/**
+ * One row of move buttons per actor. Each button runs the board command "move:actor" and is
+ * enabled only while that command is, so the controller's rules show directly in the controls.
+ */
+export const moveControls: TraitDefinition<
+  { container: string; moves: readonly { move: Move; label: string }[] },
+  RehearsalContext
+> = {
+  type: "move-controls",
+  mount({ container, moves }, { root, session, board }) {
+    const host = element<HTMLElement>(root, container);
+    const stops: (() => void)[] = [];
+    const buttons: { button: HTMLButtonElement; actor: string; move: Move }[] = [];
+    host.replaceChildren(
+      ...[...session.moves].map(([actor, { label }]) => {
+        const row = document.createElement("section");
+        row.setAttribute("aria-label", label);
+        const name = document.createElement("strong");
+        name.textContent = label;
+        row.append(name);
+        for (const { move, label: text } of moves) {
+          const button = document.createElement("button");
+          button.textContent = text;
+          stops.push(listen(button, "click", () => board.get(`${move}:${actor}`)?.run()));
+          buttons.push({ button, actor, move });
+          row.append(button);
+        }
+        return row;
+      }),
+    );
+    const update = () => {
+      for (const { button, actor, move } of buttons) {
+        button.disabled = !board.get(`${move}:${actor}`)?.enabled();
+      }
+    };
+    update();
+    stops.push(session.onChange(update));
+    return { dispose: () => stops.forEach((stop) => stop()) };
+  },
+};
+
+/** Register every rehearsal-room trait, including the shared stage and clock. */
+export function registerRehearsalTraits(registry: TraitRegistry<RehearsalContext>) {
+  return registry
+    .register(stageOccupancy)
+    .register(moveControls)
+    .register(shotStage)
+    .register(timelineClock);
+}
+
+/** Show compile diagnostics in a panel and the console, in place of the rehearsal. */
+export function showDiagnostics(
+  root: HTMLElement,
+  lines: readonly Parameters<typeof formatDiagnostic>[0][],
+) {
+  const text = lines.map(formatDiagnostic);
+  for (const line of text) console.error(line);
+  const panel = element<HTMLElement>(root, "#diagnostics");
+  panel.hidden = false;
+  panel.textContent = text.join("\n");
+  element<HTMLElement>(root, ".shot").hidden = true;
+}

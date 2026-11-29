@@ -12,7 +12,28 @@ import type { SetDefinition } from "../sets/types";
 import { FrameTextures } from "../sprites/textures";
 import { CLIP_PLAYER, type ClipPlayer } from "../traits/animation-clips";
 import { ObjectInstance, type TraitDefinition, type TraitRegistry } from "../traits/host";
+import type { OpeningPose, SceneState } from "./evaluate";
 import type { PerformanceSession } from "./session";
+
+/** What a stage needs from a session: the actors, camera and evaluated state, and changes. */
+export interface StageSource {
+  readonly openings: ReadonlyMap<string, OpeningPose>;
+  readonly camera: string;
+  state(): SceneState;
+  onChange(listener: () => void): () => void;
+}
+
+/** A session driven by browser time. */
+export interface ClockSource {
+  advance(seconds: number): void;
+}
+
+/** What a room with a stage gives its stage and clock traits. */
+export interface StageContext {
+  readonly root: HTMLElement;
+  readonly session: StageSource & ClockSource;
+  readonly set: SetDefinition;
+}
 
 /** What a performance room gives its traits. */
 export interface PerformanceContext {
@@ -82,7 +103,7 @@ export const captionOverlay: TraitDefinition<{ element: string }, PerformanceCon
 };
 
 /** Advances the playhead from browser time while the room is mounted. */
-export const timelineClock: TraitDefinition<{ maxStepSeconds: number }, PerformanceContext> = {
+export const timelineClock: TraitDefinition<{ maxStepSeconds: number }, StageContext> = {
   type: "timeline-clock",
   mount({ maxStepSeconds }, { session }) {
     let previous = performance.now();
@@ -99,116 +120,114 @@ export const timelineClock: TraitDefinition<{ maxStepSeconds: number }, Performa
  * Draws the set and the evaluated actors through the set's fixed reference camera. Each actor
  * is a sprite whose frame comes from its own clip player and sampleClip.
  */
-export const shotStage: TraitDefinition<
-  { viewport: string; unitsPerPixel: number },
-  PerformanceContext
-> = {
-  type: "shot-stage",
-  mount(settings, { root, session, set }) {
-    const viewport = element<HTMLElement>(root, settings.viewport);
-    const renderer = new THREE.WebGLRenderer({ antialias: false });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.domElement.setAttribute("role", "img");
-    renderer.domElement.setAttribute("aria-label", "The shot at the current frame");
-    viewport.replaceChildren(renderer.domElement);
+export const shotStage: TraitDefinition<{ viewport: string; unitsPerPixel: number }, StageContext> =
+  {
+    type: "shot-stage",
+    mount(settings, { root, session, set }) {
+      const viewport = element<HTMLElement>(root, settings.viewport);
+      const renderer = new THREE.WebGLRenderer({ antialias: false });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.domElement.setAttribute("role", "img");
+      renderer.domElement.setAttribute("aria-label", "The shot at the current frame");
+      viewport.replaceChildren(renderer.domElement);
 
-    const scene = new THREE.Scene();
-    const { referenceCamera } = set;
-    const camera = createCamera(referenceCamera);
-    camera.camera.aspect = referenceCamera.aspect;
-    camera.camera.updateProjectionMatrix();
-    // The shot's camera rig decides the framing; the stage only applies its evaluated pose.
-    const mounted = mountRig(session.camera);
-    if (!mounted) throw new Error(`Unknown camera rig "${session.camera}".`);
+      const scene = new THREE.Scene();
+      const { referenceCamera } = set;
+      const camera = createCamera(referenceCamera);
+      camera.camera.aspect = referenceCamera.aspect;
+      camera.camera.updateProjectionMatrix();
+      // The shot's camera rig decides the framing; the stage only applies its evaluated pose.
+      const mounted = mountRig(session.camera);
+      if (!mounted) throw new Error(`Unknown camera rig "${session.camera}".`);
 
-    const registry = objectTraitRegistry();
-    const textures = new FrameTextures();
-    const actors = new Map(
-      [...session.openings.keys()].map((id) => {
-        const definition = objectDefinitions.find((candidate) => candidate.id === id);
-        const instance = definition ? new ObjectInstance(definition, registry) : undefined;
-        const material = new THREE.SpriteMaterial({ alphaTest: 0.5 });
-        const sprite = new THREE.Sprite(material);
-        sprite.visible = false;
-        scene.add(sprite);
-        return [
-          id,
-          { instance, player: instance?.capability<ClipPlayer>(CLIP_PLAYER), sprite, material },
-        ];
-      }),
-    );
+      const registry = objectTraitRegistry();
+      const textures = new FrameTextures();
+      const actors = new Map(
+        [...session.openings.keys()].map((id) => {
+          const definition = objectDefinitions.find((candidate) => candidate.id === id);
+          const instance = definition ? new ObjectInstance(definition, registry) : undefined;
+          const material = new THREE.SpriteMaterial({ alphaTest: 0.5 });
+          const sprite = new THREE.Sprite(material);
+          sprite.visible = false;
+          scene.add(sprite);
+          return [
+            id,
+            { instance, player: instance?.capability<ClipPlayer>(CLIP_PLAYER), sprite, material },
+          ];
+        }),
+      );
 
-    let scenery: Awaited<ReturnType<typeof addSetScenery>> | undefined;
-    let disposed = false;
-    void addSetScenery(scene, set).then((built) => {
-      if (disposed) built.dispose();
-      else {
-        scenery = built;
+      let scenery: Awaited<ReturnType<typeof addSetScenery>> | undefined;
+      let disposed = false;
+      void addSetScenery(scene, set).then((built) => {
+        if (disposed) built.dispose();
+        else {
+          scenery = built;
+          draw();
+        }
+      });
+
+      const resize = new ResizeObserver(() => {
+        const { clientWidth: width } = viewport;
+        if (width === 0) return;
+        renderer.setSize(width, width / referenceCamera.aspect, false);
         draw();
-      }
-    });
+      });
+      resize.observe(viewport);
 
-    const resize = new ResizeObserver(() => {
-      const { clientWidth: width } = viewport;
-      if (width === 0) return;
-      renderer.setSize(width, width / referenceCamera.aspect, false);
-      draw();
-    });
-    resize.observe(viewport);
-
-    function draw() {
-      if (disposed) return;
-      const state = session.state();
-      const pose = mounted!.controller(state.frame);
-      camera.position(pose.truck, pose.dolly, pose.orbit);
-      scenery?.update(state.frame / 24);
-      for (const [id, { player, sprite, material }] of actors) {
-        const pose = state.actors.get(id);
-        const clip = pose && player?.clip(pose.cycle);
-        sprite.visible = false;
-        if (!pose || !clip || !player?.sheet) continue;
-        const sample = sampleClip(clip, pose.tick, TICKS_PER_SECOND);
-        const { rect } = sample.frame;
-        const texture = textures.cached(player.sheet, rect);
-        if (!texture) {
-          void textures.load(player.sheet, rect, player.loadSheet?.bind(player)).then(draw);
-          continue;
+      function draw() {
+        if (disposed) return;
+        const state = session.state();
+        const pose = mounted!.controller(state.frame);
+        camera.position(pose.truck, pose.dolly, pose.orbit);
+        scenery?.update(state.frame / 24);
+        for (const [id, { player, sprite, material }] of actors) {
+          const pose = state.actors.get(id);
+          const clip = pose && player?.clip(pose.cycle);
+          sprite.visible = false;
+          if (!pose || !clip || !player?.sheet) continue;
+          const sample = sampleClip(clip, pose.tick, TICKS_PER_SECOND);
+          const { rect } = sample.frame;
+          const texture = textures.cached(player.sheet, rect);
+          if (!texture) {
+            void textures.load(player.sheet, rect, player.loadSheet?.bind(player)).then(draw);
+            continue;
+          }
+          const flip = pose.facing === clip.facing ? 1 : -1;
+          texture.repeat.x = flip;
+          texture.offset.x = flip < 0 ? 1 : 0;
+          material.map = texture;
+          material.needsUpdate = true;
+          sprite.visible = true;
+          sprite.scale.set(
+            rect.width * settings.unitsPerPixel,
+            rect.height * settings.unitsPerPixel,
+            1,
+          );
+          sprite.center.set(0.5, (rect.y + rect.height - sample.anchor.y) / rect.height);
+          sprite.position.set(pose.position.x, pose.position.y, pose.position.z);
         }
-        const flip = pose.facing === clip.facing ? 1 : -1;
-        texture.repeat.x = flip;
-        texture.offset.x = flip < 0 ? 1 : 0;
-        material.map = texture;
-        material.needsUpdate = true;
-        sprite.visible = true;
-        sprite.scale.set(
-          rect.width * settings.unitsPerPixel,
-          rect.height * settings.unitsPerPixel,
-          1,
-        );
-        sprite.center.set(0.5, (rect.y + rect.height - sample.anchor.y) / rect.height);
-        sprite.position.set(pose.position.x, pose.position.y, pose.position.z);
+        renderer.render(scene, camera.camera);
       }
-      renderer.render(scene, camera.camera);
-    }
-    const stop = session.onChange(draw);
+      const stop = session.onChange(draw);
 
-    return {
-      dispose() {
-        disposed = true;
-        stop();
-        mounted.rig.dispose();
-        resize.disconnect();
-        scenery?.dispose();
-        for (const { instance, material } of actors.values()) {
-          instance?.dispose();
-          material.dispose();
-        }
-        textures.dispose();
-        renderer.dispose();
-      },
-    };
-  },
-};
+      return {
+        dispose() {
+          disposed = true;
+          stop();
+          mounted.rig.dispose();
+          resize.disconnect();
+          scenery?.dispose();
+          for (const { instance, material } of actors.values()) {
+            instance?.dispose();
+            material.dispose();
+          }
+          textures.dispose();
+          renderer.dispose();
+        },
+      };
+    },
+  };
 
 /** Register every performance-room trait, including the shared command controls. */
 export function registerPerformanceTraits(registry: TraitRegistry<PerformanceContext>) {
