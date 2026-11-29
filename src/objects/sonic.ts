@@ -152,6 +152,8 @@ export const sonic: ObjectDefinition = {
       },
     },
     { trait: "gesture", settings: {} },
+    // Sonic drops rings when fined; the ring prop's Scatter trait spreads them.
+    { trait: "releases", settings: { prop: "ring" } },
     { trait: "screenplay-names", settings: { names: ["Sonic"] } },
   ],
 };

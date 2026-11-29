@@ -8,7 +8,6 @@ import {
   type CompileDiagnostic,
 } from "../screenplay/compile";
 import type { Cue, ScatterCue } from "../screenplay/cues";
-import { resolveMark } from "../sets/marks";
 import type { ActorBehaviours } from "../performance/evaluate";
 import { parseScreenplay } from "../screenplay/parse";
 import { Cast, defaultSteps } from "../screenplay/steps";
@@ -157,34 +156,29 @@ export function compileRehearsal(
     });
   }
 
-  // Scatters: discovered from each prop's traits. A prop that declares Scatter gets a Release
-  // move that bursts it from the configured emitter, at the emitter's spot until the stage
-  // places it wherever the emitter actually is.
-  const emitter = blocking.actors.find(({ actor }) => actor === blocking.scatterEmitter);
-  for (const [prop, { scatter }] of behaviours) {
-    if (!scatter) continue;
-    if (!emitter) {
-      diagnostics.push({
-        file: `${BLOCKING_FILE}#scatterEmitter`,
-        line: 1,
-        message: `The scatter emitter "${blocking.scatterEmitter}" has no blocking entry.`,
-      });
-      break;
-    }
+  // Releases: discovered from each actor's traits. An actor that declares Releases, and whose
+  // prop declares Scatter, gets a Release move in its own row. The burst starts wherever the actor
+  // is when it's used; the prop is listed too, so the stage can draw its copies.
+  // A snapshot of the actors, since props are added to `moves` as they're found.
+  const emitters = Array.from(moves);
+  for (const [actor, entry] of emitters) {
+    const prop = behaviours.get(actor)?.releases?.prop;
+    if (!prop || !behaviours.get(prop)?.scatter) continue;
     const release: ScatterCue = {
       type: "scatter",
-      source: { file: BLOCKING_FILE, line: 1, text: `Release ${prop}` },
-      beat: `release-${prop}`,
+      source: { file: BLOCKING_FILE, line: 1, text: `${actor} releases ${prop}` },
+      beat: `${actor}-releases-${prop}`,
       actor: prop,
-      emitter: emitter.actor,
+      emitter: actor,
       start: 0,
-      release: resolveMark(set, emitter.mark),
+      // Replaced by the emitter's evaluated position when the release is played.
+      release: { x: 0, y: 0, z: 0 },
     };
+    moves.set(actor, { ...entry, moves: new Map([...entry.moves, ["release", release]]) });
     moves.set(prop, {
       label: members.find(({ id }) => id === prop)?.names[0] ?? prop,
-      // Its own spot, so a burst never blocks anyone's moves.
       mark: `scatter:${prop}`,
-      moves: new Map([["release", release]]),
+      moves: new Map(),
     });
   }
 

@@ -46,7 +46,9 @@ const replays: Partial<Record<Cue["type"], Replay>> = {
   scatter: {
     retime: (cue, start, here) => {
       const release = cue as ScatterCue;
-      return { ...release, start, release: here ?? release.release };
+      if (!here)
+        throw new Error(`${release.emitter} is offstage and can't release ${release.actor}.`);
+      return { ...release, start, release: here };
     },
     end: (cue, { scatter }) => scatter?.end(cue as ScatterCue) ?? (cue as ScatterCue).start,
   },

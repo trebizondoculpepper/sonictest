@@ -26,22 +26,24 @@ export const moveControls: TraitDefinition<
     const stops: (() => void)[] = [];
     const buttons: { button: HTMLButtonElement; actor: string; move: string }[] = [];
     host.replaceChildren(
-      ...[...session.moves].map(([actor, { label, moves: available }]) => {
-        const row = document.createElement("section");
-        row.setAttribute("aria-label", label);
-        const name = document.createElement("strong");
-        name.textContent = label;
-        row.append(name);
-        // One button per configured move this actor has.
-        for (const { move, label: text } of moves.filter(({ move }) => available.has(move))) {
-          const button = document.createElement("button");
-          button.textContent = text;
-          stops.push(listen(button, "click", () => board.get(`${move}:${actor}`)?.run()));
-          buttons.push({ button, actor, move });
-          row.append(button);
-        }
-        return row;
-      }),
+      ...[...session.moves]
+        .filter(([, { moves: available }]) => moves.some(({ move }) => available.has(move)))
+        .map(([actor, { label, moves: available }]) => {
+          const row = document.createElement("section");
+          row.setAttribute("aria-label", label);
+          const name = document.createElement("strong");
+          name.textContent = label;
+          row.append(name);
+          // One button per configured move this actor has.
+          for (const { move, label: text } of moves.filter(({ move }) => available.has(move))) {
+            const button = document.createElement("button");
+            button.textContent = text;
+            stops.push(listen(button, "click", () => board.get(`${move}:${actor}`)?.run()));
+            buttons.push({ button, actor, move });
+            row.append(button);
+          }
+          return row;
+        }),
     );
     const update = () => {
       for (const { button, actor, move } of buttons) {
@@ -54,10 +56,35 @@ export const moveControls: TraitDefinition<
   },
 };
 
+/**
+ * Release Control: publishes "move:actor" for each actor whose compiled moves include the
+ * configured release. It is enabled only while the actor is on stage (moving or not), and plays
+ * the burst from where the actor is at that frame; an offstage actor can't release.
+ */
+export const releaseControl: TraitDefinition<{ move: string }, RehearsalContext> = {
+  type: "release-control",
+  mount({ move }, { session, board }) {
+    const unregister = [...session.moves].flatMap(([actor, { moves }]) => {
+      const template = moves.get(move);
+      if (!template) return [];
+      return [
+        board.register(`${move}:${actor}`, {
+          enabled: () => session.state().actors.has(actor),
+          run() {
+            if (this.enabled()) session.play(template);
+          },
+        }),
+      ];
+    });
+    return { dispose: () => unregister.forEach((remove) => remove()) };
+  },
+};
+
 /** Register every rehearsal-room trait, including the shared stage and clock. */
 export function registerRehearsalTraits(registry: TraitRegistry<RehearsalContext>) {
   return registry
     .register(stageOccupancy)
+    .register(releaseControl)
     .register(moveControls)
     .register(shotStage)
     .register(timelineClock);

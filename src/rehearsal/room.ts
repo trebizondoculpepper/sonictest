@@ -25,10 +25,11 @@ export const devTwoRoom: ObjectDefinition = {
           { move: "sendOffRight", from: ["onstage"], during: "exiting", after: "offstage" },
           { move: "escapeLeft", from: ["offstage"], during: "escaping", after: "offstage" },
           { move: "escapeRight", from: ["offstage"], during: "escaping", after: "offstage" },
-          { move: "release", from: ["offstage"], during: "releasing", after: "offstage" },
         ],
       },
     },
+    // Actors that can release a prop (Sonic's rings) get a Release control while on stage.
+    { trait: "release-control", settings: { move: "release" } },
     {
       trait: "move-controls",
       settings: {
@@ -39,7 +40,7 @@ export const devTwoRoom: ObjectDefinition = {
           { move: "sendOffRight", label: "Send Off Right" },
           { move: "escapeLeft", label: "Escape Left" },
           { move: "escapeRight", label: "Escape Right" },
-          { move: "release", label: "Release" },
+          { move: "release", label: "Release Rings" },
         ],
       },
     },
