@@ -7,7 +7,7 @@ import type { Cue, CueSource, DialogueCue } from "../screenplay/cues";
  * plays, so choosing another take never moves a beat.
  */
 export interface TakeBinding {
-  /** Path of the recording under local-assets/, such as recordings/officer-calls-2.wav. */
+  /** The recording: recordings/<file> for a staged human take (see doc/private-assets.md), or test-takes/<file>. */
   readonly asset: string;
   /** Seconds into the file where the line starts. */
   readonly in: number;

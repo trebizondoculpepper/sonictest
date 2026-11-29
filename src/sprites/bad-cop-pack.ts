@@ -1,15 +1,13 @@
+import { privateAssetFolder } from "../assets/private";
 import type { Pixels } from "./isolate";
 
 /**
  * The River City Girls "Bad Cop" sprite pack (ripped by Random Talking Bush; © WayForward,
- * Arc System Works, Technos, Conatus Creative Inc.). It is not cleared for public use, so it is
- * never committed: it is read from the git-ignored local-assets folder when present, and public
- * builds simply don't have it.
+ * Arc System Works, Technos, Conatus Creative Inc.), private demo asset "bad-cop": the Idle,
+ * Walk, Run and Baton Smack frames, staged from the local intake (see doc/private-assets.md).
+ * It is not cleared for public use, so it is never committed, and public builds don't have it.
  */
-const files = import.meta.glob<string>(
-  "/local-assets/bad-cop/River City Girls/Bad Cop/RCG_{Idle,Walk,Run,Attack_BatonSmack}_*.png",
-  { eager: true, query: "?url", import: "default" },
-);
+const files = privateAssetFolder("bad-cop");
 
 /** Each frame is its own 128 × 128 image with the cop's feet on row 126. */
 export const BAD_COP_FRAME = 128;
@@ -20,9 +18,9 @@ export const badCopGroups: ReadonlyMap<string, readonly string[]> = new Map(
   ["Idle", "Walk", "Run", "Attack_BatonSmack"].map((group) => [
     group,
     Object.keys(files)
-      .filter((path) => path.includes(`/RCG_${group}_`))
+      .filter((name) => name.startsWith(`RCG_${group}_`))
       .sort()
-      .map((path) => files[path]),
+      .map((name) => files[name]),
   ]),
 );
 

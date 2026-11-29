@@ -1,0 +1,43 @@
+{
+  "directory": "src/assets/private",
+  "assets": [
+    {
+      "id": "badniks",
+      "file": "badniks.png",
+      "source": "local-assets/badniks/Sega Genesis - Sonic the Hedgehog - Enemies & Bosses - Badniks.png",
+      "credit": "Sonic the Hedgehog (Sega Genesis) Badniks sheet, The Spriters Resource. © SEGA / Sonic Team.",
+      "usedBy": "Motobug, Buzz Bomber (Dev One, Dev Four opening)"
+    },
+    {
+      "id": "animals",
+      "file": "animals.png",
+      "source": "local-assets/animals/Sega Genesis - Sonic the Hedgehog - Miscellaneous - Animals.png",
+      "credit": "Sonic the Hedgehog (Sega Genesis) Animal Friends sheet, The Spriters Resource (asset 121650). © SEGA / Sonic Team.",
+      "usedBy": "Rabbit, squirrel, mouse stand-in, bluebird, chicken, penguin, seal (Dev One, Dev Two escapes, Dev Four)"
+    },
+    {
+      "id": "mario",
+      "file": "mario.png",
+      "source": "local-assets/mario/Nintendo 64 - Paper Mario - Playable Characters - Mario.png",
+      "credit": "Paper Mario (Nintendo 64) Mario sheet, ripped by Random Talking Bush, The Spriters Resource. © Nintendo / Intelligent Systems.",
+      "usedBy": "Mario (Dev One, Dev Two, Dev Four)"
+    },
+    {
+      "id": "bad-cop",
+      "file": "bad-cop",
+      "source": "local-assets/bad-cop/River City Girls/Bad Cop",
+      "include": "^RCG_(Idle|Walk|Run|Attack_BatonSmack)_.*\\.png$",
+      "credit": "River City Girls Bad Cop sprites, ripped by Random Talking Bush, The Spriters Resource. © WayForward, Arc System Works, Technos, Conatus Creative Inc.",
+      "usedBy": "The police officer (Dev One, Dev Two, Dev Four, performance room)"
+    },
+    {
+      "id": "recordings",
+      "file": "recordings",
+      "source": "local-assets/recordings",
+      "include": "\\.(wav|mp3|ogg|m4a|aac|flac)$",
+      "optional": true,
+      "credit": "Human dialogue takes recorded for the sketch.",
+      "usedBy": "Dialogue audio in Dev Four and the performance room, when takes are recorded"
+    }
+  ]
+}
