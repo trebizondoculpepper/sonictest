@@ -27,6 +27,8 @@ export interface StepDefinition {
   /** What the cue means, for people reading compiler output. */
   readonly meaning: string;
   readonly blocking: BlockingSchema;
+  /** A capability the actor's traits must offer for this step, such as "escape-movement". */
+  readonly requires?: string;
 }
 
 /** One executable beat after parsing. */

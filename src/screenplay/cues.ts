@@ -48,4 +48,17 @@ export interface MoveCue {
   readonly arrivalFacing?: Facing;
 }
 
-export type Cue = DialogueCue | FreezeCue | MoveCue;
+/** Release an animal at a mark; its Escape Movement trait carries it out to the exit mark. */
+export interface EscapeCue {
+  readonly type: "escape";
+  readonly source: CueSource;
+  readonly beat: string;
+  readonly actor: string;
+  readonly start: Frame;
+  readonly release: MarkPosition;
+  readonly exit: MarkPosition;
+  readonly releaseMark: string;
+  readonly exitMark: string;
+}
+
+export type Cue = DialogueCue | FreezeCue | MoveCue | EscapeCue;
