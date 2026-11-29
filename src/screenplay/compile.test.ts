@@ -50,7 +50,7 @@ describe("committed fixtures", () => {
 
 describe("blocking compiler", () => {
   const entrance = "[POLICE OFFICER enters.] {#in}";
-  const walkIn = { from: "stage-left", to: "inspection", start: 0, arrive: 48, cycle: "walk" };
+  const walkIn = { from: "stage-left", to: "centre", start: 0, arrive: 48, cycle: "walk" };
 
   it("emits frame-indexed cues with resolved mark positions", () => {
     const result = compile(entrance, scene({ in: walkIn }));
@@ -62,9 +62,9 @@ describe("blocking compiler", () => {
       start: 0,
       arrive: 48,
       fromMark: "stage-left",
-      toMark: "inspection",
+      toMark: "centre",
       from: resolveMark(greenHillDay, "stage-left"),
-      to: resolveMark(greenHillDay, "inspection"),
+      to: resolveMark(greenHillDay, "centre"),
       cycle: "walk",
     });
   });
@@ -76,7 +76,7 @@ describe("blocking compiler", () => {
         in: walkIn,
         rob: {
           from: "stage-right",
-          to: "inspection",
+          to: "centre",
           start: 10,
           arrive: 90,
           cycle: "walk",
@@ -101,8 +101,8 @@ describe("blocking compiler", () => {
   });
 
   it("fails on a cycle the actor does not have, and never falls back", () => {
-    expect(errors(compile(entrance, scene({ in: { ...walkIn, cycle: "run" } })))).toEqual([
-      `test.md:1: Blocking for "in" (entrance) cycle names cycle "run", which police-officer does not have. [${BLOCKING_FILE}#in]`,
+    expect(errors(compile(entrance, scene({ in: { ...walkIn, cycle: "spin" } })))).toEqual([
+      `test.md:1: Blocking for "in" (entrance) cycle names cycle "spin", which police-officer does not have. [${BLOCKING_FILE}#in]`,
     ]);
   });
 
@@ -160,7 +160,7 @@ describe("blocking compiler", () => {
     expect(errors(result)).toEqual([]);
     const exit = result.ok ? result.cues[2] : undefined;
     const left = resolveMark(greenHillDay, "stage-left").x;
-    const middle = resolveMark(greenHillDay, "inspection").x;
+    const middle = resolveMark(greenHillDay, "centre").x;
     expect(exit?.type === "exit" && exit.from?.x).toBeCloseTo((left + middle) / 2, 6);
     expect(exit?.type === "exit" && exit.fromMark).toBeUndefined();
   });
@@ -186,7 +186,54 @@ describe("blocking compiler", () => {
     expect(errors(result)).toEqual([]);
     const exit = result.ok ? result.cues.find(({ type }) => type === "exit") : undefined;
     const left = resolveMark(greenHillDay, "stage-left").x;
-    const middle = resolveMark(greenHillDay, "inspection").x;
+    const middle = resolveMark(greenHillDay, "centre").x;
     expect(exit?.type === "exit" && exit.from?.x).toBeCloseTo((left + middle) / 2, 6);
+  });
+});
+
+describe("escape cue", () => {
+  const rabbitCast = new Cast([
+    ...castFromDefinitions(objectDefinitions),
+    { id: "rabbit", names: ["Rabbit"] },
+  ]);
+  const withRabbit = new Map([
+    ...actors,
+    [
+      "rabbit",
+      {
+        cycles: new Set(["freed", "hop"]),
+        capabilities: new Set(["clip-player", "escape-movement"]),
+      },
+    ],
+  ]);
+  const compileEscape = (line: string) =>
+    compileScene({
+      screenplay: parseScreenplay(line, "test.md", defaultSteps(), rabbitCast),
+      blocking: {
+        ...inspectionBlocking,
+        opening: {},
+        beats: { run: { release: "centre", exit: "stage-left", start: 12 } },
+      },
+      blockingFile: BLOCKING_FILE,
+      set: greenHillDay,
+      actors: withRabbit,
+    });
+
+  it("compiles a release mark, start frame and exit mark into a typed cue", () => {
+    const result = compileEscape("[RABBIT escapes.] {#run}");
+    expect(errors(result)).toEqual([]);
+    expect(result.ok && result.cues[0]).toMatchObject({
+      type: "escape",
+      start: 12,
+      releaseMark: "centre",
+      exitMark: "stage-left",
+      exit: resolveMark(greenHillDay, "stage-left"),
+    });
+  });
+
+  it("rejects an escape for an actor without Escape Movement", () => {
+    expect(errors(compileEscape("[ROBOTNIK escapes.] {#run}"))).toEqual([
+      `test.md:1: Beat "run" needs robotnik to have escape-movement, which it does not declare. [${BLOCKING_FILE}#run]`,
+    ]);
   });
 });

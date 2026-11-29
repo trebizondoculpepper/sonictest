@@ -23,10 +23,12 @@ describe("reference-frame stage marks", () => {
     expect(projectX(onLine(percentToWorldX(greenHillDay, 100)))).toBeCloseTo(1, 6);
   });
 
-  it("resolves the three shared marks", () => {
+  it("resolves the shared marks: offstage at each side and three spots around the middle", () => {
     expect(projectX(onLine(resolveMark(greenHillDay, "stage-left").x))).toBeCloseTo(-1.2, 6);
     expect(projectX(onLine(resolveMark(greenHillDay, "stage-right").x))).toBeCloseTo(1.2, 6);
-    expect(resolveMark(greenHillDay, "inspection")).toEqual({ x: 0, y: -2, z: 0.08 });
+    expect(resolveMark(greenHillDay, "centre")).toEqual({ x: 0, y: -2, z: 0.08 });
+    expect(projectX(onLine(resolveMark(greenHillDay, "left-spot").x))).toBeCloseTo(-0.3, 6);
+    expect(projectX(onLine(resolveMark(greenHillDay, "right-spot").x))).toBeCloseTo(0.3, 6);
   });
 
   it("puts marks on the walking line the actors use", () => {
@@ -57,6 +59,6 @@ describe("reference-frame stage marks", () => {
       ...greenHillDay,
       referenceCamera: { ...greenHillDay.referenceCamera, orbit: 30 },
     };
-    expect(() => resolveMark(orbited, "inspection")).toThrow(/orbit 0/);
+    expect(() => resolveMark(orbited, "centre")).toThrow(/orbit 0/);
   });
 });

@@ -1,4 +1,4 @@
-import type { CastMember, StepDefinition } from "./types";
+import type { CastMember, DiagnosticCode, StepDefinition } from "./types";
 
 /** Escape text for use inside a regular expression. */
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -10,7 +10,7 @@ interface CompiledStep {
 
 export type StepMatch =
   | { readonly ok: true; readonly step: StepDefinition; readonly actor: string }
-  | { readonly ok: false; readonly message: string };
+  | { readonly ok: false; readonly message: string; readonly code: DiagnosticCode };
 
 /**
  * Registered step definitions. A direction must match exactly one; the actor named in it is
@@ -47,16 +47,30 @@ export class StepRegistry {
       return found?.groups ? [{ definition, name: found.groups.actor }] : [];
     });
     if (candidates.length === 0) {
-      return { ok: false, message: `No step definition matches "[${direction}]".` };
+      return {
+        ok: false,
+        code: "unmatched",
+        message: `No step definition matches "[${direction}]".`,
+      };
     }
     // Ambiguity is decided by the patterns alone, so cast membership cannot hide a conflict.
     if (candidates.length > 1) {
       const steps = candidates.map(({ definition }) => definition.name).join(", ");
-      return { ok: false, message: `"[${direction}]" is ambiguous: it matches ${steps}.` };
+      return {
+        ok: false,
+        code: "ambiguous",
+        message: `"[${direction}]" is ambiguous: it matches ${steps}.`,
+      };
     }
     const [{ definition, name }] = candidates;
     const actor = cast.resolve(name);
-    if (!actor) return { ok: false, message: `Unknown actor "${name}" in "[${direction}]".` };
+    if (!actor) {
+      return {
+        ok: false,
+        code: "unknown-actor",
+        message: `Unknown actor "${name}" in "[${direction}]".`,
+      };
+    }
     return { ok: true, step: definition, actor };
   }
 }
@@ -120,10 +134,22 @@ export const dialogue: StepDefinition = {
   name: "dialogue",
   pattern: "{actor}",
   meaning: "Caption a line of dialogue for the speaker.",
-  blocking: { start: "frame", hold: "frame" },
+  blocking: { start: "frame", hold: "frame", "placement?": "placement" },
+};
+
+export const escapeStep: StepDefinition = {
+  name: "escape",
+  pattern: "{actor} escapes",
+  meaning: "Release an animal at a mark; its Escape Movement trait carries it to the exit mark.",
+  blocking: { release: "mark", exit: "mark", start: "frame" },
+  requires: "escape-movement",
 };
 
 /** A registry with the first step definitions. */
 export function defaultSteps() {
-  return new StepRegistry(dialogue).register(entrance).register(exit).register(freeze);
+  return new StepRegistry(dialogue)
+    .register(entrance)
+    .register(exit)
+    .register(freeze)
+    .register(escapeStep);
 }
