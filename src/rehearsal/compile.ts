@@ -1,3 +1,4 @@
+import { SECOND_MARK } from "../traits/second-mark";
 import type { SceneBlocking } from "../blocking/types";
 import { TIMELINE_FPS } from "../blocking/types";
 import type { RehearsalBlocking } from "../scenes/dev-two.blocking";
@@ -110,8 +111,17 @@ export function compileRehearsal(
       ...walk,
       to: blocking.exits.right,
     });
-    // A second mark: walk there from the spot, and back, with the same walk cycle.
+    // A second mark: an actor whose Second Mark trait declares the capability walks there from
+    // their spot, and back, with their own walk cycle. Blocking supplies the mark and timing.
     const second = entry.secondMark;
+    if (second && !actors.get(entry.actor)?.capabilities.has(SECOND_MARK)) {
+      diagnostics.push({
+        file,
+        line: 1,
+        message: `${entry.actor} has a second mark in blocking but no Second Mark trait.`,
+      });
+      continue;
+    }
     const stops = second
       ? {
           toSecondMark: scene("enters", "to-second-mark", onstage, {

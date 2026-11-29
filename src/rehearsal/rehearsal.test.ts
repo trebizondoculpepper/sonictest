@@ -56,6 +56,8 @@ const frames = (rehearsal: Rehearsal, count: number) => {
 };
 
 const leftSpot = resolveMark(greenHillDay, "left-spot");
+const roomMark = (name: string) =>
+  resolveMark({ ...greenHillDay, marks: { ...greenHillDay.marks, ...devTwoBlocking.marks } }, name);
 const centre = resolveMark(greenHillDay, "centre");
 
 describe("Dev Two compile", () => {
@@ -174,7 +176,7 @@ describe("Dev Two rehearsal", () => {
     expect(rehearsal.state().effects).toEqual([]);
   });
 
-  it("walks Mario in from Stage Left to the Left Spot and off again, when his sheet is here", () => {
+  it("walks Mario in from Stage Left to his 5% stop and off again, when his sheet is here", () => {
     const rehearsal = session();
     if (!marioSheetUrl) {
       expect(() => rehearsal.canStart("mario", "bringOn")).toThrow();
@@ -184,8 +186,12 @@ describe("Dev Two rehearsal", () => {
     frames(rehearsal, 24);
     expect(rehearsal.state().actors.get("mario")?.cycle).toBe("walk");
     frames(rehearsal, 24);
-    expect(rehearsal.state().actors.get("mario")?.position).toEqual(leftSpot);
-    expect(rehearsal.canStart("sonic", "bringOn")).toBe(false);
+    expect(rehearsal.state().actors.get("mario")).toMatchObject({
+      position: roomMark("mario-stop"),
+      facing: "right",
+    });
+    // His own stop, so Sonic can come on too.
+    expect(rehearsal.canStart("sonic", "bringOn")).toBe(true);
     rehearsal.run("sendOffLeft:mario");
     frames(rehearsal, 48);
     expect(rehearsal.state().actors.has("mario")).toBe(false);
@@ -260,12 +266,10 @@ describe("Dev Two rehearsal", () => {
   });
 
   it("walks the officer from his spot to the baton mark, facing Mario, and back", () => {
-    const batonMark = resolveMark(
-      { ...greenHillDay, marks: { ...greenHillDay.marks, ...devTwoBlocking.marks } },
-      "baton-mark",
-    );
-    // Five points right of Mario's 5% stop in Scene One.
+    const batonMark = roomMark("baton-mark");
+    // Five points right of Mario's 5% stop, as in Scene One.
     expect(devTwoBlocking.marks?.["baton-mark"]).toBe(10);
+    expect(devTwoBlocking.marks?.["mario-stop"]).toBe(5);
     const rehearsal = session();
     expect(rehearsal.canStart("police-officer", "toSecondMark")).toBe(false);
     rehearsal.run("bringOn:police-officer");
@@ -306,5 +310,37 @@ describe("Dev Two rehearsal", () => {
     stepped.run("sendOffRight:police-officer");
     frames(stepped, 54);
     expect(stepped.state().actors.has("police-officer")).toBe(false);
+  });
+
+  it("stands the officer at the baton mark face to face with Mario, when his sheet is here", () => {
+    if (!marioSheetUrl) return;
+    const rehearsal = session();
+    rehearsal.run("bringOn:mario");
+    rehearsal.run("bringOn:police-officer");
+    frames(rehearsal, 54);
+    rehearsal.run("toSecondMark:police-officer");
+    frames(rehearsal, 48);
+    const mario = rehearsal.state().actors.get("mario")!;
+    const officer = rehearsal.state().actors.get("police-officer")!;
+    expect(mario.position.x).toBeLessThan(officer.position.x);
+    expect([mario.facing, officer.facing]).toEqual(["right", "left"]);
+  });
+
+  it("offers the walk to a second mark only to an actor with the Second Mark trait", () => {
+    const withoutTrait = {
+      ...devTwoBlocking,
+      actors: devTwoBlocking.actors.map((entry) =>
+        entry.actor === "robotnik"
+          ? { ...entry, secondMark: { mark: "baton-mark", walkFrames: 48 } }
+          : entry,
+      ),
+    };
+    const result = compile(withoutTrait);
+    expect(result.ok ? [] : result.diagnostics.map(({ message }) => message)).toEqual([
+      "robotnik has a second mark in blocking but no Second Mark trait.",
+    ]);
+    const plain = compile(devTwoBlocking);
+    expect(plain.ok && plain.moves.get("robotnik")!.moves.has("toSecondMark")).toBe(false);
+    expect(plain.ok && plain.moves.get("police-officer")!.moves.has("toSecondMark")).toBe(true);
   });
 });

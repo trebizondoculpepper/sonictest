@@ -1,3 +1,4 @@
+import { secondMark } from "../traits/second-mark";
 import { stageLayer } from "../traits/stage-layer";
 import { tumble } from "../traits/tumble";
 import { animationClips } from "../traits/animation-clips";
@@ -33,6 +34,7 @@ export function objectTraitRegistry() {
     .register(hold)
     .register(ringBalance)
     .register(restPose)
+    .register(secondMark)
     .register(stageLayer)
     .register(particleBurst((asset) => sheetSources.get(asset)));
 }

@@ -73,6 +73,8 @@ export const badCop: ObjectDefinition = {
     },
     { trait: "gesture", settings: {} },
     { trait: "turn", settings: {} },
+    // He can step up from his spot to a second mark, such as his baton mark beside Mario.
+    { trait: "second-mark", settings: {} },
     { trait: "screenplay-names", settings: { names: ["Police Officer", "Officer"] } },
   ],
 };

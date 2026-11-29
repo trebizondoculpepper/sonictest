@@ -17,7 +17,7 @@ export interface RehearsalActor {
   readonly localArt?: boolean;
   /** Facing to hold on arrival onstage, when it should differ from the travel direction. */
   readonly arrivalFacing?: Facing;
-  /** A second named mark the actor can walk to from their spot, and back. */
+  /** A second named mark the actor can walk to from their spot, and back (needs Second Mark). */
   readonly secondMark?: SecondMark;
 }
 
@@ -49,7 +49,7 @@ export const devTwoBlocking: RehearsalBlocking = {
   exits: { left: "stage-left", right: "stage-right" },
   // The officer's baton mark matches Scene One's walk-up (#131): 10%, five points right of
   // Mario's 5% stop.
-  marks: { "baton-mark": 10 },
+  marks: { "mario-stop": 5, "baton-mark": 10 },
   actors: [
     { actor: "sonic", entrance: "stage-left", mark: "left-spot", cycle: "walk", walkFrames: 36 },
     {
@@ -78,11 +78,11 @@ export const devTwoBlocking: RehearsalBlocking = {
       cycle: "crawl",
       walkFrames: 72,
     },
-    // Mario shares Sonic's Left Spot, so only one of them can be on at a time.
+    // Mario stops at 5%, as in Scene One, facing right toward the officer's baton mark.
     {
       actor: "mario",
       entrance: "stage-left",
-      mark: "left-spot",
+      mark: "mario-stop",
       cycle: "walk",
       walkFrames: 48,
       arrivalFacing: "right",
