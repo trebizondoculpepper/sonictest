@@ -99,6 +99,9 @@ Officer.
 [SONIC turns.] {#all-turn}
 [POLICE OFFICER turns.] {#officer-turns-to-voice}
 [ROBOTNIK enters.] {#robotnik-enters}
+[CATERKILLER enters.] {#caterkiller-trails}
+
+Caterkiller trails Robotnik in and settles behind him.
 
 [ROBOTNIK gestures.] {#robotnik-smiles}
 [POLICE OFFICER gestures.] {#officer-relaxes}
@@ -129,15 +132,31 @@ You trapped a baby rabbit inside a robot of a larger rabbit.
 
 That's a very hurtful way of describing my work. I pay my taxes, I'm a doctor, i'm a pillar of this community.
 
+[ROCKY enters.] {#rocky-crosses}
+
+Rocky the seal waddles in from the left and reaches Robotnik on "Look!".
+
 **SONIC** {#sonic-burrows}
 
 Officer, he literally goes into other peoples burrows, uses advanced technology and kidnaps animals to turn them into robotniks. Look!
 
-[SQUIRREL is transformed into a robot.] {#squirrel-transformed}
+[ROBOTNIK gestures.] {#robotnik-reaches}
+[ROBOTNIK holds.] {#robotnik-picks-up-rocky}
+[ROBOTNIK walks.] {#robotnik-carries-rocky}
+[ROBOTNIK gestures.] {#robotnik-turns-away}
+[ROBOTNIK gestures.] {#robotnik-fidgets}
+[ROBOTNIK loads ROCKY into CATERKILLER.] {#robotnik-loads-rocky}
 
-**SQUIRREL** {#squirrel-help}
+Rocky the seal is being forcibly transformed into Caterkiller. They clock it. Turn back to the scene.
+
+**ROCKY** {#rocky-help}
 
 Help.
+
+[ROCKY escapes.] {#rocky-wriggles-free}
+[ROBOTNIK walks.] {#robotnik-returns}
+
+Rocky wriggles free and flops away. Robotnik strolls back to his spot.
 
 **SONIC** {#sonic-see}
 
@@ -193,13 +212,9 @@ Thirty-two rings. For distress caused.
 Sonic groans and hands over thirty-two rings.
 [ROBOTNIK pockets the rings.] {#robotnik-pockets}
 
-[ROBOTNIK turns to the MOUSE.] {#robotnik-turns-to-mouse}
-
 **ROBOTNIK** {#robotnik-come-here}
 
 Excellent. Come here little one-
-
-[MOUSE screams and runs.] {#mouse-flees}
 
 **SONIC** {#sonic-good-luck}
 
