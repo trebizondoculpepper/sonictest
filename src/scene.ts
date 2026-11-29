@@ -1,7 +1,8 @@
 import * as THREE from "three";
 import { createActor } from "./actor";
 import { createCamera, SHOT_DURATION, trackingShot } from "./camera";
-import { addScenery } from "./scenery";
+import { addSetScenery } from "./sets/build";
+import { greenHillDay } from "./sets/green-hill-day";
 
 export async function mountScene(
   viewport: HTMLElement,
@@ -12,7 +13,10 @@ export async function mountScene(
   orbitAngle: HTMLOutputElement,
 ) {
   const scene = new THREE.Scene();
-  const [actor, updateScenery] = await Promise.all([createActor(), addScenery(scene)]);
+  const [actor, updateScenery] = await Promise.all([
+    createActor(),
+    addSetScenery(scene, greenHillDay),
+  ]);
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.domElement.setAttribute(
@@ -23,7 +27,7 @@ export async function mountScene(
   viewport.replaceChildren(renderer.domElement);
 
   scene.add(actor.sprite);
-  const rig = createCamera();
+  const rig = createCamera(greenHillDay.referenceCamera);
   new ResizeObserver(() => {
     const { clientWidth: width, clientHeight: height } = viewport;
     if (height === 0 || width === 0) return;
