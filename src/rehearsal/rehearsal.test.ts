@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { commonObjectsUrl } from "../sprites/assets";
 import { marioSheetUrl } from "../sprites/mario-sheet";
 import { objectDefinitions } from "../objects";
 import { actorBehaviours, actorCapabilities } from "../objects/actors";
@@ -93,6 +94,7 @@ describe("Dev Two compile", () => {
     const skipped = compile({
       ...devTwoBlocking,
       actors: [{ actor: "nobody-local", ...entry, localArt: true }],
+      scatterEmitter: "nobody-local",
     });
     expect(skipped.ok).toBe(true);
     expect(skipped.ok && skipped.moves.has("nobody-local")).toBe(false);
@@ -119,6 +121,29 @@ describe("Dev Two compile", () => {
 });
 
 describe("Dev Two rehearsal", () => {
+  it("releases rings from wherever Sonic is, and clears them after four seconds", () => {
+    const rehearsal = session();
+    if (!commonObjectsUrl) {
+      expect(() => rehearsal.canStart("ring", "release")).toThrow();
+      return;
+    }
+    rehearsal.run("bringOn:sonic");
+    frames(rehearsal, 36);
+    rehearsal.run("release:ring");
+    const sonic = rehearsal.state().actors.get("sonic")!.position;
+    const first = rehearsal.state().effects;
+    expect(first).toHaveLength(32);
+    for (const ring of first) expect(ring.position).toEqual(sonic);
+    expect(rehearsal.canStart("ring", "release")).toBe(false);
+    // Sonic's own moves aren't blocked by a burst.
+    expect(rehearsal.canStart("sonic", "sendOffLeft")).toBe(true);
+    frames(rehearsal, 95);
+    expect(rehearsal.state().effects).toHaveLength(32);
+    frames(rehearsal, 1);
+    expect(rehearsal.state().effects).toEqual([]);
+    expect(rehearsal.canStart("ring", "release")).toBe(true);
+  });
+
   it("walks Mario in from Stage Left to the Left Spot and off again, when his sheet is here", () => {
     const rehearsal = session();
     if (!marioSheetUrl) {

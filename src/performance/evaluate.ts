@@ -10,12 +10,14 @@ import type {
   GestureCue,
   MoveCue,
   PlaceholderCue,
+  ScatterCue,
 } from "../screenplay/cues";
 import { positionAt } from "../screenplay/evaluate";
 import type { EscapeAnimator } from "../traits/escape-animation";
 import type { EscapeTrajectory } from "../traits/escape-movement";
 
 import type { GesturePlayer } from "../traits/gesture";
+import type { Scatterer } from "../traits/scatter";
 
 /** An actor at frame 0: where they stand and what they are doing, or offstage. */
 export interface OpeningPose {
@@ -42,10 +44,21 @@ export interface Caption {
   readonly placement: CaptionPlacement;
 }
 
+/** One copy of a prop shown by an effect (such as a scattered ring), drawn like an actor. */
+export interface EffectSprite {
+  /** The prop's object ID, whose clips draw it. */
+  readonly object: string;
+  readonly position: MarkPosition;
+  readonly cycle: string;
+  readonly tick: number;
+}
+
 export interface SceneState {
   readonly frame: Frame;
   /** Actors on stage; offstage actors are absent. */
   readonly actors: ReadonlyMap<string, ActorPose>;
+  /** Prop copies released by effects, such as scattered rings. */
+  readonly effects: readonly EffectSprite[];
   readonly captions: readonly Caption[];
 }
 
@@ -64,6 +77,8 @@ const ticksAt = (state: PoseState, frame: Frame) =>
 /** What an actor's traits contribute to evaluation, looked up by capability by the caller. */
 export interface ActorBehaviours {
   readonly gesture?: GesturePlayer;
+  /** For a prop that can be released as a burst of copies. */
+  readonly scatter?: Scatterer;
   readonly escape?: EscapeTrajectory;
   readonly escapePose?: EscapeAnimator;
 }
@@ -241,6 +256,19 @@ const timingRules: ReadonlyMap<Cue["type"], TimingRule> = new Map<Cue["type"], T
       },
     },
   ],
+  // A scatter runs until its prop's last copy is hidden.
+  [
+    "scatter",
+    {
+      span: (cue, behaviours) => {
+        const release = cue as ScatterCue;
+        return [
+          release.start,
+          behaviours.get(release.actor)?.scatter?.end(release) ?? release.start,
+        ];
+      },
+    },
+  ],
   // Placeholders keep their authored frames, so the scene runs through them, and caption what
   // is missing or standing in for the length of the beat.
   [
@@ -278,7 +306,15 @@ export function evaluateScene(
     const [start, end] = rule?.span(cue, behaviours) ?? [0, 0];
     return rule?.caption && start <= frame && frame < end ? [rule.caption(cue)] : [];
   });
-  return { frame, actors, captions };
+  // Effects draw copies of a prop; a prop without the behaviour shows none.
+  const effects = cues.flatMap((cue): EffectSprite[] =>
+    cue.type === "scatter" && cue.start <= frame
+      ? (behaviours.get(cue.actor)?.scatter?.sample(cue, frame) ?? []).map(
+          ({ position, cycle, tick }) => ({ object: cue.actor, position, cycle, tick }),
+        )
+      : [],
+  );
+  return { frame, actors, captions, effects };
 }
 
 /** The last frame any cue uses, so a shot knows its length. */

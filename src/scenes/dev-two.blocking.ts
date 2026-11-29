@@ -29,6 +29,11 @@ export interface RehearsalBlocking {
    * and Escape Animation gets Escape Left and Escape Right.
    */
   readonly escapeRelease: MarkName;
+  /**
+   * Who releases scattered props (such as rings): any prop whose traits declare Scatter gets a
+   * Release control that bursts from this actor's current position, or their spot if offstage.
+   */
+  readonly scatterEmitter: string;
 }
 
 /** Dev Two: entrances and exits for the cast. A fourth actor is one more entry. */
@@ -66,4 +71,5 @@ export const devTwoBlocking: RehearsalBlocking = {
     },
   ],
   escapeRelease: "centre",
+  scatterEmitter: "sonic",
 };

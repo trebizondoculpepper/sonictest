@@ -94,4 +94,25 @@ export interface PlaceholderCue {
   readonly description: string;
 }
 
-export type Cue = DialogueCue | FreezeCue | GestureCue | MoveCue | EscapeCue | PlaceholderCue;
+/**
+ * Release a burst of a prop (such as rings) at a point; the prop's Scatter trait spreads, bounces
+ * and despawns the copies. `actor` is the scattered prop; `emitter` is who releases it.
+ */
+export interface ScatterCue {
+  readonly type: "scatter";
+  readonly source: CueSource;
+  readonly beat: string;
+  readonly actor: string;
+  readonly emitter: string;
+  readonly start: Frame;
+  readonly release: MarkPosition;
+}
+
+export type Cue =
+  | DialogueCue
+  | FreezeCue
+  | GestureCue
+  | MoveCue
+  | EscapeCue
+  | PlaceholderCue
+  | ScatterCue;
