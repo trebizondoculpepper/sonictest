@@ -90,7 +90,13 @@ export class RehearsalStage {
     const here =
       template.actor === undefined
         ? undefined
-        : positionAt(this.#cues, template.actor, start, undefined);
+        : positionAt(
+            this.#cues,
+            template.actor,
+            start,
+            undefined,
+            this.behaviours.get(template.actor),
+          );
     const cue = { ...replay.retime(template, start, here), beat: `${template.beat}@${start}` };
     this.#cues.push(cue);
     this.#notify();

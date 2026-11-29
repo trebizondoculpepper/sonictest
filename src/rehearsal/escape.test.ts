@@ -166,4 +166,54 @@ describe("Dev Two escapes", () => {
     expect(owned.behaviours.get("rabbit")?.escape).toBeDefined();
     expect(() => owned.dispose()).not.toThrow();
   });
+
+  it("starts a later exit from where the escape has got to, in playback and compilation", async () => {
+    const { compileScene } = await import("../screenplay/compile");
+    const { parseScreenplay } = await import("../screenplay/parse");
+    const { Cast, defaultSteps } = await import("../screenplay/steps");
+    const { positionAt } = await import("../screenplay/evaluate");
+    const cast = new Cast(castFromDefinitions(definitions));
+    const result = compileScene({
+      screenplay: parseScreenplay(
+        "[RABBIT escapes.] {#run}\n[RABBIT exits.] {#out}",
+        "t.md",
+        defaultSteps(),
+        cast,
+      ),
+      blocking: {
+        screenplay: "t.md",
+        set: "green-hill-day",
+        camera: "wide",
+        fps: 24,
+        opening: { rabbit: { mark: "inspection", cycle: "freed", facing: "right" } },
+        beats: {
+          run: { release: "inspection", exit: "stage-right", start: 0 },
+          out: { to: "stage-left", start: 32, arrive: 80, cycle: "hop" },
+        },
+      },
+      blockingFile: "t.blocking.ts",
+      set: greenHillDay,
+      actors: actorCapabilities(definitions),
+      behaviours,
+    });
+    if (!result.ok) throw new Error(result.diagnostics.map(({ message }) => message).join("; "));
+    const rabbitBehaviour = behaviours.get("rabbit")!;
+    const escapeAt32 = positionAt(
+      result.cues.slice(0, 1),
+      "rabbit",
+      32,
+      inspection,
+      rabbitBehaviour,
+    )!;
+    const exit = result.cues.find(({ type }) => type === "exit");
+    expect(exit && "from" in exit && exit.from?.x).toBeCloseTo(escapeAt32.x, 6);
+    expect(escapeAt32.x).toBeGreaterThan(inspection.x);
+    // And no jump in playback across the hand-over.
+    const openings = new Map([
+      ["rabbit", { position: inspection, cycle: "freed", facing: "right" as const }],
+    ]);
+    const before = evaluateScene(result.cues, openings, 31, behaviours).actors.get("rabbit")!;
+    const after = evaluateScene(result.cues, openings, 32, behaviours).actors.get("rabbit")!;
+    expect(Math.abs(after.position.x - before.position.x)).toBeLessThan(0.5);
+  });
 });

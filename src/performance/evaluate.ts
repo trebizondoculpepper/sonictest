@@ -173,7 +173,7 @@ export function actorPoseAt(
     rule.settle?.(cue, state, until, opening.cycle);
   });
   if (decided !== undefined) return decided ?? undefined;
-  const position = positionAt(cues, actor, frame, opening.position);
+  const position = positionAt(cues, actor, frame, opening.position, behaviours);
   if (!position) return undefined;
   return { position, facing: state.facing, cycle: state.cycle, tick: ticksAt(state, frame) };
 }
