@@ -39,6 +39,14 @@ export interface ClipPlayer {
 
 export const CLIP_PLAYER = "clip-player";
 
+/**
+ * Of an object's clip players (one per attachment, each with its own sheet), the one that has
+ * the named clip, so an object can draw clips from more than one sheet.
+ */
+export function playerFor(players: readonly ClipPlayer[], name: string): ClipPlayer | undefined {
+  return players.find((player) => player.clip(name));
+}
+
 function isPlayable(clip: ClipSettings): clip is Clip {
   return (
     clip.frames !== undefined &&

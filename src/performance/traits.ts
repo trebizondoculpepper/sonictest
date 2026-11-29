@@ -10,7 +10,7 @@ import { objectTraitRegistry } from "../objects/traits";
 import { addSetScenery } from "../sets/build";
 import type { SetDefinition } from "../sets/types";
 import { FrameTextures } from "../sprites/textures";
-import { CLIP_PLAYER, type ClipPlayer } from "../traits/animation-clips";
+import { CLIP_PLAYER, playerFor, type ClipPlayer } from "../traits/animation-clips";
 import { ObjectInstance, type TraitDefinition, type TraitRegistry } from "../traits/host";
 import type { OpeningPose, SceneState } from "./evaluate";
 import type { PerformanceSession } from "./session";
@@ -155,7 +155,12 @@ export const shotStage: TraitDefinition<{ viewport: string; unitsPerPixel: numbe
           scene.add(sprite);
           return [
             id,
-            { instance, player: instance?.capability<ClipPlayer>(CLIP_PLAYER), sprite, material },
+            {
+              instance,
+              players: instance?.capabilities<ClipPlayer>(CLIP_PLAYER) ?? [],
+              sprite,
+              material,
+            },
           ];
         }),
       );
@@ -192,8 +197,9 @@ export const shotStage: TraitDefinition<{ viewport: string; unitsPerPixel: numbe
         const pose = mounted!.controller(state.frame);
         camera.position(pose.truck, pose.dolly, pose.orbit);
         scenery?.update(state.frame / 24);
-        for (const [id, { player, sprite, material }] of actors) {
+        for (const [id, { players, sprite, material }] of actors) {
           const pose = state.actors.get(id);
+          const player = pose && playerFor(players, pose.cycle);
           const clip = pose && player?.clip(pose.cycle);
           sprite.visible = false;
           if (!pose || !clip || !player?.sheet) continue;
@@ -222,7 +228,7 @@ export const shotStage: TraitDefinition<{ viewport: string; unitsPerPixel: numbe
         state.effects.forEach((effect, index) => {
           const sprite = (effectSprites[index] ??= newEffectSprite());
           sprite.visible = false;
-          const player = actors.get(effect.object)?.player;
+          const player = playerFor(actors.get(effect.object)?.players ?? [], effect.cycle);
           const clip = player?.clip(effect.cycle);
           if (!clip || !player?.sheet) return;
           const sample = sampleClip(clip, effect.tick, TICKS_PER_SECOND);

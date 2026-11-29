@@ -45,7 +45,7 @@ describe("Dev Four", () => {
     const sonicAt = (frame: number) => scene(frame).actors.get("sonic");
     const curl = beats["sonic-bursts"].start;
     const { arrive } = beats["sonic-dashes-in"];
-    const impact = beats["motobug-disappears"]?.start ?? 84;
+    const impact = beats["motobug-destroyed"].start;
     expect(sonicAt(curl - 1)?.cycle).toBe("dash");
     expect(sonicAt(curl)?.cycle).toBe("spin");
     // Spinning on the impact frame, right where Motobug is.
@@ -56,12 +56,8 @@ describe("Dev Four", () => {
       "badnik-impact",
     );
     expect(atImpact.position.x).toBeCloseTo(mark.x);
-    // The missing destruction effect is captioned at the impact.
-    expect(
-      scene(impact).captions.some(({ text }) =>
-        /destruction effect pending|artwork unavailable/i.test(text),
-      ),
-    ).toBe(true);
+    // Motobug is destroyed on the same frame.
+    expect(scene(impact).actors.get("motobug")?.cycle ?? "destruction").toBe("destruction");
     // Still rolling until he reaches Left Spot, then upright in his idle facing the rabbit.
     expect(sonicAt(arrive - 1)?.cycle).toBe("spin");
     expect(sonicAt(arrive)).toMatchObject({ cycle: "idle", facing: "right" });
@@ -114,15 +110,27 @@ describe("Dev Four", () => {
       const actorsAt = (frame: number) =>
         evaluateScene(cues, openings, frame, ownedActors.behaviours).actors;
       const trundle = cues.find(({ beat }) => beat === "badnik-trundles")!;
+      const release = cues.find(({ beat }) => beat === "rabbit-tumbles")!;
       if (trundle.type === "entrance") {
         expect(actorsAt(60).get("motobug")).toMatchObject({ cycle: "trundle", facing: "right" });
         const impact = actorsAt(84);
         expect(impact.get("sonic")?.position.x).toBeCloseTo(impact.get("motobug")!.position.x);
-        expect(actorsAt(85).has("motobug")).toBe(false);
+        // At the impact Motobug is replaced by its destruction, which ends with nothing shown,
+        // and it has left the stage before Pocky pops free.
+        expect(impact.get("motobug")?.cycle).toBe("destruction");
+        const { start, hold } = beats["motobug-destroyed"];
+        // Destroyed on every frame until it leaves; never intact in between.
+        for (let frame = start; frame < start + hold; frame++) {
+          expect(actorsAt(frame).get("motobug")?.cycle).toBe("destruction");
+        }
+        expect(actorsAt(start + hold).has("motobug")).toBe(false);
+        expect(actorsAt(beats["motobug-disappears"].arrive).has("motobug")).toBe(false);
+        expect(beats["motobug-disappears"].arrive).toBeLessThanOrEqual(
+          beats["rabbit-tumbles"].start,
+        );
       } else {
         expect(trundle).toMatchObject({ type: "placeholder", kind: "pending" });
       }
-      const release = cues.find(({ beat }) => beat === "rabbit-tumbles")!;
       if (release.type === "escape") {
         const takeoff = actorsAt(release.start).get("rabbit")!;
         const lifted = actorsAt(release.start + 8).get("rabbit")!;

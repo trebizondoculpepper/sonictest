@@ -1,4 +1,4 @@
-import { CLIP_PLAYER, type ClipPlayer } from "../traits/animation-clips";
+import { CLIP_PLAYER, playerFor, type ClipPlayer } from "../traits/animation-clips";
 import {
   ObjectInstance,
   type ObjectDefinition,
@@ -15,6 +15,7 @@ import { Playhead } from "./playhead";
 export class PreviewSession {
   #instance: ObjectInstance | undefined;
   #player: ClipPlayer | undefined;
+  #players: readonly ClipPlayer[] = [];
   #playhead: Playhead | undefined;
   #objectIndex = -1;
   #action: string | undefined;
@@ -71,7 +72,8 @@ export class PreviewSession {
     this.#instance?.dispose();
     this.#objectIndex = index;
     this.#instance = new ObjectInstance(this.objects[index], this.registry);
-    this.#player = this.#instance.capability<ClipPlayer>(CLIP_PLAYER);
+    this.#players = this.#instance.capabilities<ClipPlayer>(CLIP_PLAYER);
+    this.#player = this.#players[0];
     this.#playhead = undefined;
     this.#action = undefined;
     const [first] = this.actions();
@@ -84,6 +86,8 @@ export class PreviewSession {
     if (!this.#instance) return;
     this.#instance.invoke(name);
     this.#action = name;
+    // The action's clip may come from any of the object's sheets.
+    this.#player = playerFor(this.#players, name) ?? this.#players[0];
     const clip = this.#player?.active();
     if (!clip) this.#playhead = undefined;
     else if (this.#playhead) this.#playhead.load(clip);

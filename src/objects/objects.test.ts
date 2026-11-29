@@ -422,6 +422,33 @@ describe("Goal signpost", async () => {
   });
 });
 
+describe("Motobug destruction", async () => {
+  const { motobug } = await import("./badniks");
+  const { destructionClip } = await import("./destruction");
+
+  it("offers Destruction in Dev One beside Motobug's own clips, playing from the other sheet", () => {
+    const preview = session();
+    preview.selectObject(devOneCatalogue.indexOf(motobug));
+    expect(preview.actions().map(({ name }) => name)).toEqual(["trundle", "hold", "destruction"]);
+    preview.selectAction("destruction");
+    expect(preview.sheet?.asset).toBe("common-objects");
+    expect(preview.playhead!.sample().index).toBe(0);
+    preview.selectAction("trundle");
+    expect(preview.sheet?.asset).toBe("badniks");
+  });
+
+  it("plays once, keeps the blast centred on the robot, and ends hidden", () => {
+    expect(destructionClip.loop).toBe(false);
+    const centres = destructionClip.frames
+      .slice(0, -1)
+      .map(({ rect, ground }) => ground! - (rect.y + rect.height / 2));
+    expect(new Set(centres)).toEqual(new Set([16]));
+    const ticks = destructionClip.frames.reduce((sum, { ticks }) => sum + ticks, 0);
+    const end = sampleClip(destructionClip, ticks * 4, TICKS_PER_SECOND);
+    expect(end.frame.rect).toMatchObject({ width: 1, height: 1 });
+  });
+});
+
 describe("Dev One audition catalogue", async () => {
   const { auditionCatalogue, devOneCatalogue } = await import(".");
   const { sonic } = await import("./sonic");

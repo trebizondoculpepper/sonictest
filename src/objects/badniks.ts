@@ -1,6 +1,7 @@
 import type { Clip, ClipFrame } from "../animation/clip";
 import type { SheetSettings } from "../traits/animation-clips";
 import type { ObjectDefinition } from "../traits/host";
+import { destructionSettings } from "./destruction";
 
 // Badniks from the original Mega Drive sheet (see src/sprites/badniks-sheet.ts). Each frame sits
 // in a dark-green cell, keyed out. Cells don't overlap, so frames aren't isolated. Each frame
@@ -105,6 +106,9 @@ export const motobug: ObjectDefinition = {
   label: "Motobug (local)",
   traits: [
     { trait: "animation-clips", settings: { sheet: badniksSheet, clips: motobugClips } },
+    // Destruction: a one-shot flash and smoke from the common objects sheet, cued as a gesture.
+    { trait: "animation-clips", settings: destructionSettings },
+    { trait: "gesture", settings: {} },
     { trait: "screenplay-names", settings: { names: ["Motobug", "Badnik"] } },
   ],
 };
