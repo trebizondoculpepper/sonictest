@@ -53,4 +53,35 @@ export interface MoveCue {
   readonly arrivalFacing?: Facing;
 }
 
-export type Cue = DialogueCue | FreezeCue | MoveCue;
+/** Release an animal at a mark; its Escape Movement trait carries it out to the exit mark. */
+export interface EscapeCue {
+  readonly type: "escape";
+  readonly source: CueSource;
+  readonly beat: string;
+  readonly actor: string;
+  readonly start: Frame;
+  readonly release: MarkPosition;
+  readonly exit: MarkPosition;
+  readonly releaseMark: string;
+  readonly exitMark: string;
+}
+
+/** Why a rehearsal shows a placeholder instead of (or alongside) a played cue. */
+export type PlaceholderKind = "pending" | "missing-animation" | "stand-in";
+
+/**
+ * A timed gap or stand-in in a rehearsal: it keeps the authored frames so everything around it
+ * plays on schedule, and says what is missing. Stand-ins mark a cue that still plays.
+ */
+export interface PlaceholderCue {
+  readonly type: "placeholder";
+  readonly kind: PlaceholderKind;
+  readonly source: CueSource;
+  readonly beat: string;
+  readonly actor?: string;
+  readonly start: Frame;
+  readonly end: Frame;
+  readonly description: string;
+}
+
+export type Cue = DialogueCue | FreezeCue | MoveCue | EscapeCue | PlaceholderCue;
