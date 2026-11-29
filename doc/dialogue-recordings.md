@@ -18,7 +18,7 @@ export const sceneOneRecordings: RecordingManifest = {
 
 - **Keys are dialogue beat IDs** from the screenplay (`{#officer-calls}`). Visible and offscreen
   speakers bind the same way.
-- **`asset`** is a path under the git-ignored `local-assets/` folder, or `test-takes/…` for the synthetic test takes committed in `src/recordings/test-takes/` (regenerate them with `node scripts/make-test-takes.mjs`). Human recordings stay out of
+- **`asset`** is `recordings/<file>` for a human take, a private demo asset staged from `local-assets/recordings/` (see [private-assets.md](private-assets.md)), or `test-takes/…` for the synthetic test takes committed in `src/recordings/test-takes/` (regenerate them with `node scripts/make-test-takes.mjs`). Human recordings stay out of
   the repository until their publication is approved; only the references are committed.
 - **`in` and `out`** are seconds into the recording file. They pick the part of the file to use and
   never change the scene's timing.

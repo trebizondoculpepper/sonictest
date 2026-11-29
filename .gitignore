@@ -25,3 +25,6 @@ dist-ssr
 
 # Licensed or uncleared assets supplied locally; never commit them.
 /local-assets
+# Private demo assets staged from local-assets/ (#99); never commit or publish them.
+/src/assets/private
+/dist-private

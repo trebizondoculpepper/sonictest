@@ -21,12 +21,25 @@ async function imagePixels(url: string): Promise<Pixels> {
 
 const image = (url: string) => () => imagePixels(url);
 
-/** Sprite sheets by the asset key that object settings use. */
-export const sheetSources: ReadonlyMap<string, () => Promise<Pixels>> = new Map([
+/** Sheets committed with the game, available in every build. */
+export const publicSheets: ReadonlyMap<string, () => Promise<Pixels>> = new Map([
   ["modgen-sonic", image(modgenSonic)],
   ["robotnik-classic", image(robotnikSheet)],
-  ...(hasBadCopPack ? [["bad-cop", badCopStrip] as const] : []),
-  ...(badniksSheetUrl ? [["badniks", image(badniksSheetUrl)] as const] : []),
-  ...(animalsSheetUrl ? [["animals", image(animalsSheetUrl)] as const] : []),
-  ...(marioSheetUrl ? [["mario", image(marioSheetUrl)] as const] : []),
+]);
+
+/**
+ * Sheets from the private demo assets (#99), keyed by the same asset IDs as
+ * src/assets/private-assets.json; each is present only when staged in this build.
+ */
+export const privateSheets: ReadonlyMap<string, (() => Promise<Pixels>) | undefined> = new Map([
+  ["bad-cop", hasBadCopPack ? badCopStrip : undefined],
+  ["badniks", badniksSheetUrl ? image(badniksSheetUrl) : undefined],
+  ["animals", animalsSheetUrl ? image(animalsSheetUrl) : undefined],
+  ["mario", marioSheetUrl ? image(marioSheetUrl) : undefined],
+]);
+
+/** Sprite sheets by the asset key that object settings use, for the sheets this build has. */
+export const sheetSources: ReadonlyMap<string, () => Promise<Pixels>> = new Map([
+  ...publicSheets,
+  ...[...privateSheets].flatMap(([id, load]) => (load ? [[id, load] as const] : [])),
 ]);
