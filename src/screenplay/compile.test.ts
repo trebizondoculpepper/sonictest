@@ -173,4 +173,20 @@ describe("blocking compiler", () => {
       text: entrance,
     });
   });
+
+  it("resolves exits in timeline order even when the screenplay order differs", () => {
+    const result = compile(
+      `${entrance}\n[POLICE OFFICER exits.] {#out}\n[POLICE OFFICER freezes.] {#hold}`,
+      scene({
+        in: walkIn,
+        out: { to: "stage-right", start: 72, arrive: 120, cycle: "walk" },
+        hold: { at: 24 },
+      }),
+    );
+    expect(errors(result)).toEqual([]);
+    const exit = result.ok ? result.cues.find(({ type }) => type === "exit") : undefined;
+    const left = resolveMark(greenHillDay, "stage-left").x;
+    const middle = resolveMark(greenHillDay, "inspection").x;
+    expect(exit?.type === "exit" && exit.from?.x).toBeCloseTo((left + middle) / 2, 6);
+  });
 });

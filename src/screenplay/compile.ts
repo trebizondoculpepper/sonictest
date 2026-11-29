@@ -1,7 +1,7 @@
 import type { SceneBlocking } from "../blocking/types";
 import { resolveMark, type MarkPosition } from "../sets/marks";
 import type { SetDefinition } from "../sets/types";
-import type { Cue, CueSource } from "./cues";
+import type { Cue, CueSource, MoveCue } from "./cues";
 import { positionAt } from "./evaluate";
 import type { FieldType, ParsedBeat, ParsedScreenplay } from "./types";
 
@@ -185,7 +185,15 @@ export function compileScene(input: CompileInput): CompileResult {
     else diagnostics.push({ ...at, message: `No cue builder for step "${beat.step.name}".` });
   }
 
-  return diagnostics.length > 0 ? { ok: false, diagnostics } : { ok: true, cues };
+  const resolved = resolveExitOrigins(
+    cues,
+    positions,
+    set,
+    diagnostics,
+    screenplay.file,
+    blockingFile,
+  );
+  return diagnostics.length > 0 ? { ok: false, diagnostics } : { ok: true, cues: resolved };
 }
 
 type Positions = Map<string, { mark: string; position: MarkPosition } | undefined>;
@@ -235,30 +243,60 @@ const cueBuilders: Record<string, CueBuilder> = {
     cycle: entry.cycle as string,
     ...(entry.arrivalFacing ? { arrivalFacing: entry.arrivalFacing as "left" | "right" } : {}),
   }),
-  exit: ({ beat, entry, set, positions, cues, source }) => {
-    // Start where the actor actually is at the exit's start, including any freeze.
-    const start = entry.start as number;
-    const from = positionAt(cues, beat.actor, start, positions.get(beat.actor)?.position);
-    if (!from) return `Beat "${beat.id}": ${beat.actor} cannot exit while offstage.`;
-    const atMark = Object.keys(set.marks).find((mark) => {
+  // An exit's origin depends on every earlier cue by time, so it is resolved after all cues
+  // are built (see resolveExitOrigins).
+  exit: ({ beat, entry, set, source }) => ({
+    type: "exit",
+    source,
+    beat: beat.id,
+    actor: beat.actor,
+    start: entry.start as number,
+    arrive: entry.arrive as number,
+    fromMark: undefined,
+    toMark: entry.to as string,
+    from: undefined,
+    to: resolveMark(set, entry.to as string),
+    cycle: entry.cycle as string,
+  }),
+};
+
+/**
+ * Give each exit the position the actor is actually at when it starts, in timeline order, so
+ * retiming beats (even against screenplay order) never makes an actor jump.
+ */
+function resolveExitOrigins(
+  cues: readonly Cue[],
+  positions: Positions,
+  set: SetDefinition,
+  diagnostics: CompileDiagnostic[],
+  file: string,
+  blockingFile: string,
+): Cue[] {
+  const result = [...cues];
+  const exits = result
+    .map((cue, index) => ({ cue, index }))
+    .filter((item): item is { cue: MoveCue; index: number } => item.cue.type === "exit")
+    .sort((a, b) => a.cue.start - b.cue.start);
+  for (const { cue, index } of exits) {
+    const others = result.filter((_, i) => i !== index);
+    const from = positionAt(others, cue.actor, cue.start, positions.get(cue.actor)?.position);
+    if (!from) {
+      diagnostics.push({
+        file,
+        line: cue.source.line,
+        blocking: `${blockingFile}#${cue.beat}`,
+        message: `Beat "${cue.beat}": ${cue.actor} cannot exit while offstage.`,
+      });
+      continue;
+    }
+    const fromMark = Object.keys(set.marks).find((mark) => {
       const position = resolveMark(set, mark);
       return position.x === from.x && position.y === from.y && position.z === from.z;
     });
-    return {
-      type: "exit",
-      source,
-      beat: beat.id,
-      actor: beat.actor,
-      start,
-      arrive: entry.arrive as number,
-      fromMark: atMark,
-      toMark: entry.to as string,
-      from,
-      to: resolveMark(set, entry.to as string),
-      cycle: entry.cycle as string,
-    };
-  },
-};
+    result[index] = { ...cue, from, fromMark };
+  }
+  return result;
+}
 
 /** One line per diagnostic, for the console and rehearsal UI. */
 export function formatDiagnostic({ file, line, message, blocking }: CompileDiagnostic) {
