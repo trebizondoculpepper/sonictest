@@ -12,6 +12,13 @@ export interface RehearsalActor {
   readonly arrivalFacing?: Facing;
 }
 
+/** An animal Dev Two can release and send off left or right with its Escape Movement. */
+export interface RehearsalEscape {
+  readonly actor: string;
+  /** The visible mark it is released from. */
+  readonly release: MarkName;
+}
+
 export interface RehearsalBlocking {
   readonly set: string;
   readonly camera: string;
@@ -19,6 +26,8 @@ export interface RehearsalBlocking {
   readonly onstage: MarkName;
   readonly exits: { readonly left: MarkName; readonly right: MarkName };
   readonly actors: readonly RehearsalActor[];
+  /** Animals to rehearse escapes for; listed only when the actor is available. */
+  readonly escapes?: readonly RehearsalEscape[];
 }
 
 /** Dev Two: entrances and exits for the cast. A fourth actor is one more entry. */
@@ -32,4 +41,5 @@ export const devTwoBlocking: RehearsalBlocking = {
     { actor: "robotnik", entrance: "stage-right", cycle: "walk", walkFrames: 72 },
     { actor: "police-officer", entrance: "stage-left", cycle: "walk", walkFrames: 54 },
   ],
+  escapes: [{ actor: "rabbit", release: "inspection" }],
 };

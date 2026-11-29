@@ -1,0 +1,132 @@
+import { describe, expect, it } from "vitest";
+import { publicObjectDefinitions } from "../objects";
+import { actorBehaviours, actorCapabilities } from "../objects/actors";
+import { rabbit } from "../objects/animals";
+import { castFromDefinitions } from "../objects/cast";
+import { evaluateScene } from "../performance/evaluate";
+import { devTwoBlocking } from "../scenes/dev-two.blocking";
+import type { EscapeCue } from "../screenplay/cues";
+import { greenHillDay } from "../sets/green-hill-day";
+import { resolveMark } from "../sets/marks";
+import { ObjectInstance, TraitRegistry } from "../traits/host";
+import { compileRehearsal } from "./compile";
+import { devTwoRoom } from "./room";
+import { CommandBoard, RehearsalStage } from "./session";
+import { registerRehearsalTraits, type RehearsalContext } from "./traits";
+
+// The rabbit's definition doesn't depend on the local sheet, so these run everywhere.
+const definitions = [...publicObjectDefinitions, rabbit];
+const behaviours = actorBehaviours(definitions);
+const compile = () =>
+  compileRehearsal(
+    devTwoBlocking,
+    greenHillDay,
+    castFromDefinitions(definitions),
+    actorCapabilities(definitions),
+    behaviours,
+  );
+
+function rehearsal() {
+  const result = compile();
+  if (!result.ok) throw new Error(result.diagnostics.map(({ message }) => message).join("\n"));
+  const stage = new RehearsalStage(result.moves, "wide", behaviours);
+  const board = new CommandBoard();
+  new ObjectInstance(
+    { ...devTwoRoom, traits: devTwoRoom.traits.filter(({ trait }) => trait === "stage-occupancy") },
+    registerRehearsalTraits(new TraitRegistry<RehearsalContext>()),
+    { root: undefined as never, session: stage, board, set: greenHillDay },
+  );
+  const step = (count: number) => {
+    for (let i = 0; i < count; i++) stage.advance(1 / 24);
+  };
+  return { stage, board, step, moves: result.moves };
+}
+
+const inspection = resolveMark(greenHillDay, "inspection");
+
+describe("Dev Two escapes", () => {
+  it("compiles Escape Left and Escape Right for the rabbit", () => {
+    const result = compile();
+    expect(result.ok && [...result.moves.get("rabbit")!.moves.keys()]).toEqual([
+      "escapeLeft",
+      "escapeRight",
+    ]);
+  });
+
+  it("releases from the configured mark, pops in the rising pose and lands before hopping", () => {
+    const { stage, board, step } = rehearsal();
+    expect(board.get("escapeRight:rabbit")!.enabled()).toBe(true);
+    board.get("escapeRight:rabbit")!.run();
+    step(4);
+    const rising = stage.state().actors.get("rabbit")!;
+    expect(rising.position.x).toBe(inspection.x);
+    expect(rising.position.y).toBeGreaterThan(inspection.y);
+    expect([rising.cycle, rising.tick, rising.facing]).toEqual(["hop", 0, "right"]);
+    step(8);
+    expect(stage.state().actors.get("rabbit")!.cycle).toBe("hop");
+  });
+
+  it("holds the stage for one actor at a time, then leaves the rabbit offstage", () => {
+    const { stage, board, step } = rehearsal();
+    board.get("escapeLeft:rabbit")!.run();
+    expect(board.get("bringOn:sonic")!.enabled()).toBe(false);
+    expect(board.get("escapeRight:rabbit")!.enabled()).toBe(false);
+    step(200);
+    expect(stage.state().actors.has("rabbit")).toBe(false);
+    expect(board.get("bringOn:sonic")!.enabled()).toBe(true);
+    expect(board.get("escapeRight:rabbit")!.enabled()).toBe(true);
+  });
+
+  it("starts a repeated escape at the same release mark", () => {
+    const { stage, board, step } = rehearsal();
+    board.get("escapeLeft:rabbit")!.run();
+    step(200);
+    board.get("escapeRight:rabbit")!.run();
+    step(1);
+    expect(stage.state().actors.get("rabbit")!.position.x).toBe(inspection.x);
+  });
+
+  it("gives the same pose when scrubbed as when played", () => {
+    const { moves } = rehearsal();
+    const cue = { ...(moves.get("rabbit")!.moves.get("escapeRight") as EscapeCue), start: 10 };
+    const openings = new Map([
+      ["rabbit", { position: undefined, cycle: "idle", facing: "right" as const }],
+    ]);
+    const direct = evaluateScene([cue], openings, 40, behaviours);
+    let played;
+    for (let frame = 0; frame <= 40; frame++)
+      played = evaluateScene([cue], openings, frame, behaviours);
+    expect(played).toEqual(direct);
+  });
+
+  it("rejects an Escape Animation that names clips the animal lacks", () => {
+    const broken = {
+      ...rabbit,
+      traits: rabbit.traits.map((trait) =>
+        trait.trait === "escape-animation"
+          ? {
+              ...trait,
+              settings: {
+                poses: {
+                  waiting: { clip: "freed", tick: 0 },
+                  rising: { clip: "leap", tick: 0 },
+                  falling: { clip: "hop", tick: 8 },
+                },
+              },
+            }
+          : trait,
+      ),
+    };
+    const defs = [...publicObjectDefinitions, broken];
+    const result = compileRehearsal(
+      devTwoBlocking,
+      greenHillDay,
+      castFromDefinitions(defs),
+      actorCapabilities(defs),
+      actorBehaviours(defs),
+    );
+    expect(result.ok ? [] : result.diagnostics.map(({ message }) => message)).toEqual([
+      "rabbit's Escape Animation names clips it does not have: leap.",
+    ]);
+  });
+});

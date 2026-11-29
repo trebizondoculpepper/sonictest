@@ -3,6 +3,8 @@ import { formatDiagnostic } from "../screenplay/compile";
 import { ObjectInstance, TraitRegistry, type ObjectDefinition } from "../traits/host";
 import { inspectionBlocking } from "../scenes/inspection.blocking";
 import { compileInspection } from "./inspection";
+import { objectDefinitions } from "../objects";
+import { actorBehaviours } from "../objects/actors";
 import { PerformanceSession } from "./session";
 import { registerPerformanceTraits, type PerformanceContext } from "./traits";
 
@@ -52,7 +54,12 @@ export function mountPerformance(root: HTMLElement) {
     panel.textContent = lines.join("\n");
     return () => {};
   }
-  const session = new PerformanceSession(result.cues, openings, inspectionBlocking.camera);
+  const session = new PerformanceSession(
+    result.cues,
+    openings,
+    inspectionBlocking.camera,
+    actorBehaviours(objectDefinitions),
+  );
   const traits = registerPerformanceTraits(new TraitRegistry<PerformanceContext>());
   const room = new ObjectInstance(performanceRoom, traits, { root, session, set: greenHillDay });
   session.seek(0);

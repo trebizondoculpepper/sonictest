@@ -78,6 +78,7 @@ describe("Escape Movement", () => {
   it("is declared by the rabbit and cued through its capability", () => {
     const instance = new ObjectInstance(rabbit, objectTraitRegistry());
     const trajectory = instance.capability<EscapeTrajectory>(ESCAPE_MOVEMENT);
-    expect(trajectory?.(cue("stage-left"), 40)).toEqual(sample(cue("stage-left"), 40));
+    expect(trajectory?.sample(cue("stage-left"), 40)).toEqual(sample(cue("stage-left"), 40));
+    expect(trajectory?.end(cue("stage-left"))).toBe(escapeEnd(groundEscape, cue("stage-left")));
   });
 });

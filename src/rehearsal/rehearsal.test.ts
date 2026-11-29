@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { objectDefinitions } from "../objects";
-import { actorCapabilities } from "../objects/actors";
+import { actorBehaviours, actorCapabilities } from "../objects/actors";
 import { castFromDefinitions } from "../objects/cast";
 import { devTwoBlocking, type RehearsalBlocking } from "../scenes/dev-two.blocking";
 import { greenHillDay } from "../sets/green-hill-day";
@@ -17,13 +17,15 @@ const compile = (blocking: RehearsalBlocking) =>
     greenHillDay,
     castFromDefinitions(objectDefinitions),
     actorCapabilities(objectDefinitions),
+    behaviours,
   );
+const behaviours = actorBehaviours(objectDefinitions);
 
 /** Dev Two's stage with only its controller trait mounted (no DOM or WebGL needed). */
 function session() {
   const result = compile(devTwoBlocking);
   if (!result.ok) throw new Error(result.diagnostics.map(({ message }) => message).join("\n"));
-  const stage = new RehearsalStage(result.moves, devTwoBlocking.camera);
+  const stage = new RehearsalStage(result.moves, devTwoBlocking.camera, behaviours);
   const board = new CommandBoard();
   const controller = {
     ...devTwoRoom,
@@ -55,7 +57,11 @@ const inspection = resolveMark(greenHillDay, "inspection");
 describe("Dev Two compile", () => {
   it("compiles entrances and both exits for Sonic, Robotnik and the officer", () => {
     const result = compile(devTwoBlocking);
-    expect(result.ok && [...result.moves.keys()]).toEqual(["sonic", "robotnik", "police-officer"]);
+    expect(result.ok && [...result.moves.keys()].slice(0, 3)).toEqual([
+      "sonic",
+      "robotnik",
+      "police-officer",
+    ]);
   });
 
   it("fails before rehearsal on an unknown mark or an unavailable cycle", () => {

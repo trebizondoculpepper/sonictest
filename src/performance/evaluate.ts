@@ -1,8 +1,10 @@
 import { TICKS_PER_SECOND } from "../animation/clip";
 import { TIMELINE_FPS, type Facing, type Frame } from "../blocking/types";
 import type { MarkPosition } from "../sets/marks";
-import type { Cue, DialogueCue, FreezeCue, MoveCue } from "../screenplay/cues";
+import type { Cue, DialogueCue, EscapeCue, FreezeCue, MoveCue } from "../screenplay/cues";
 import { positionAt } from "../screenplay/evaluate";
+import type { EscapeAnimator } from "../traits/escape-animation";
+import type { EscapeTrajectory } from "../traits/escape-movement";
 
 /** An actor at frame 0: where they stand and what they are doing, or offstage. */
 export interface OpeningPose {
@@ -45,9 +47,24 @@ interface PoseState {
 const ticksAt = (state: PoseState, frame: Frame) =>
   state.heldTick ?? ((frame - state.since) * TICKS_PER_SECOND) / TIMELINE_FPS;
 
+/** What an actor's traits contribute to evaluation, looked up by capability by the caller. */
+export interface ActorBehaviours {
+  readonly escape?: EscapeTrajectory;
+  readonly escapePose?: EscapeAnimator;
+}
+
 /** How each kind of cue changes an actor's pose, by cue type. Dialogue has no pose rule. */
 interface PoseRule {
   readonly at: (cue: Cue) => Frame;
+  /**
+   * While this is the actor's latest cue, decide the whole pose from the actor's behaviours
+   * (null for offstage). Undefined means the actor lacks the behaviour; evaluate as usual.
+   */
+  readonly pose?: (
+    cue: Cue,
+    frame: Frame,
+    behaviours: ActorBehaviours,
+  ) => ActorPose | null | undefined;
   /** Apply the cue at its frame. */
   readonly begin: (cue: Cue, state: PoseState) => void;
   /** Apply anything that happens later in the cue (such as arriving), up to a frame. */
@@ -76,7 +93,21 @@ const moveRule: PoseRule = {
   },
 };
 
+/** An escape: the actor's Escape Movement places it and its Escape Animation poses it. */
+const escapeRule: PoseRule = {
+  at: (cue) => (cue as EscapeCue).start,
+  begin: () => {},
+  pose: (cue, frame, { escape, escapePose }) => {
+    if (!escape || !escapePose) return undefined;
+    const sample = escape.sample(cue as EscapeCue, frame);
+    if (sample.phase === "gone") return null;
+    const { clip, tick } = escapePose.pose(sample);
+    return { position: sample.position, facing: sample.facing, cycle: clip, tick };
+  },
+};
+
 const poseRules: ReadonlyMap<Cue["type"], PoseRule> = new Map<Cue["type"], PoseRule>([
+  ["escape", escapeRule],
   ["entrance", moveRule],
   ["exit", moveRule],
   [
@@ -97,9 +128,8 @@ export function actorPoseAt(
   actor: string,
   frame: Frame,
   opening: OpeningPose,
+  behaviours: ActorBehaviours = {},
 ): ActorPose | undefined {
-  const position = positionAt(cues, actor, frame, opening.position);
-  if (!position) return undefined;
   const state: PoseState = {
     cycle: opening.cycle,
     since: 0,
@@ -113,6 +143,11 @@ export function actorPoseAt(
     })
     .filter(({ at }) => at <= frame)
     .sort((a, b) => a.at - b.at);
+  const latest = events.at(-1);
+  const decided = latest?.rule.pose?.(latest.cue, frame, behaviours);
+  if (decided !== undefined) return decided ?? undefined;
+  const position = positionAt(cues, actor, frame, opening.position);
+  if (!position) return undefined;
   events.forEach(({ cue, rule }, index) => {
     rule.begin(cue, state);
     // Settle up to the next cue (which interrupts this one) or the frame being evaluated.
@@ -149,10 +184,11 @@ export function evaluateScene(
   cues: readonly Cue[],
   openings: ReadonlyMap<string, OpeningPose>,
   frame: Frame,
+  behaviours: ReadonlyMap<string, ActorBehaviours> = new Map(),
 ): SceneState {
   const actors = new Map<string, ActorPose>();
   for (const [actor, opening] of openings) {
-    const pose = actorPoseAt(cues, actor, frame, opening);
+    const pose = actorPoseAt(cues, actor, frame, opening, behaviours.get(actor));
     if (pose) actors.set(actor, pose);
   }
   const captions = cues.flatMap((cue) => {
