@@ -16,7 +16,7 @@ export interface DialogueAudioContext {
     onChange(listener: () => void): () => void;
   };
   /** The scene's dialogue cues with their chosen takes. */
-  readonly recordings: readonly BoundTake[];
+  readonly takes: readonly BoundTake[];
   readonly audio: AudioOutput;
 }
 
@@ -43,7 +43,7 @@ export const DIALOGUE_AUDIO = "dialogue-audio";
  */
 export const dialogueAudio: TraitDefinition<DialogueAudioSettings, DialogueAudioContext> = {
   type: "dialogue-audio",
-  mount({ driftSeconds }, { session, recordings, audio }) {
+  mount({ driftSeconds }, { session, takes, audio }) {
     const voices = new Map<string, { asset: string; voice: Voice }>();
     const listeners = new Set<() => void>();
     let disposed = false;
@@ -55,7 +55,7 @@ export const dialogueAudio: TraitDefinition<DialogueAudioSettings, DialogueAudio
 
     const update = () => {
       if (session.playing) audio.resume();
-      const wanted = voicesAt(recordings, session.frame, session.playing);
+      const wanted = voicesAt(takes, session.frame, session.playing);
       const keep = new Set(wanted.map(({ beat }) => beat));
       for (const beat of voices.keys()) if (!keep.has(beat)) stop(beat);
       for (const { beat, asset, offset, out } of wanted) {
@@ -68,7 +68,7 @@ export const dialogueAudio: TraitDefinition<DialogueAudioSettings, DialogueAudio
       }
     };
 
-    const assets = [...new Set(recordings.map(({ take }) => take.asset))];
+    const assets = [...new Set(takes.map(({ take }) => take.asset))];
     for (const asset of assets) {
       void audio.load(asset).then(() => {
         if (disposed) return;
@@ -79,7 +79,7 @@ export const dialogueAudio: TraitDefinition<DialogueAudioSettings, DialogueAudio
 
     const capability: DialogueAudio = {
       unavailable: () =>
-        recordings.flatMap(({ cue, take }) => {
+        takes.flatMap(({ cue, take }) => {
           const status = audio.status(take.asset);
           return status.state === "unavailable"
             ? [{ beat: cue.beat, asset: take.asset, reason: status.reason }]
