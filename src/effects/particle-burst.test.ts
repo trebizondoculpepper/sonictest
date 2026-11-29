@@ -81,7 +81,7 @@ describe("particle burst", () => {
 });
 
 describe("impact stars", () => {
-  it("is in Dev One only with its local sheet", () => {
+  it("is in Dev One only with its supplied sheet", () => {
     expect(objectDefinitions.includes(impactStars)).toBe(Boolean(paperMarioExtrasUrl));
     expect(devOneCatalogue.includes(impactStars)).toBe(Boolean(paperMarioExtrasUrl));
   });

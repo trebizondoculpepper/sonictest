@@ -9,7 +9,7 @@ import type { SheetSettings } from "../traits/animation-clips";
 import type { ObjectDefinition } from "../traits/host";
 
 // Bad Cop from River City Girls, the police officer across scenes and preview rooms. Frames come
-// from the local pack (see src/sprites/bad-cop-pack.ts), laid out in group order as one strip.
+// from the supplied pack (see src/sprites/bad-cop-pack.ts), laid out in group order as one strip.
 // The sprites face right. Timing is a first pass for the director to adjust.
 
 /** Strip offsets: each group starts after the previous groups' frames. */
@@ -51,7 +51,7 @@ export const badCopClips: readonly Clip[] = [
   clip("run", "Run", "Run", 4, true),
 ];
 
-/** Keep the officer’s screenplay cues available even when local artwork is absent. */
+/** Keep the officer’s screenplay cues available even when supplied artwork is absent. */
 export const badCop: ObjectDefinition = {
   id: "police-officer",
   label: "Police officer (Bad Cop)",

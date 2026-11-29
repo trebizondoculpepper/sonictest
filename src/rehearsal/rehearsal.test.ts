@@ -90,7 +90,7 @@ describe("Dev Two compile", () => {
     );
   });
 
-  it("skips a local-art actor this checkout lacks, but rejects any other unknown actor", () => {
+  it("skips a supplied-art actor this checkout lacks, but rejects any other unknown actor", () => {
     const entry = { entrance: "stage-left", mark: "left-spot", cycle: "walk", walkFrames: 24 };
     const skipped = compile({
       ...devTwoBlocking,

@@ -39,7 +39,7 @@ export const sceneOneBlocking: SceneBlocking = {
       badniksSheetUrl,
       { from: "stage-left", to: "badnik-impact", start: 12, arrive: 84, cycle: "trundle" },
       {
-        pending: "Motobug trundles in from the left. Local Motobug artwork unavailable.",
+        pending: "Motobug trundles in from the left. Motobug artwork unavailable.",
         start: 12,
         end: 66,
       },
@@ -66,7 +66,7 @@ export const sceneOneBlocking: SceneBlocking = {
       badniksSheetUrl,
       { start: 84, hold: 10, cycle: "destruction" },
       {
-        pending: "Motobug is destroyed at impact. Local Motobug artwork unavailable.",
+        pending: "Motobug is destroyed at impact. Motobug artwork unavailable.",
         start: 84,
         end: 94,
       },
@@ -77,7 +77,7 @@ export const sceneOneBlocking: SceneBlocking = {
       // moment the smoke clears and never shows intact in between.
       { to: "badnik-impact", start: 84, arrive: 94, cycle: "hold" },
       {
-        pending: "Motobug disappears at impact. Local Motobug artwork unavailable.",
+        pending: "Motobug disappears at impact. Motobug artwork unavailable.",
         start: 84,
         end: 94,
       },
@@ -92,7 +92,7 @@ export const sceneOneBlocking: SceneBlocking = {
         standIn: "Rabbit pops free and hops away; tumble pose pending.",
       },
       {
-        pending: "Rabbit pops free from Motobug and escapes. Local rabbit artwork unavailable.",
+        pending: "Rabbit pops free from Motobug and escapes. Rabbit artwork unavailable.",
         start: 96,
         end: 120,
       },
@@ -170,7 +170,7 @@ export const sceneOneBlocking: SceneBlocking = {
     "sonic-burrows": { start: 2853, hold: 204 }, // line 117
     "squirrel-transformed": {
       pending:
-        "A tiny squirrel is forcibly transformed into a robot; they clock it and turn back. Needs the squirrel, a transformation effect and a second Badnik (Buzz Bomber candidate, local art).",
+        "A tiny squirrel is forcibly transformed into a robot; they clock it and turn back. Needs the squirrel, a transformation effect and a second Badnik (Buzz Bomber candidate).",
       start: 3063,
       end: 3111,
     }, // line 119
@@ -189,7 +189,7 @@ export const sceneOneBlocking: SceneBlocking = {
     "officer-fifty": { start: 4620, hold: 69 }, // line 171
     "sonic-hands-rings": {
       pending:
-        "Sonic groans and hands over thirty-two rings. Needs a hand-over gesture and a ring prop (rings sheet is local).",
+        "Sonic groans and hands over thirty-two rings. Needs a hand-over gesture and a ring prop.",
       start: 4695,
       end: 4731,
     }, // line 173
@@ -231,7 +231,7 @@ export const sceneOneBlocking: SceneBlocking = {
     "officer-pipe-diving": { start: 5241, hold: 78 }, // line 199
     "officer-beats-mario": {
       pending:
-        "The officer beats Mario to a pulp with his truncheon. Bad Cop's Baton Smack (local art) is the candidate; needs Mario and a hit reaction.",
+        "The officer beats Mario to a pulp with his truncheon. Bad Cop's Baton Smack is the candidate; needs Mario and a hit reaction.",
       start: 5325,
       end: 5385,
     }, // line 201

@@ -18,8 +18,8 @@ import { waterfall } from "./waterfall";
 /** Objects built from committed assets, available in every build. */
 export const publicObjectDefinitions: readonly ObjectDefinition[] = [sonic, robotnik, waterfall];
 
-/** Objects whose assets are local-only; listed only when the asset is present. */
-const localObjectDefinitions: readonly ObjectDefinition[] = [
+/** Objects built from supplied assets; listed only when the asset is present. */
+const suppliedObjectDefinitions: readonly ObjectDefinition[] = [
   ...(badniksSheetUrl ? [motobug, buzzBomber, caterkiller] : []),
   ...(animalsSheetUrl ? [rabbit, squirrel, mouseStandIn, bird, chicken, penguin, seal] : []),
   ...(marioSheetUrl ? [mario] : []),
@@ -27,11 +27,11 @@ const localObjectDefinitions: readonly ObjectDefinition[] = [
   ...(commonObjectsUrl ? [ring, signpost] : []),
 ];
 
-/** Scene objects, including cast members whose local artwork may be unavailable. */
+/** Scene objects, including cast members whose supplied artwork may be unavailable. */
 export const objectDefinitions: readonly ObjectDefinition[] = [
   ...publicObjectDefinitions,
   badCop,
-  ...localObjectDefinitions,
+  ...suppliedObjectDefinitions,
 ];
 
 /** One Dev One catalogue entry: an object, and whether this checkout has its artwork. */
@@ -42,7 +42,7 @@ interface CatalogueEntry {
 
 /**
  * Dev One's audition catalogue, in picker order. It lists real artwork only: the police officer
- * appears as Bad Cop when the local pack is present and is omitted otherwise.
+ * appears as Bad Cop when the supplied pack is present and is omitted otherwise.
  */
 export function auditionCatalogue(entries: readonly CatalogueEntry[]): ObjectDefinition[] {
   return entries.filter(({ available }) => available).map(({ definition }) => definition);
