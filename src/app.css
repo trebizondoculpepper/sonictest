@@ -246,3 +246,18 @@ nav a,
   margin-top: 4px;
   color: #b6cec4;
 }
+
+.ring-counter {
+  position: absolute;
+  top: 3%;
+  left: 3%;
+  margin: 0;
+  font-family: "Press Start 2P", monospace;
+  font-size: clamp(0.6rem, 1.6vw, 1.1rem);
+  color: #f8f8f8;
+  text-shadow: 2px 2px 0 #000;
+  pointer-events: none;
+}
+.ring-counter-label {
+  color: #f8e000;
+}

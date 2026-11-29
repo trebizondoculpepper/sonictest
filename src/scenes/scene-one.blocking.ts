@@ -193,6 +193,8 @@ export const sceneOneBlocking: SceneBlocking = {
       start: 4695,
       end: 4731,
     }, // line 173
+    // Sonic starts with 65 rings (his Ring Balance); each fine takes 32 on the frame he pays.
+    "sonic-pays-first-fine": { at: 4695, amount: 32 },
     "robotnik-pockets": {
       pending: "Robotnik pockets the rings. Needs a pocket gesture.",
       start: 4737,
@@ -213,6 +215,7 @@ export const sceneOneBlocking: SceneBlocking = {
     }, // line 179
     "sonic-good-luck": { start: 4914, hold: 96 }, // line 183
     "officer-another-fifty": { start: 5016, hold: 78 }, // line 187
+    "sonic-pays-second-fine": { at: 5094, amount: 32 },
     "mario-enters": {
       from: "stage-left",
       to: "mario-stop",

@@ -8,6 +8,7 @@ import { ESCAPE_MOVEMENT, type EscapeTrajectory } from "../traits/escape-movemen
 import { GESTURE, type GesturePlayer } from "../traits/gesture";
 import { SCATTER, type Scatterer } from "../traits/scatter";
 import { RELEASES, type Releases } from "../traits/releases";
+import { RING_BALANCE, type RingBalance } from "../traits/ring-balance";
 import { REST_POSE, type RestPose } from "../traits/rest-pose";
 
 /** Each definition's animation cycles (the actions its traits publish) and capability names. */
@@ -52,6 +53,7 @@ export function actorBehaviours(definitions: readonly ObjectDefinition[]): Owned
           escapePose: instance.capability<EscapeAnimator>(ESCAPE_ANIMATION),
           scatter: instance.capability<Scatterer>(SCATTER),
           releases: instance.capability<Releases>(RELEASES),
+          ringBalance: instance.capability<RingBalance>(RING_BALANCE),
           rest: instance.capability<RestPose>(REST_POSE)?.cycle,
         },
       ]),

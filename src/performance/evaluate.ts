@@ -4,6 +4,7 @@ import type { MarkPosition } from "../sets/marks";
 import type {
   CaptionPlacement,
   Cue,
+  DeductCue,
   DialogueCue,
   EscapeCue,
   FreezeCue,
@@ -20,6 +21,7 @@ import type { EscapeTrajectory } from "../traits/escape-movement";
 import type { GesturePlayer } from "../traits/gesture";
 import type { Scatterer } from "../traits/scatter";
 import type { Releases } from "../traits/releases";
+import type { RingBalance } from "../traits/ring-balance";
 
 /** An actor at frame 0: where they stand and what they are doing, or offstage. */
 export interface OpeningPose {
@@ -61,6 +63,8 @@ export interface SceneState {
   readonly actors: ReadonlyMap<string, ActorPose>;
   /** Prop copies released by effects, such as scattered rings. */
   readonly effects: readonly EffectSprite[];
+  /** Each ring-carrying actor's balance at the frame. */
+  readonly balances: ReadonlyMap<string, number>;
   readonly captions: readonly Caption[];
 }
 
@@ -101,6 +105,8 @@ export interface ActorBehaviours {
   readonly rest?: string;
   /** For a prop that can be released as a burst of copies. */
   readonly scatter?: Scatterer;
+  /** For an actor that carries rings: the balance it starts the scene with. */
+  readonly ringBalance?: RingBalance;
   /** For an actor that can release a prop, such as Sonic dropping rings. */
   readonly releases?: Releases;
   readonly escape?: EscapeTrajectory;
@@ -330,6 +336,7 @@ const timingRules: ReadonlyMap<Cue["type"], TimingRule> = new Map<Cue["type"], T
   ["gesture", { span: (cue) => [(cue as GestureCue).start, (cue as GestureCue).end] }],
   ["freeze", { span: (cue) => [(cue as FreezeCue).at, (cue as FreezeCue).at] }],
   ["face", { span: (cue) => [(cue as FaceCue).at, (cue as FaceCue).at] }],
+  ["deduct", { span: (cue) => [(cue as DeductCue).at, (cue as DeductCue).at] }],
   ["entrance", { span: (cue) => [(cue as MoveCue).start, (cue as MoveCue).arrive] }],
   ["exit", { span: (cue) => [(cue as MoveCue).start, (cue as MoveCue).arrive] }],
   // An escape lasts until the actor's Escape Movement says it finishes.
@@ -400,7 +407,16 @@ export function evaluateScene(
         )
       : [],
   );
-  return { frame, actors, captions, effects };
+  // Each ring-carrying actor's Ring Balance samples its own deductions at the frame.
+  const balances = new Map<string, number>();
+  for (const [actor, { ringBalance }] of behaviours) {
+    if (!ringBalance) continue;
+    const deductions = cues.filter(
+      (cue): cue is DeductCue => cue.type === "deduct" && cue.actor === actor,
+    );
+    balances.set(actor, ringBalance.sample(deductions, frame));
+  }
+  return { frame, actors, captions, effects, balances };
 }
 
 /** The last frame any cue uses, so a shot knows its length. */

@@ -108,6 +108,16 @@ export interface ScatterCue {
   readonly release: MarkPosition;
 }
 
+/** Take rings from an actor's balance at a frame, such as a fine paid. */
+export interface DeductCue {
+  readonly type: "deduct";
+  readonly source: CueSource;
+  readonly beat: string;
+  readonly actor: string;
+  readonly at: Frame;
+  readonly amount: number;
+}
+
 /** Turn an actor to face a mark where they stand; the facing is resolved when compiled. */
 export interface FaceCue {
   readonly type: "face";
@@ -122,6 +132,7 @@ export interface FaceCue {
 }
 
 export type Cue =
+  | DeductCue
   | FaceCue
   | DialogueCue
   | FreezeCue

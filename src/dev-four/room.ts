@@ -18,6 +18,7 @@ import { sceneOne } from "./scene-one";
 import { compileRehearsalScene, type RehearsalScene } from "./rehearsal-scene";
 import { rehearsalReport, type ReportContext } from "../report/trait";
 import { panelToggle } from "../controls/panel-toggle";
+import { ringCounter } from "../hud/ring-counter";
 import { recordingUrl } from "../recordings/assets";
 import { WebAudioOutput } from "../recordings/audio-output";
 import { recordingAvailability } from "../recordings/availability";
@@ -66,6 +67,7 @@ export const devFourRoom: ObjectDefinition = {
     { trait: "timeline-scrubber", settings: { input: "#shot-frame" } },
     { trait: "timeline-readout", settings: { counter: "#shot-counter", playButton: "#shot-play" } },
     { trait: "dialogue-audio", settings: { driftSeconds: 0.1 } },
+    { trait: "ring-counter", settings: { layer: "#hud-rings", actor: "sonic", label: "RINGS" } },
     { trait: "timeline-clock", settings: { maxStepSeconds: 0.1 } },
   ],
 };
@@ -116,7 +118,8 @@ export function mountRehearsalRoom(root: HTMLElement, scene: RehearsalScene) {
     .register(timelineScrubber)
     .register(timelineReadout)
     .register(timelineClock)
-    .register(dialogueAudio);
+    .register(dialogueAudio)
+    .register(ringCounter);
   const audio = new WebAudioOutput(recordingUrl);
   const recordings = recordingAvailability(binding, audio);
   const room = new ObjectInstance(devFourRoom, traits, {

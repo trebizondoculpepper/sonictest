@@ -9,6 +9,7 @@ import { gesture } from "../traits/gesture";
 import { turn as turnTrait } from "../traits/turn";
 import { scatter } from "../traits/scatter";
 import { releases } from "../traits/releases";
+import { ringBalance } from "../traits/ring-balance";
 import { restPose } from "../traits/rest-pose";
 import { particleBurst } from "../traits/particle-burst";
 import { sheetSources } from "../sprites/assets";
@@ -25,6 +26,7 @@ export function objectTraitRegistry() {
     .register(turnTrait)
     .register(scatter)
     .register(releases)
+    .register(ringBalance)
     .register(restPose)
     .register(particleBurst((asset) => sheetSources.get(asset)));
 }
