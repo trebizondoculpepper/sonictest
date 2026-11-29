@@ -91,3 +91,13 @@ footer {
   min-width: 3ch;
   font-variant-numeric: tabular-nums;
 }
+
+#version {
+  position: fixed;
+  right: 8px;
+  bottom: 6px;
+  margin: 0;
+  font-size: 0.75rem;
+  color: #b6cec4;
+  pointer-events: none;
+}

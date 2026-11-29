@@ -1,5 +1,9 @@
 import "./app.css";
 import { roomFromUrl, rooms } from "./rooms";
+import { appVersion } from "./version";
+
+// Set first, so the version shows while a room loads and if it fails.
+document.querySelector("#version")!.textContent = `v${appVersion}`;
 
 const app = document.querySelector<HTMLElement>("#app")!;
 
