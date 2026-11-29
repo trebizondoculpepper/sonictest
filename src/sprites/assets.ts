@@ -5,6 +5,10 @@ import { badCopStrip, hasBadCopPack } from "./bad-cop-pack";
 import { animalsSheetUrl } from "./animals-sheet";
 import { badniksSheetUrl } from "./badniks-sheet";
 import { marioSheetUrl } from "./mario-sheet";
+import { privateAssetUrl } from "../assets/private";
+
+/** The Paper Mario Battle Extras & HUD sheet (private demo asset), for the impact stars. */
+export const paperMarioExtrasUrl = privateAssetUrl("paper-mario-extras");
 
 /** Decode an image file into pixels. */
 async function imagePixels(url: string): Promise<Pixels> {
@@ -36,6 +40,7 @@ export const privateSheets: ReadonlyMap<string, (() => Promise<Pixels>) | undefi
   ["badniks", badniksSheetUrl ? image(badniksSheetUrl) : undefined],
   ["animals", animalsSheetUrl ? image(animalsSheetUrl) : undefined],
   ["mario", marioSheetUrl ? image(marioSheetUrl) : undefined],
+  ["paper-mario-extras", paperMarioExtrasUrl ? image(paperMarioExtrasUrl) : undefined],
 ]);
 
 /** Sprite sheets by the asset key that object settings use, for the sheets this build has. */
