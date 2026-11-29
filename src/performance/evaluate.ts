@@ -188,11 +188,11 @@ export function actorPoseAt(
   const events = started.filter(({ rule }) => !rule.overlay);
   const overlays = started.filter(({ rule }) => rule.overlay);
   // The latest overlay (a gesture) started by `at` that is still showing then, if any, shown
-  // over the state. Overlays started before `since` are already part of a held pose.
-  const showOverlay = (at: Frame, since: Frame) => {
+  // over the state. Overlays started at or before `heldAt` are already part of a held pose.
+  const showOverlay = (at: Frame, heldAt: Frame) => {
     for (const overlay of overlays.toReversed()) {
       if (overlay.at > at) continue;
-      if (overlay.at < since) return;
+      if (overlay.at <= heldAt) return;
       const shown = overlay.rule.overlay!(overlay.cue, at, behaviours);
       if (!shown) continue;
       Object.assign(state, shown);
@@ -222,7 +222,7 @@ export function actorPoseAt(
     rule.settle?.(cue, state, until, opening.cycle, behaviours);
   });
   if (decided !== undefined) return decided ?? undefined;
-  // The latest active overlay shows its pose, unless a held pose (a freeze) began after it.
+  // The latest active overlay shows its pose, unless a held pose (a freeze) began with or after it.
   showOverlay(frame, lastHold);
   const position = positionAt(cues, actor, frame, opening.position, behaviours);
   if (!position) return undefined;

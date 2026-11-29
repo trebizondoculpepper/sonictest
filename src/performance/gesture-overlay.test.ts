@@ -35,4 +35,11 @@ describe("gestures over the blocking", () => {
     expect(pose([spin, freeze], 19).cycle).toBe("spin");
     for (const frame of [25, 30, 60]) expect(pose([spin, freeze], frame)).toEqual(atFreeze);
   });
+
+  it("let a freeze on a gesture's first frame hold that frame throughout", () => {
+    const together: Cue = { ...freeze, at: 10 };
+    const held = pose([spin, together], 10);
+    expect(held.cycle).toBe("spin");
+    for (const frame of [11, 20, 30, 60]) expect(pose([spin, together], frame)).toEqual(held);
+  });
 });
