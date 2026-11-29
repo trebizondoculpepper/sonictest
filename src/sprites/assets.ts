@@ -10,6 +10,9 @@ import { privateAssetUrl } from "../assets/private";
 /** The Paper Mario Battle Extras & HUD sheet (private demo asset), for the impact stars. */
 export const paperMarioExtrasUrl = privateAssetUrl("paper-mario-extras");
 
+/** The Sonic 1 Common Objects sheet (private demo asset), for rings and other stage objects. */
+export const commonObjectsUrl = privateAssetUrl("common-objects");
+
 /** Decode an image file into pixels. */
 async function imagePixels(url: string): Promise<Pixels> {
   const image = new Image();
@@ -41,6 +44,7 @@ export const privateSheets: ReadonlyMap<string, (() => Promise<Pixels>) | undefi
   ["animals", animalsSheetUrl ? image(animalsSheetUrl) : undefined],
   ["mario", marioSheetUrl ? image(marioSheetUrl) : undefined],
   ["paper-mario-extras", paperMarioExtrasUrl ? image(paperMarioExtrasUrl) : undefined],
+  ["common-objects", commonObjectsUrl ? image(commonObjectsUrl) : undefined],
 ]);
 
 /** Sprite sheets by the asset key that object settings use, for the sheets this build has. */

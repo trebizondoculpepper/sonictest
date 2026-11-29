@@ -33,8 +33,7 @@ p {
 h1 {
   font-size: clamp(1.5rem, 4vw, 2.4rem);
 }
-header p,
-footer {
+header p {
   color: #b6cec4;
 }
 kbd {
@@ -82,11 +81,6 @@ label {
 input {
   accent-color: #a9e986;
 }
-footer {
-  margin-top: 16px;
-  font-size: 0.85rem;
-}
-
 #orbit-angle {
   min-width: 3ch;
   font-variant-numeric: tabular-nums;
