@@ -267,7 +267,7 @@ describe("Paper Mario (local sheet)", async () => {
 
   it("offers a held standing pose and a looping three-frame walk through its clips", () => {
     const actions = new ObjectInstance(mario, objectTraitRegistry()).actions();
-    expect(actions.map(({ name }) => name)).toEqual(["idle", "walk"]);
+    expect(actions.map(({ name }) => name)).toEqual(["idle", "walk", "fall-over"]);
     const [idle, walk] = marioClips;
     expect([idle.loop, idle.frames.length]).toEqual([false, 1]);
     expect([walk.loop, walk.frames.length]).toEqual([true, 3]);
@@ -278,7 +278,11 @@ describe("Paper Mario (local sheet)", async () => {
     if (!marioSheetUrl) return;
     const preview = session();
     preview.selectObject(devOneCatalogue.indexOf(mario));
-    expect(preview.actions().map(({ label }) => label)).toEqual(["Standing (held)", "Walk"]);
+    expect(preview.actions().map(({ label }) => label)).toEqual([
+      "Standing (held)",
+      "Walk",
+      "Fall Over",
+    ]);
     preview.selectAction("walk");
     const frames = [0, 1, 2, 3].map(() => {
       const { index } = preview.playhead!.sample();
@@ -288,8 +292,20 @@ describe("Paper Mario (local sheet)", async () => {
     expect(frames).toEqual([0, 1, 2, 0]);
   });
 
-  it("keeps every frame the same size on the same ground, so the walk doesn't slide", () => {
-    for (const clip of marioClips) {
+  it("falls over once and holds the fallen frame on the floor until another cue", () => {
+    const fall = marioClips.find(({ name }) => name === "fall-over")!;
+    expect(fall.loop).toBe(false);
+    const last = fall.frames.length - 1;
+    const ticks = fall.frames.reduce((sum, { ticks }) => sum + ticks, 0);
+    for (const tick of [ticks, ticks * 10]) {
+      const { index, anchor } = sampleClip(fall, tick, TICKS_PER_SECOND);
+      expect(index).toBe(last);
+      expect(anchor.y).toBe(fall.frames[last].ground);
+    }
+  });
+
+  it("keeps the standing and walk frames the same size on the same ground, so the walk doesn't slide", () => {
+    for (const clip of marioClips.filter(({ name }) => name !== "fall-over")) {
       expect(clip.baseline).toBe(74);
       for (const { rect } of clip.frames)
         expect([rect.y, rect.width, rect.height]).toEqual([20, 32, 56]);

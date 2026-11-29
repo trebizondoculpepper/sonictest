@@ -21,6 +21,14 @@ const cell = (x: number, ticks: number): ClipFrame => ({
   ticks,
 });
 
+const COLLAPSE_GROUND = 789;
+
+const collapse = (x: number, y: number, height: number, ticks: number): ClipFrame => ({
+  rect: { x, y, width: 64, height },
+  ticks,
+  ground: COLLAPSE_GROUND,
+});
+
 export const marioClips: readonly Clip[] = [
   {
     name: "idle",
@@ -39,9 +47,26 @@ export const marioClips: readonly Clip[] = [
     facing: "left",
     baseline: GROUND,
   },
+  {
+    name: "fall-over",
+    label: "Fall Over",
+    // The sheet's five "Collapse" cells (rows 751 to 790): a flop onto the floor, legs kicking,
+    // ending flat on the ground. One pass, then the last, fallen frame holds until another cue.
+    // Each cell is its own size, so each frame sets the floor row it lies on.
+    frames: [
+      collapse(345, 759, 32, 6),
+      collapse(410, 751, 40, 6),
+      collapse(475, 751, 40, 6),
+      collapse(540, 759, 32, 8),
+      collapse(605, 759, 32, 12),
+    ],
+    loop: false,
+    facing: "left",
+    baseline: COLLAPSE_GROUND,
+  },
 ];
 
-/** Mario: the screenplay's MARIO, with a held standing pose and a walk cycle. */
+/** Mario: the screenplay's MARIO, with a held standing pose, a walk cycle and a Fall Over. */
 export const mario: ObjectDefinition = {
   id: "mario",
   label: "Mario (local)",
