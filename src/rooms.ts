@@ -14,10 +14,10 @@ function stamp(root: HTMLElement, templateId: string) {
   root.replaceChildren(template.content.cloneNode(true));
 }
 
-const hillside: Room = {
-  title: "Hillside Camera Test",
+const greenHill: Room = {
+  title: "Green Hill Zone Camera Test",
   async mount(root) {
-    stamp(root, "room-hillside");
+    stamp(root, "room-green-hill");
     const find = <T extends Element>(selector: string) => root.querySelector<T>(selector)!;
     await mountScene(
       find<HTMLElement>("#viewport"),
@@ -31,7 +31,7 @@ const hillside: Room = {
 };
 
 const devOne: Room = {
-  title: "Dev One",
+  title: "Character Test Room",
   async mount(root) {
     stamp(root, "room-dev1");
     mountDevOne(root);
@@ -40,11 +40,11 @@ const devOne: Room = {
 
 /** Every room, by the name used in ?room=NAME. Add a room by adding an entry. */
 export const rooms: ReadonlyMap<string, Room> = new Map([
-  ["hillside", hillside],
+  ["green-hill", greenHill],
   ["dev1", devOne],
 ]);
 
-export const DEFAULT_ROOM = "hillside";
+export const DEFAULT_ROOM = "green-hill";
 
 /** The registered room named by the URL's ?room= parameter, or the default room. */
 export function roomFromUrl(search: string) {

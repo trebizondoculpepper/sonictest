@@ -7,7 +7,7 @@ describe("room addressing", () => {
   });
 
   it("opens a registered room by name", () => {
-    expect(roomFromUrl("?room=hillside").room).toBe(rooms.get("hillside"));
+    expect(roomFromUrl("?room=green-hill").room).toBe(rooms.get("green-hill"));
   });
 
   it("reports an unknown room by name", () => {

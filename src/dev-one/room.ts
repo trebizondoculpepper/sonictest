@@ -7,7 +7,7 @@ import { registerRoomTraits, type RoomContext } from "./traits";
 /** Dev One as data: the controls it composes and how each is configured. */
 export const devOneRoom: ObjectDefinition = {
   id: "dev-one",
-  label: "Dev One",
+  label: "Character Test Room",
   traits: [
     { trait: "object-picker", settings: { select: "#object" } },
     { trait: "action-picker", settings: { select: "#action" } },

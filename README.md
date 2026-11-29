@@ -1,4 +1,4 @@
-# Hillside Camera Test
+# Green Hill Zone Camera Test
 
 A small 2.5D machinima demo using TypeScript, Three.js, and Vite+, following the local workflow in Poker Blocks.
 
