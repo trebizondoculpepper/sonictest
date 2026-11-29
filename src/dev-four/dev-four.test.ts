@@ -1,3 +1,4 @@
+import { STAGE_LAYER, type StageLayer } from "../traits/stage-layer";
 import { describe, expect, it } from "vitest";
 import { actorBehaviours } from "../objects/actors";
 import { badCop, badCopSheet } from "../objects/bad-cop";
@@ -189,8 +190,8 @@ describe("Dev Four", () => {
         "mario-stop",
       );
       expect(landed).toMatchObject({ position: mark, facing: "right", cycle: "idle" });
-      // About 10% from the left edge of the reference wide shot.
-      expect(sceneOneBlocking.marks?.["mario-stop"]).toBe(10);
+      // About 5% from the left edge of the reference wide shot.
+      expect(sceneOneBlocking.marks?.["mario-stop"]).toBe(5);
       expect(result.ok && result.notes?.some(({ beat }) => beat === "mario-enters")).toBe(false);
       // Played through, the entrance lands on the same pose as jumping straight to it.
       const session = new PerformanceSession(cues, openings, sceneOneBlocking.camera);
@@ -220,6 +221,19 @@ describe("Dev Four", () => {
     const sonicSpot = resolveMark(set, "left-spot").x;
     expect(signpost!.position.x).toBeLessThan(sonicSpot);
     expect(signpost!.position.x).toBeGreaterThan(resolveMark(set, "mario-stop").x);
+  });
+
+  it("draws Mario in front of the signpost wherever they overlap", () => {
+    const layer = (id: string) => {
+      const definition = sceneOneCast.find((member) => member.id === id)!;
+      const instance = new ObjectInstance(definition, objectTraitRegistry());
+      try {
+        return instance.capability<StageLayer>(STAGE_LAYER)?.layer ?? 0;
+      } finally {
+        instance.dispose();
+      }
+    };
+    expect(layer("mario")).toBeGreaterThan(layer("signpost"));
   });
 
   it("turns Sonic and the officer toward Robotnik's voice, then the officer follows the argument", () => {

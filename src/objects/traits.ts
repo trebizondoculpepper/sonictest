@@ -1,3 +1,4 @@
+import { stageLayer } from "../traits/stage-layer";
 import { tumble } from "../traits/tumble";
 import { animationClips } from "../traits/animation-clips";
 import { TraitRegistry } from "../traits/host";
@@ -30,5 +31,6 @@ export function objectTraitRegistry() {
     .register(releases)
     .register(ringBalance)
     .register(restPose)
+    .register(stageLayer)
     .register(particleBurst((asset) => sheetSources.get(asset)));
 }
