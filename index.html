@@ -40,6 +40,35 @@
         </label>
       </section>
     </template>
+    <template id="room-dev1">
+      <header>
+        <h1>Dev One</h1>
+        <p>
+          <kbd>↑</kbd> <kbd>↓</kbd> object · <kbd>←</kbd> <kbd>→</kbd> action ·
+          <kbd>Space</kbd> play/pause · <kbd>R</kbd> restart · <kbd>,</kbd> <kbd>.</kbd> step ·
+          <kbd>L</kbd> loop
+        </p>
+      </header>
+      <section aria-label="Object and action">
+        <label for="object"
+          >Object
+          <select id="object" disabled></select
+        ></label>
+        <label for="action"
+          >Action
+          <select id="action" disabled></select
+        ></label>
+      </section>
+      <div id="viewport"><p id="status" role="status">Loading the preview…</p></div>
+      <section aria-label="Playback">
+        <button id="play-pause" disabled>Pause</button>
+        <button id="restart" disabled>Restart</button>
+        <button id="previous-frame" disabled aria-label="Previous frame">◀ Frame</button>
+        <button id="next-frame" disabled aria-label="Next frame">Frame ▶</button>
+        <output id="frame-counter" aria-live="polite"></output>
+        <button id="loop-mode" disabled>Loop: configured</button>
+      </section>
+    </template>
     <p id="version" aria-label="Build version"></p>
     <script type="module" src="/src/main.ts"></script>
   </body>
