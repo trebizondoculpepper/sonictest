@@ -444,6 +444,51 @@ describe("Dev Four", () => {
     expect(session.state()).toEqual(evaluateScene(cues, openings, session.frame, owned.behaviours));
   });
 
+  it("gives Robotnik a few readable accents on his lines, each returning to Idle", () => {
+    const owned = actorBehaviours(sceneOneCast);
+    const robotnik = (frame: number) =>
+      evaluateScene(cues, openings, frame, owned.behaviours).actors.get("robotnik")!;
+    const set = { ...greenHillDay, marks: { ...greenHillDay.marks, ...sceneOneBlocking.marks } };
+    for (const [accent, line, cycle] of [
+      ["robotnik-thanks-smile", "robotnik-thanks", "smile"],
+      ["robotnik-hurt", "robotnik-hurtful", "shocked"],
+      ["robotnik-accepts", "robotnik-compensation", "smile"],
+    ] as const) {
+      const { start, hold } = beats[accent];
+      const spoken = beats[line];
+      expect(start).toBeGreaterThanOrEqual(spoken.start);
+      expect(start + hold).toBeLessThanOrEqual(spoken.start + spoken.hold);
+      expect(robotnik(start).cycle).toBe(cycle);
+      expect(robotnik(start + hold).cycle).toBe("idle");
+    }
+    // He steps in toward the officer during the rhetoric line and is back on his spot after it.
+    const rhetoric = beats["robotnik-rhetoric"];
+    const stepIn = beats["robotnik-steps-in"];
+    const stepBack = beats["robotnik-steps-back"];
+    expect(stepIn.start).toBeGreaterThan(rhetoric.start);
+    expect(stepBack.arrive).toBeLessThanOrEqual(rhetoric.start + rhetoric.hold);
+    expect(robotnik(stepIn.arrive)).toMatchObject({
+      position: resolveMark(set, "robotnik-point"),
+      facing: "left",
+      cycle: "idle",
+    });
+    expect(resolveMark(set, "robotnik-point").x).toBeGreaterThan(
+      resolveMark(set, "officer-stop").x,
+    );
+    // He turns to walk the short step back (a walk cycle played backwards would read as a
+    // moonwalk), then faces the officer again on arrival.
+    expect(robotnik(stepBack.start + 6)).toMatchObject({ cycle: "walk", facing: "right" });
+    expect(robotnik(stepBack.arrive)).toMatchObject({
+      position: resolveMark(set, "right-spot"),
+      facing: "left",
+    });
+    const session = new PerformanceSession(cues, openings, "wide", owned.behaviours);
+    session.seek(stepIn.start - 2);
+    session.run("toggle-play");
+    session.advance(1);
+    expect(session.state()).toEqual(evaluateScene(cues, openings, session.frame, owned.behaviours));
+  });
+
   it('walks Sonic over to tap the signpost, spins it on arrival, and has him back before "this?"', () => {
     const owned = actorBehaviours(sceneOneCast);
     const scene = (frame: number) => evaluateScene(cues, openings, frame, owned.behaviours);
