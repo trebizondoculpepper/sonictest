@@ -7,10 +7,21 @@ import { objectTraitRegistry } from "./traits";
 const clip = (name: string) => sonicClips.find((c) => c.name === name)!;
 
 describe("Sonic's preview actions", () => {
-  it("publishes idle, walk, run and spin through the animation-clips trait", () => {
+  it("publishes Sonic's actions through the animation-clips trait", () => {
     const registry = objectTraitRegistry();
     const actions = new ObjectInstance(sonic, registry).actions().map(({ name }) => name);
-    expect(actions).toEqual(["idle", "walk", "run", "spin"]);
+    expect(actions).toEqual([
+      "idle",
+      "walk",
+      "run",
+      "spin",
+      "look-up",
+      "crouch",
+      "dash",
+      "airborne",
+      "tumble",
+      "v-sign",
+    ]);
   });
 
   it("has a reviewed frame list for each action", () => {
@@ -19,11 +30,17 @@ describe("Sonic's preview actions", () => {
       ["walk", 6],
       ["run", 4],
       ["spin", 4],
+      ["look-up", 3],
+      ["crouch", 3],
+      ["dash", 2],
+      ["airborne", 1],
+      ["tumble", 5],
+      ["v-sign", 2],
     ]);
   });
 
   it("keeps feet on the baseline in standing and locomotion frames", () => {
-    for (const name of ["idle", "walk", "run"]) {
+    for (const name of ["idle", "walk", "run", "look-up", "crouch", "dash", "v-sign"]) {
       const { baseline, frames } = clip(name);
       for (const { rect } of frames) expect(rect.y + rect.height).toBe(baseline);
     }
@@ -69,5 +86,25 @@ describe("sampleClip", () => {
   it("anchors each frame at its centre on the clip baseline", () => {
     const spin = clip("spin");
     expect(sampleClip(spin, 4, TICKS_PER_SECOND).anchor).toEqual({ x: 71.5, y: 266 });
+  });
+});
+
+describe("Sonic's reaction poses", () => {
+  it("plays look up, crouch, airborne and tumble once, holding the last frame", () => {
+    for (const name of ["look-up", "crouch", "airborne", "tumble"]) {
+      const pose = clip(name);
+      const end = sampleClip(pose, clipTicks(pose) * 2, TICKS_PER_SECOND);
+      expect([name, pose.loop, end.index]).toEqual([name, false, pose.frames.length - 1]);
+    }
+  });
+
+  it("starts look up and crouch from the standing frame", () => {
+    const standing = clip("idle").frames[0].rect;
+    expect(clip("look-up").frames[0].rect).toEqual(standing);
+    expect(clip("crouch").frames[0].rect).toEqual(standing);
+  });
+
+  it("labels the V-sign as a stand-in", () => {
+    expect(clip("v-sign").label).toMatch(/stand-in/);
   });
 });
