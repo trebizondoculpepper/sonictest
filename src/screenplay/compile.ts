@@ -10,6 +10,7 @@ import type {
   FreezeCue,
   GestureCue,
   MoveCue,
+  FaceCue,
 } from "./cues";
 import { positionAt, type MotionBehaviours } from "./evaluate";
 import type { FieldType, ParsedBeat, ParsedScreenplay } from "./types";
@@ -327,6 +328,27 @@ const stepHandlers: Record<string, StepHandler> = {
       cycle: entry.cycle as string,
     }),
     frame: (cue) => (cue as GestureCue).start,
+  },
+  face: {
+    build: ({ beat, entry, set, source }) => ({
+      type: "face",
+      source,
+      beat: beat.id,
+      actor: beat.actor,
+      at: entry.at as number,
+      towardMark: entry.toward as string,
+      toward: resolveMark(set, entry.toward as string),
+      facing: "right",
+    }),
+    frame: (cue) => (cue as FaceCue).at,
+    // Which way to face depends on where the actor is when they turn.
+    resolve: (cue, { positionAt: at }) => {
+      const face = cue as FaceCue;
+      const here = at(face.at);
+      if (!here) return `Beat "${face.beat}": ${face.actor} cannot turn while offstage.`;
+      if (face.toward.x === here.x) return face;
+      return { ...face, facing: face.toward.x < here.x ? "left" : "right" };
+    },
   },
   freeze: {
     build: ({ beat, entry, source }) => ({

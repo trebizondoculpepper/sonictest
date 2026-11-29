@@ -96,8 +96,8 @@ Depending on the angle maybe.
 
 Officer.
 
-[SONIC and the POLICE OFFICER turn.] {#all-turn}
-
+[SONIC turns.] {#all-turn}
+[POLICE OFFICER turns.] {#officer-turns-to-voice}
 [ROBOTNIK enters.] {#robotnik-enters}
 
 [POLICE OFFICER relaxes.] {#officer-relaxes}
@@ -109,11 +109,11 @@ Ah Doctor Robotnik.
 **ROBOTNIK** {#robotnik-thanks}
 
 Thank you for coming. I don't want to cause a fuss, but I can't cope with this Hedgehog hate speech. I simply wish to feel safe in my own community.
-
+[POLICE OFFICER turns.] {#officer-turns-to-sonic}
 **SONIC** {#sonic-torturers}
 
 Your community of evil animal torturers?!
-
+[POLICE OFFICER turns.] {#officer-turns-to-robotnik}
 **ROBOTNIK** {#robotnik-framing}
 
 You see what I mean officer? I reject that framing.

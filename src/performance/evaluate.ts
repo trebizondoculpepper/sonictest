@@ -11,6 +11,7 @@ import type {
   MoveCue,
   PlaceholderCue,
   ScatterCue,
+  FaceCue,
 } from "../screenplay/cues";
 import { positionAt } from "../screenplay/evaluate";
 import type { EscapeAnimator } from "../traits/escape-animation";
@@ -180,6 +181,16 @@ const escapeRule: PoseRule = {
 
 const poseRules: ReadonlyMap<Cue["type"], PoseRule> = new Map<Cue["type"], PoseRule>([
   ["escape", escapeRule],
+  // A turn changes only which way the actor faces; they keep their place and clip.
+  [
+    "face",
+    {
+      at: (cue) => (cue as FaceCue).at,
+      begin: (cue, state) => {
+        state.facing = (cue as FaceCue).facing;
+      },
+    },
+  ],
   ["entrance", moveRule],
   ["exit", moveRule],
   [
