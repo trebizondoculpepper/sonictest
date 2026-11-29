@@ -6,6 +6,7 @@ import { sceneOneBlocking } from "../scenes/scene-one.blocking";
 import { sceneOneCast } from "../scenes/scene-one.cast";
 import { greenHillDay } from "../sets/green-hill-day";
 import { resolveMark } from "../sets/marks";
+import { reportRows } from "../report/report";
 import { compileSceneOne } from "./scene-one";
 
 const { result, openings } = compileSceneOne();
@@ -77,6 +78,28 @@ describe('Scene One: Rocky on "Look!"', () => {
       "mouse-flees",
     ]) {
       expect(ids).not.toContain(gone);
+    }
+  });
+
+  it("captions Rocky and the Caterkiller from the Markdown, with the gap reason in the report", () => {
+    const loading = beats["robotnik-loads-rocky"];
+    const texts = scene(loading.start).captions.map(({ text }) => text);
+    expect(texts).toContain("ROBOTNIK loads ROCKY into CATERKILLER.");
+    expect(texts).toContain("ROBOTNIK turns his back to the camera.");
+    const row = reportRows(result.ok ? (result.notes ?? []) : []).find(
+      ({ beat }) => beat === "robotnik-loads-rocky",
+    );
+    expect(row).toMatchObject({
+      action: "ROBOTNIK loads ROCKY into CATERKILLER.",
+      description: "Needs a loading pose.",
+    });
+  });
+
+  it("shows no mouse captions after the ring handover", () => {
+    const from = beats["sonic-pays-first-fine"].at;
+    const to = beats["sonic-pays-second-fine"].at;
+    for (let frame = from; frame < to; frame += 6) {
+      for (const { text } of scene(frame).captions) expect(text).not.toMatch(/mouse/i);
     }
   });
 

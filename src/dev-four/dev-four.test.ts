@@ -314,7 +314,9 @@ describe("Dev Four", () => {
       beat: "overlap",
       start: beats["sonic-safe"].start,
       end: beats["sonic-safe"].start + 10,
+      action: "SONIC waves.",
       description: "Raised hand stands in for a wave",
+      caption: "Raised hand stands in for a wave",
     };
     const captions = evaluateScene(
       [...cues, overlap],

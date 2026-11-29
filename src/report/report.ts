@@ -10,6 +10,7 @@ export interface ReportRow {
   readonly actor: string;
   readonly reference: string;
   readonly source: string;
+  readonly action: string;
   readonly description: string;
 }
 
@@ -48,6 +49,7 @@ export function reportRows(notes: readonly PlaceholderCue[]): ReportRow[] {
       actor: note.actor ?? "—",
       reference: `${note.source.file}:${note.source.line}`,
       source: note.source.text,
+      action: note.action,
       description: note.description,
     }));
 }
@@ -75,6 +77,7 @@ export const gapColumns: Columns<ReportRow> = [
   ["frames", "Frames"],
   ["actor", "Actor"],
   ["reference", "Screenplay"],
+  ["action", "Action"],
   ["description", "What is missing"],
 ];
 

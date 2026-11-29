@@ -103,7 +103,9 @@ describe("recording manifest", () => {
       actor: line.actor,
       start: line.start,
       end: line.end,
+      action: "stand-in",
       description: "stand-in",
+      caption: "stand-in",
     };
     const binding = bindRecordings(
       [line, note],

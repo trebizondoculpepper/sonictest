@@ -49,6 +49,26 @@ function authoredSpan(entry: Entry): readonly [Frame, Frame] {
   return [start, end];
 }
 
+/** What a direction says happens: the source line without its brackets and {#id}. */
+function actionText(source: string) {
+  const body = source.replace(/\{#[^}]*\}/, "").trim();
+  return /^\[(.*)\]$/.exec(body)?.[1].trim() ?? body;
+}
+
+/**
+ * The caption each kind of placeholder shows. A pending beat shows what the screenplay says
+ * happens; the report gives the technical reason separately. Missing animations and stand-ins
+ * show what is missing or standing in, since the action itself plays.
+ */
+const placeholderCaptions: Record<
+  PlaceholderKind,
+  (action: string, description: string) => string
+> = {
+  pending: (action) => action,
+  "missing-animation": (_action, description) => description,
+  "stand-in": (_action, description) => description,
+};
+
 /**
  * Best-effort compile for rehearsal. Wired cues compile exactly as in the strict compiler.
  * Two things become timed placeholders instead of errors, keeping their authored frames so
@@ -78,16 +98,21 @@ export function compileRehearsal(
     actor: string | undefined,
     [start, end]: readonly [Frame, Frame],
     description: string,
-  ): PlaceholderCue => ({
-    type: "placeholder",
-    kind,
-    source: { file: lines, line, text },
-    beat: id,
-    ...(actor === undefined ? {} : { actor }),
-    start,
-    end,
-    description,
-  });
+  ): PlaceholderCue => {
+    const action = actionText(text);
+    return {
+      type: "placeholder",
+      kind,
+      source: { file: lines, line, text },
+      beat: id,
+      ...(actor === undefined ? {} : { actor }),
+      start,
+      end,
+      action,
+      description,
+      caption: placeholderCaptions[kind](action, description),
+    };
+  };
 
   // Directions no step matches yet. Only these can be marked pending: unknown actors and
   // ambiguous matches stay errors.
