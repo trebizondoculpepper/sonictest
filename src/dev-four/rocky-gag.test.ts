@@ -110,4 +110,20 @@ describe('Scene One: Rocky on "Look!"', () => {
     session.advance(2);
     expect(session.state()).toEqual(scene(session.frame));
   });
+
+  it('has Robotnik call "Come here little one-" after Rocky, facing where he fled', () => {
+    const line = beats["robotnik-come-here"];
+    expect(cues.find(({ beat }) => beat === "robotnik-come-here")).toMatchObject({
+      type: "dialogue",
+      speaker: "ROBOTNIK",
+    });
+    expect(scene(line.start - 1).actors.get("robotnik")?.facing).toBe("left");
+    for (const frame of [line.start, line.start + line.hold - 1]) {
+      expect(scene(frame).actors.get("robotnik")?.facing).toBe("right");
+    }
+    // Rocky fled off to the right earlier.
+    expect(mark("stage-right").x).toBeGreaterThan(
+      scene(line.start).actors.get("robotnik")!.position.x,
+    );
+  });
 });

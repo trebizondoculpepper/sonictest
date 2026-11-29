@@ -236,12 +236,31 @@ describe("Dev Four", () => {
     expect(layer("mario")).toBeGreaterThan(layer("signpost"));
   });
 
+  it("keeps the signpost on the rearmost layer, behind the cast and Motobug", () => {
+    const layer = (id: string) => {
+      const definition = sceneOneCast.find((member) => member.id === id)!;
+      const instance = new ObjectInstance(definition, objectTraitRegistry());
+      try {
+        return instance.capability<StageLayer>(STAGE_LAYER)?.layer ?? 0;
+      } finally {
+        instance.dispose();
+      }
+    };
+    const others = sceneOneCast.filter(({ id }) => id !== "signpost").map(({ id }) => layer(id));
+    expect(layer("signpost")).toBeLessThan(Math.min(...others));
+  });
+
   it("turns Sonic and the officer toward Robotnik's voice, then the officer follows the argument", () => {
     const facing = (actor: string, frame: number) =>
       evaluateScene(cues, openings, frame).actors.get(actor);
-    const voice = beats["all-turn"].at;
-    expect(facing("police-officer", voice - 1)?.facing).toBe("left");
-    for (const actor of ["sonic", "police-officer"]) {
+    // The officer turns as Robotnik's offstage voice speaks; Sonic turns after it.
+    const turns = {
+      "police-officer": beats["officer-turns-to-voice"].at,
+      sonic: beats["all-turn"].at,
+    };
+    expect(turns["police-officer"]).toBe(beats["robotnik-calls"].start);
+    expect(facing("police-officer", turns["police-officer"] - 1)?.facing).toBe("left");
+    for (const [actor, voice] of Object.entries(turns)) {
       const before = facing(actor, voice - 1)!;
       const after = facing(actor, voice)!;
       expect(after.facing).toBe("right");
@@ -251,6 +270,57 @@ describe("Dev Four", () => {
     }
     expect(facing("police-officer", beats["officer-turns-to-sonic"].at)?.facing).toBe("left");
     expect(facing("police-officer", beats["officer-turns-to-robotnik"].at)?.facing).toBe("right");
+  });
+
+  it("faces the officer toward whoever speaks, and toward Sonic as he addresses him", () => {
+    const officerFacing = (frame: number) =>
+      evaluateScene(cues, openings, frame).actors.get("police-officer")?.facing;
+    // Who each line is spoken toward: the speaker's side for others' lines, the addressee for his.
+    const expected: Record<string, "left" | "right"> = {
+      "officer-ask": "left",
+      "sonic-say-what": "left",
+      "sonic-protest": "left",
+      "officer-sign": "left",
+      "sonic-peace": "left",
+      "robotnik-calls": "right",
+      "officer-ah": "right",
+      "robotnik-thanks": "right",
+      "sonic-torturers": "left",
+      "robotnik-framing": "right",
+      "sonic-trapped": "left",
+      "robotnik-hurtful": "right",
+      "sonic-burrows": "left",
+      "rocky-help": "right",
+      "sonic-see": "left",
+      "officer-opinion": "left",
+      "sonic-displaced": "left",
+      "officer-promised": "left",
+      "robotnik-rhetoric": "right",
+      "officer-not-charging": "left",
+      "sonic-what": "left",
+      "robotnik-compensation": "right",
+      "officer-fifty": "left",
+      "robotnik-come-here": "right",
+      "sonic-good-luck": "left",
+      "officer-another-fifty": "left",
+      "mario-its-a-me": "left",
+      "officer-pipe-diving": "left",
+    };
+    for (const [line, side] of Object.entries(expected)) {
+      const { start, hold } = beats[line];
+      // By the first word, and held through the line.
+      for (const frame of [start, start + Math.floor(hold / 2), start + hold - 1]) {
+        expect([line, frame, officerFacing(frame)]).toEqual([line, frame, side]);
+      }
+    }
+    // Stepping through frame by frame agrees with jumping to each frame.
+    const { start, hold } = beats["officer-not-charging"];
+    const session = new PerformanceSession(cues, openings, "wide");
+    session.seek(start - 2);
+    session.run("toggle-play");
+    for (let i = 0; i < 4; i++) session.advance(1 / 24);
+    expect(session.state().actors.get("police-officer")?.facing).toBe(officerFacing(session.frame));
+    expect(officerFacing(start + hold - 1)).toBe("left");
   });
 
   it('spins the signpost to Sonic\'s V-sign before "this?" and holds it through the line', () => {
