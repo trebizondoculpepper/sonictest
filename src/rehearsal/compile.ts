@@ -1,3 +1,4 @@
+import { SECOND_MARK } from "../traits/second-mark";
 import type { SceneBlocking } from "../blocking/types";
 import { TIMELINE_FPS } from "../blocking/types";
 import type { RehearsalBlocking } from "../scenes/dev-two.blocking";
@@ -65,6 +66,7 @@ export function compileRehearsal(
         set: blocking.set,
         camera: blocking.camera,
         fps: TIMELINE_FPS,
+        ...(blocking.marks ? { marks: blocking.marks } : {}),
         opening: { [actor]: opening },
         beats: { [id]: beat },
       },
@@ -109,14 +111,52 @@ export function compileRehearsal(
       ...walk,
       to: blocking.exits.right,
     });
-    if (bringOn && sendOffLeft && sendOffRight) {
+    // A second mark: an actor whose Second Mark trait declares the capability walks there from
+    // their spot, and back, with their own walk cycle. Blocking supplies the mark and timing.
+    const second = entry.secondMark;
+    if (second && !actors.get(entry.actor)?.capabilities.has(SECOND_MARK)) {
+      diagnostics.push({
+        file,
+        line: 1,
+        message: `${entry.actor} has a second mark in blocking but no Second Mark trait.`,
+      });
+      continue;
+    }
+    const stops = second
+      ? {
+          toSecondMark: scene("enters", "to-second-mark", onstage, {
+            start: 0,
+            arrive: second.walkFrames,
+            cycle: entry.cycle,
+            from: entry.mark,
+            to: second.mark,
+            ...(second.arrivalFacing ? { arrivalFacing: second.arrivalFacing } : {}),
+          }),
+          toFirstMark: scene(
+            "enters",
+            "to-first-mark",
+            { ...onstage, mark: second.mark, facing: second.arrivalFacing ?? onstage.facing },
+            {
+              start: 0,
+              arrive: second.walkFrames,
+              cycle: entry.cycle,
+              from: second.mark,
+              to: entry.mark,
+              ...(entry.arrivalFacing ? { arrivalFacing: entry.arrivalFacing } : {}),
+            },
+          ),
+        }
+      : {};
+    const extra = Object.entries(stops);
+    if (bringOn && sendOffLeft && sendOffRight && extra.every(([, cue]) => cue)) {
       moves.set(entry.actor, {
         label: name,
         mark: entry.mark,
-        moves: new Map([
+        moves: new Map<string, Cue>([
           ["bringOn", bringOn],
           ["sendOffLeft", sendOffLeft],
           ["sendOffRight", sendOffRight],
+          ...extra.map(([move, cue]) => [move, cue!] as const),
         ]),
       });
     }
