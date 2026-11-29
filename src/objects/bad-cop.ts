@@ -60,6 +60,9 @@ export const badCopClips: readonly Clip[] = [
   clip("run", "Run", "Run", 4, true),
   // Idle's first frame, held: the officer settled and at ease.
   clip("settled", "Settled (held)", "Idle", 6, false, 0),
+  // Walk's third frame, held: the passing pose, feet together, baton carried at the chest and not
+  // pointed at anyone. A friendlier waiting stance than his combat-ready Idle.
+  clip("waiting", "Waiting (held)", "Walk", 6, false, 2),
 ];
 
 /** Keep the officer’s screenplay cues available even when supplied artwork is absent. */

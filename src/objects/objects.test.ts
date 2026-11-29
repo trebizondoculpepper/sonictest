@@ -197,12 +197,18 @@ describe("Bad Cop (supplied pack)", () => {
       expect(badCopClips.find(({ name }) => name === "settled")?.frames[0].rect).toEqual(
         badCopClips[0].frames[0].rect,
       );
+      // The held waiting pose reuses Walk's third frame.
+      const walk = badCopClips.find(({ name }) => name === "walk")!;
+      expect(badCopClips.find(({ name }) => name === "waiting")?.frames[0].rect).toEqual(
+        walk.frames[2].rect,
+      );
       expect(badCopClips.map(({ name, frames, loop }) => [name, frames.length, loop])).toEqual([
         ["idle", 7, true],
         ["walk", 12, true],
         ["baton-smack", 12, false],
         ["run", 8, true],
         ["settled", 1, false],
+        ["waiting", 1, false],
       ]);
     },
   );
@@ -210,7 +216,7 @@ describe("Bad Cop (supplied pack)", () => {
   it.skipIf(!hasBadCopPack)("gives every frame its own slot on the strip", () => {
     // The held settled pose reuses Idle's first slot rather than adding one.
     const xs = badCopClips
-      .filter(({ name }) => name !== "settled")
+      .filter(({ name }) => !["settled", "waiting"].includes(name))
       .flatMap(({ frames }) => frames.map(({ rect }) => rect.x / 128));
     expect(new Set(xs).size).toBe(xs.length);
     expect(Math.min(...xs)).toBe(0);
