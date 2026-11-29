@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { compileSceneOne } from "../dev-four/scene-one";
+import type { DialogueCue, PlaceholderCue } from "../screenplay/cues";
 import { sceneOneRecordings } from "../scenes/scene-one.recordings";
 import {
   bindRecordings,
@@ -90,6 +91,32 @@ describe("recording manifest", () => {
       ["invalid-take", `${FILE}#officer-ask`],
     ]);
     expect(binding.diagnostics[1].source?.file).toBe("doc/scripts/scene-one.md");
+  });
+
+  it("binds a line that also has a rehearsal stand-in note under the same beat", () => {
+    const line = cues.find((cue): cue is DialogueCue => cue.type === "dialogue")!;
+    const note: PlaceholderCue = {
+      type: "placeholder",
+      kind: "stand-in",
+      source: line.source,
+      beat: line.beat,
+      actor: line.actor,
+      start: line.start,
+      end: line.end,
+      description: "stand-in",
+    };
+    const binding = bindRecordings(
+      [line, note],
+      { takes: { [line.beat]: { asset: "a.wav", in: 0, out: 1 } } },
+      FILE,
+    );
+    expect(binding.ok && binding.takes.map(({ cue }) => cue)).toEqual([line]);
+  });
+
+  it("treats only the manifest's own entries as takes", () => {
+    const line = { ...cues.find(({ type }) => type === "dialogue")!, beat: "constructor" };
+    const binding = bindRecordings([line], { takes: {} }, FILE);
+    expect(binding.ok && [binding.takes.length, binding.missing.length]).toEqual([0, 1]);
   });
 
   it("binds Scene One's committed manifest", () => {

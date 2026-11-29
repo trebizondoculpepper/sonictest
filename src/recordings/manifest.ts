@@ -73,9 +73,15 @@ export function bindRecordings(
   manifest: RecordingManifest,
   manifestFile: string,
 ): RecordingBinding {
-  const byBeat = new Map(cues.map((cue) => [cue.beat, cue]));
+  // A beat can have several cues, such as a line and its rehearsal stand-in note; the line wins.
+  const byBeat = new Map<string, Cue>();
+  for (const cue of cues) {
+    if (cue.type === "dialogue" || !byBeat.has(cue.beat)) byBeat.set(cue.beat, cue);
+  }
+  // Only the manifest's own entries count, so a beat named like an Object property isn't bound.
+  const chosen = new Map(Object.entries(manifest.takes));
   const diagnostics: RecordingDiagnostic[] = [];
-  for (const [beat, take] of Object.entries(manifest.takes)) {
+  for (const [beat, take] of chosen) {
     const entry = `${manifestFile}#${beat}`;
     const cue = byBeat.get(beat);
     if (!cue) {
@@ -106,11 +112,11 @@ export function bindRecordings(
   return {
     ok: true,
     takes: dialogue.flatMap((cue) => {
-      const take = manifest.takes[cue.beat];
+      const take = chosen.get(cue.beat);
       return take ? [{ cue, take }] : [];
     }),
     missing: dialogue.flatMap((cue) =>
-      manifest.takes[cue.beat] ? [] : [{ cue, reason: "No take chosen in the recording manifest" }],
+      chosen.has(cue.beat) ? [] : [{ cue, reason: "No take chosen in the recording manifest" }],
     ),
   };
 }
