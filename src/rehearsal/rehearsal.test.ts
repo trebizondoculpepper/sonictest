@@ -63,13 +63,13 @@ describe("Dev Two compile", () => {
       ...devTwoBlocking,
       actors: [
         { actor: "sonic", entrance: "wings", cycle: "walk", walkFrames: 24 },
-        { actor: "robotnik", entrance: "stage-right", cycle: "run", walkFrames: 24 },
+        { actor: "robotnik", entrance: "stage-right", cycle: "moonwalk", walkFrames: 24 },
       ],
     });
     expect(bad.ok).toBe(false);
     const messages = bad.ok ? [] : bad.diagnostics.map(({ message }) => message);
     expect(messages.some((m) => m.includes('unknown mark "wings"'))).toBe(true);
-    expect(messages.some((m) => m.includes('cycle "run", which robotnik does not have'))).toBe(
+    expect(messages.some((m) => m.includes('cycle "moonwalk", which robotnik does not have'))).toBe(
       true,
     );
   });
