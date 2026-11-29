@@ -1,4 +1,4 @@
-import type { Clip } from "../animation/clip";
+import type { Clip, ClipFrame } from "../animation/clip";
 import type { SheetSettings } from "../traits/animation-clips";
 import type { ObjectDefinition } from "../traits/host";
 
@@ -9,7 +9,14 @@ import type { ObjectDefinition } from "../traits/host";
 export const robotnikSheet: SheetSettings = {
   asset: "robotnik-classic",
   backgroundPixel: [19, 45],
+  // Every frame has its own magenta cell, so there are no neighbours to strip. Isolation would
+  // drop detached details that touch a cell edge, such as a foot in the run's passing pose.
+  isolate: false,
 };
+
+/** Frames from magenta cells, each shown for `ticks` 60 Hz ticks. */
+const cells = (ticks: number, ...rects: [number, number, number, number][]): ClipFrame[] =>
+  rects.map(([x, y, width, height]) => ({ rect: { x, y, width, height }, ticks }));
 
 export const robotnikClips: readonly Clip[] = [
   {
@@ -35,6 +42,73 @@ export const robotnikClips: readonly Clip[] = [
     loop: true,
     facing: "right",
     baseline: 244,
+  },
+  {
+    name: "run",
+    label: "Run",
+    // RUN (CLASSIC), three frames. Heads align at row 192: the first frame is the airborne
+    // stride, and the second (like the walk's passing pose) is drawn three rows lower.
+    frames: [
+      ...cells(5, [139, 192, 58, 43]),
+      { rect: { x: 199, y: 192, width: 46, height: 55 }, ticks: 5, ground: 247 },
+      ...cells(5, [247, 192, 51, 52]),
+    ],
+    loop: true,
+    facing: "right",
+    baseline: 244,
+  },
+  {
+    name: "laugh",
+    label: "Laugh",
+    // LAUGH, two frames.
+    frames: cells(8, [97, 38, 36, 54], [135, 38, 36, 54]),
+    loop: true,
+    facing: "right",
+    baseline: 92,
+  },
+  {
+    name: "shocked",
+    label: "Shocked",
+    // SHOCKED: a single held pose.
+    frames: cells(60, [221, 38, 36, 54]),
+    loop: false,
+    facing: "right",
+    baseline: 92,
+  },
+  {
+    name: "angry",
+    label: "Angry",
+    // ANGRY, two frames.
+    frames: cells(6, [656, 39, 40, 53], [698, 37, 40, 55]),
+    loop: true,
+    facing: "right",
+    baseline: 92,
+  },
+  {
+    name: "tinkering",
+    label: "Tinkering",
+    // TINKERING, two frames.
+    frames: cells(10, [570, 38, 41, 54], [613, 38, 41, 54]),
+    loop: true,
+    facing: "right",
+    baseline: 92,
+  },
+  {
+    name: "jump",
+    label: "Jump",
+    // JUMP, five frames played once: crouch, spring, airborne, and landing. The pose stays
+    // anchored on the ground line; any height in the air belongs to blocking.
+    frames: cells(
+      6,
+      [594, 633, 38, 48],
+      [634, 635, 40, 46],
+      [676, 633, 38, 48],
+      [716, 631, 40, 50],
+      [758, 631, 39, 50],
+    ),
+    loop: false,
+    facing: "right",
+    baseline: 681,
   },
 ];
 
