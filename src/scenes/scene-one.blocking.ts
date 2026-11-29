@@ -58,7 +58,15 @@ export const sceneOneBlocking: SceneBlocking = {
     }, // line 5
     "motobug-disappears": withArtwork(
       badniksSheetUrl,
-      { to: "badnik-impact", start: 84, arrive: 85, cycle: "hold" },
+      {
+        to: "badnik-impact",
+        start: 84,
+        arrive: 85,
+        cycle: "hold",
+        // Motobug just vanishes for now; the caption marks the missing effect at the impact.
+        standIn: "Motobug breaks apart as Sonic spins through. Badnik destruction effect pending.",
+        standInHold: 6,
+      },
       {
         pending: "Motobug disappears at impact. Local Motobug artwork unavailable.",
         start: 84,

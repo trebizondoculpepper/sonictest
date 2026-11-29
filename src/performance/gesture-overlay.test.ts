@@ -46,6 +46,24 @@ describe("gestures over the blocking", () => {
     expect(after.tick).toBeGreaterThan(pose([early, spin], 30).tick);
   });
 
+  it("return to the blocking cycle when a later gesture releases a freeze that held a gesture", () => {
+    const wave: Cue = { ...spin, beat: "wave", start: 40, end: 50, cycle: "wave" };
+    expect(pose([spin, freeze, wave], 35).cycle).toBe("spin");
+    expect(pose([spin, freeze, wave], 45).cycle).toBe("wave");
+    expect(pose([spin, freeze, wave], 60).cycle).toBe("idle");
+  });
+
+  it("let a freeze after a released one capture the pose actually showing", () => {
+    const first: Cue = { ...freeze, at: 5 };
+    const second: Cue = { ...freeze, beat: "freeze-2", at: 40 };
+    const cues = [first, spin, second];
+    const before = pose(cues, 39);
+    expect(before.cycle).toBe("idle");
+    // Idle resumed at the gesture's end (30): 10 frames on at the second freeze.
+    expect(pose(cues, 40)).toEqual({ ...before, tick: 25 });
+    expect(pose(cues, 60)).toEqual(pose(cues, 40));
+  });
+
   it("let a freeze on a gesture's first frame hold that frame throughout", () => {
     const together: Cue = { ...freeze, at: 10 };
     const held = pose([spin, together], 10);

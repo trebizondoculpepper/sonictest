@@ -56,6 +56,12 @@ describe("Dev Four", () => {
       "badnik-impact",
     );
     expect(atImpact.position.x).toBeCloseTo(mark.x);
+    // The missing destruction effect is captioned at the impact.
+    expect(
+      scene(impact).captions.some(({ text }) =>
+        /destruction effect pending|artwork unavailable/i.test(text),
+      ),
+    ).toBe(true);
     // Still rolling until he reaches Left Spot, then upright in his idle facing the rabbit.
     expect(sonicAt(arrive - 1)?.cycle).toBe("spin");
     expect(sonicAt(arrive)).toMatchObject({ cycle: "idle", facing: "right" });
