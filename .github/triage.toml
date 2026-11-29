@@ -2,7 +2,5 @@
 # Change them with `pdb config set KEY VALUE`; see `pdb config help`.
 
 schemaVersion = 1
-
-[briefing]
-engine = "datalog"
+processGuide = false
 
