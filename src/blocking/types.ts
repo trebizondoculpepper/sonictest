@@ -24,6 +24,12 @@ export interface FreezeBlocking {
   readonly at: Frame;
 }
 
+/** Turn the actor where they stand to face a mark. */
+export interface FaceBlocking {
+  readonly at: Frame;
+  readonly toward: MarkName;
+}
+
 /** Play a configured pose or animation on a timed interval. */
 export interface GestureBlocking {
   readonly start: Frame;
@@ -77,6 +83,7 @@ export type CueBlocking =
   | ((
       | DialogueBlocking
       | FreezeBlocking
+      | FaceBlocking
       | GestureBlocking
       | EntranceBlocking
       | ExitBlocking
