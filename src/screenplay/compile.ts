@@ -1,7 +1,8 @@
 import type { SceneBlocking } from "../blocking/types";
 import { resolveMark, type MarkPosition } from "../sets/marks";
 import type { SetDefinition } from "../sets/types";
-import type { Cue, CueSource, MoveCue } from "./cues";
+import type { Frame } from "../blocking/types";
+import type { Cue, CueSource, DialogueCue, FreezeCue, MoveCue } from "./cues";
 import { positionAt } from "./evaluate";
 import type { FieldType, ParsedBeat, ParsedScreenplay } from "./types";
 
@@ -179,21 +180,17 @@ export function compileScene(input: CompileInput): CompileResult {
     }
 
     const source: CueSource = { file: screenplay.file, line: beat.line, text: beat.source };
-    const cue = cueBuilders[beat.step.name]?.({ beat, entry, set, positions, cues, source });
-    if (typeof cue === "string") diagnostics.push({ ...at, message: cue });
-    else if (cue) cues.push(cue);
-    else diagnostics.push({ ...at, message: `No cue builder for step "${beat.step.name}".` });
+    const handler = stepHandlers[beat.step.name];
+    if (!handler) {
+      diagnostics.push({ ...at, message: `No cue handler for step "${beat.step.name}".` });
+      continue;
+    }
+    cues.push(handler.build({ beat, entry, set, source }));
   }
 
-  const resolved = resolveExitOrigins(
-    cues,
-    positions,
-    set,
-    diagnostics,
-    screenplay.file,
-    blockingFile,
-  );
-  return diagnostics.length > 0 ? { ok: false, diagnostics } : { ok: true, cues: resolved };
+  return diagnostics.length > 0
+    ? { ok: false, diagnostics }
+    : resolveCues(cues, positions, set, blockingFile);
 }
 
 type Positions = Map<string, { mark: string; position: MarkPosition } | undefined>;
@@ -202,100 +199,136 @@ interface BuildContext {
   readonly beat: ParsedBeat;
   readonly entry: Entry;
   readonly set: SetDefinition;
-  /** Opening positions. */
-  readonly positions: Positions;
-  /** Cues emitted so far, for evaluating where actors are. */
-  readonly cues: readonly Cue[];
   readonly source: CueSource;
 }
-type CueBuilder = (context: BuildContext) => Cue | string;
 
-/** Cue builders by step name. Each runs after its blocking has passed validation. */
-const cueBuilders: Record<string, CueBuilder> = {
-  dialogue: ({ beat, entry, source }) => ({
-    type: "dialogue",
-    source,
-    beat: beat.id,
-    actor: beat.actor,
-    start: entry.start as number,
-    end: (entry.start as number) + (entry.hold as number),
-    text: beat.dialogue!.text,
-    offscreen: beat.dialogue!.offscreen,
-  }),
-  freeze: ({ beat, entry, source }) => ({
-    type: "freeze",
-    source,
-    beat: beat.id,
-    actor: beat.actor,
-    at: entry.at as number,
-  }),
-  entrance: ({ beat, entry, set, source }) => ({
-    type: "entrance",
-    source,
-    beat: beat.id,
-    actor: beat.actor,
-    start: entry.start as number,
-    arrive: entry.arrive as number,
-    fromMark: entry.from as string,
-    toMark: entry.to as string,
-    from: resolveMark(set, entry.from as string),
-    to: resolveMark(set, entry.to as string),
-    cycle: entry.cycle as string,
-    ...(entry.arrivalFacing ? { arrivalFacing: entry.arrivalFacing as "left" | "right" } : {}),
-  }),
-  // An exit's origin depends on every earlier cue by time, so it is resolved after all cues
-  // are built (see resolveExitOrigins).
-  exit: ({ beat, entry, set, source }) => ({
-    type: "exit",
-    source,
-    beat: beat.id,
-    actor: beat.actor,
-    start: entry.start as number,
-    arrive: entry.arrive as number,
-    fromMark: undefined,
-    toMark: entry.to as string,
-    from: undefined,
-    to: resolveMark(set, entry.to as string),
-    cycle: entry.cycle as string,
-  }),
+interface ResolveContext {
+  readonly set: SetDefinition;
+  /** Where the cue's actor is at a frame, from every other cue (already resolved if earlier). */
+  readonly positionAt: (frame: Frame) => MarkPosition | undefined;
+}
+
+/**
+ * What a step does at compile time: build its cue from validated blocking, give the frame it
+ * takes effect, and optionally resolve state that depends on other cues by time.
+ */
+interface StepHandler {
+  readonly build: (context: BuildContext) => Cue;
+  readonly frame: (cue: Cue) => Frame;
+  readonly resolve?: (cue: Cue, context: ResolveContext) => Cue | string;
+}
+
+const moveFields = ({ beat, entry, set, source }: BuildContext) => ({
+  source,
+  beat: beat.id,
+  actor: beat.actor,
+  start: entry.start as number,
+  arrive: entry.arrive as number,
+  toMark: entry.to as string,
+  to: resolveMark(set, entry.to as string),
+  cycle: entry.cycle as string,
+});
+
+/** The mark at a position, if the position is exactly on one. */
+function markAt(set: SetDefinition, position: MarkPosition) {
+  return Object.keys(set.marks).find((mark) => {
+    const at = resolveMark(set, mark);
+    return at.x === position.x && at.y === position.y && at.z === position.z;
+  });
+}
+
+/** Step handlers by step name. Each builds after its blocking has passed validation. */
+const stepHandlers: Record<string, StepHandler> = {
+  dialogue: {
+    build: ({ beat, entry, source }) => ({
+      type: "dialogue",
+      source,
+      beat: beat.id,
+      actor: beat.actor,
+      start: entry.start as number,
+      end: (entry.start as number) + (entry.hold as number),
+      text: beat.dialogue!.text,
+      offscreen: beat.dialogue!.offscreen,
+    }),
+    frame: (cue) => (cue as DialogueCue).start,
+  },
+  freeze: {
+    build: ({ beat, entry, source }) => ({
+      type: "freeze",
+      source,
+      beat: beat.id,
+      actor: beat.actor,
+      at: entry.at as number,
+    }),
+    frame: (cue) => (cue as FreezeCue).at,
+  },
+  entrance: {
+    build: (context) => ({
+      type: "entrance",
+      ...moveFields(context),
+      fromMark: context.entry.from as string,
+      from: resolveMark(context.set, context.entry.from as string),
+      ...(context.entry.arrivalFacing
+        ? { arrivalFacing: context.entry.arrivalFacing as "left" | "right" }
+        : {}),
+    }),
+    frame: (cue) => (cue as MoveCue).start,
+  },
+  exit: {
+    // An exit starts wherever the actor is when it begins, which depends on other cues.
+    build: (context) => ({
+      type: "exit",
+      ...moveFields(context),
+      fromMark: undefined,
+      from: undefined,
+    }),
+    frame: (cue) => (cue as MoveCue).start,
+    resolve: (cue, { set, positionAt: at }) => {
+      const move = cue as MoveCue;
+      const from = at(move.start);
+      if (!from) return `Beat "${move.beat}": ${move.actor} cannot exit while offstage.`;
+      return { ...move, from, fromMark: markAt(set, from) };
+    },
+  },
 };
 
 /**
- * Give each exit the position the actor is actually at when it starts, in timeline order, so
- * retiming beats (even against screenplay order) never makes an actor jump.
+ * Run each handler's resolve step in timeline order, so state that depends on earlier cues
+ * (such as where an exit starts) follows the authored timing, not screenplay order.
  */
-function resolveExitOrigins(
+function resolveCues(
   cues: readonly Cue[],
   positions: Positions,
   set: SetDefinition,
-  diagnostics: CompileDiagnostic[],
-  file: string,
   blockingFile: string,
-): Cue[] {
+): CompileResult {
   const result = [...cues];
-  const exits = result
-    .map((cue, index) => ({ cue, index }))
-    .filter((item): item is { cue: MoveCue; index: number } => item.cue.type === "exit")
-    .sort((a, b) => a.cue.start - b.cue.start);
-  for (const { cue, index } of exits) {
+  const diagnostics: CompileDiagnostic[] = [];
+  const order = result
+    .map((cue, index) => ({ index, frame: stepHandlers[cue.type].frame(cue) }))
+    .sort((a, b) => a.frame - b.frame);
+  for (const { index } of order) {
+    const cue = result[index];
+    const resolve = stepHandlers[cue.type].resolve;
+    if (!resolve) continue;
     const others = result.filter((_, i) => i !== index);
-    const from = positionAt(others, cue.actor, cue.start, positions.get(cue.actor)?.position);
-    if (!from) {
+    const opening = positions.get(cue.actor)?.position;
+    const resolved = resolve(cue, {
+      set,
+      positionAt: (frame) => positionAt(others, cue.actor, frame, opening),
+    });
+    if (typeof resolved === "string") {
       diagnostics.push({
-        file,
+        file: cue.source.file,
         line: cue.source.line,
         blocking: `${blockingFile}#${cue.beat}`,
-        message: `Beat "${cue.beat}": ${cue.actor} cannot exit while offstage.`,
+        message: resolved,
       });
-      continue;
+    } else {
+      result[index] = resolved;
     }
-    const fromMark = Object.keys(set.marks).find((mark) => {
-      const position = resolveMark(set, mark);
-      return position.x === from.x && position.y === from.y && position.z === from.z;
-    });
-    result[index] = { ...cue, from, fromMark };
   }
-  return result;
+  return diagnostics.length > 0 ? { ok: false, diagnostics } : { ok: true, cues: result };
 }
 
 /** One line per diagnostic, for the console and rehearsal UI. */
