@@ -101,8 +101,9 @@ export const sceneOneBlocking: SceneBlocking = {
     "sonic-v-sign": {
       start: 240,
       hold: 24,
+      // His raised hand plays the V-sign for this pass; a full-body pose follows only if it
+      // doesn't sell the joke.
       cycle: "v-sign",
-      standIn: "Sonic’s V-sign uses the raised-hand stand-in.",
     }, // line 17
     "sonic-catchphrase": { start: 270, hold: 51 }, // line 21
     "officer-calls": { start: 327, hold: 60 }, // line 25
@@ -129,7 +130,6 @@ export const sceneOneBlocking: SceneBlocking = {
       start: 1557,
       hold: 24,
       cycle: "v-sign",
-      standIn: "Sonic holds up the raised-hand stand-in for the V-sign.",
     }, // line 69
     "officer-pushing": { start: 1587, hold: 87 }, // line 73
     "sonic-peace": { start: 1680, hold: 51 }, // line 77

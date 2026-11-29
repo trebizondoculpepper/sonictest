@@ -91,14 +91,16 @@ describe("Dev Four", () => {
     expect(sonicAt(beats["sonic-safe"].start)?.position).toEqual(arrival.position);
   });
 
-  it("plays the V-sign stand-in during its cue and returns to idle afterward", () => {
-    const { start, hold } = beats["sonic-v-sign"];
+  it("raises Sonic's hand on both V-sign beats, with no stand-in caption, then returns to idle", () => {
     const ownedActors = actorBehaviours(sceneOneCast);
     try {
       const at = (frame: number) => evaluateScene(cues, openings, frame, ownedActors.behaviours);
-      expect(at(start).actors.get("sonic")).toMatchObject({ cycle: "v-sign" });
-      expect(at(start).captions[0]).toMatchObject({ speaker: "[STAND-IN]" });
-      expect(at(start + hold).actors.get("sonic")?.cycle).toBe("idle");
+      for (const beat of ["sonic-v-sign", "sonic-holds-v-sign"]) {
+        const { start, hold } = beats[beat];
+        expect(at(start).actors.get("sonic")).toMatchObject({ cycle: "v-sign" });
+        expect(at(start).captions.map(({ speaker }) => speaker)).not.toContain("[STAND-IN]");
+        expect(at(start + hold).actors.get("sonic")?.cycle).toBe("idle");
+      }
     } finally {
       ownedActors.dispose();
     }
