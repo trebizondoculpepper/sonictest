@@ -72,6 +72,42 @@ describe("rehearsal compile", () => {
     ]);
   });
 
+  describe("an actor with no artwork in this checkout", () => {
+    // The officer as if his local pack were absent: a cast member with no cycles at all.
+    const withoutArt = (b: SceneBlocking["beats"]) => ({
+      ...input(b),
+      actors: new Map([
+        ...actors,
+        ["police-officer", { ...actors.get("police-officer")!, cycles: new Set<string>() }],
+      ]),
+    });
+
+    it("shows the cue only as a placeholder over its frames", () => {
+      const result = compileRehearsal(withoutArt(beats()));
+      expect(result.ok).toBe(true);
+      if (!result.ok) return;
+      expect(result.cues.some(({ type }) => type === "entrance")).toBe(false);
+      expect(result.notes?.find(({ beat }) => beat === "cop-in")).toMatchObject({
+        kind: "missing-animation",
+        start: 30,
+        end: 78,
+      });
+    });
+
+    it("still reports bad marks and timing", () => {
+      const result = compileRehearsal(
+        withoutArt(
+          beats({
+            "cop-in": { from: "nowhere", to: "centre", start: 80, arrive: 40, cycle: "walk" },
+          }),
+        ),
+      );
+      expect(result.ok).toBe(false);
+      const messages = result.ok ? [] : result.diagnostics.map(formatDiagnostic).join("\n");
+      expect(messages).toMatch(/nowhere/);
+    });
+  });
+
   it("keeps a missing animation's authored frames as a placeholder without moving later cues", () => {
     const result = compileRehearsal(
       input(

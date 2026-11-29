@@ -22,11 +22,13 @@ export const sceneOneBlocking: SceneBlocking = {
   set: "green-hill-day",
   camera: "wide",
   fps: TIMELINE_FPS,
-  marks: { "badnik-impact": 65 },
+  // Mario comes in from the other side to the officer's entrance and stops left of Sonic.
+  marks: { "badnik-impact": 65, "mario-stop": 20 },
   opening: {
     sonic: "offstage",
     "police-officer": "offstage",
     robotnik: "offstage",
+    mario: "offstage",
   },
   beats: {
     "badnik-trundles": withArtwork(
@@ -186,9 +188,12 @@ export const sceneOneBlocking: SceneBlocking = {
     "sonic-good-luck": { start: 4914, hold: 96 }, // line 183
     "officer-another-fifty": { start: 5016, hold: 78 }, // line 187
     "mario-enters": {
-      pending: "Mario enters from the other side of the stage. No Mario actor or artwork.",
+      from: "stage-left",
+      to: "mario-stop",
       start: 5100,
-      end: 5148,
+      arrive: 5148,
+      cycle: "walk",
+      arrivalFacing: "right",
     }, // line 189
     "mario-its-a-me": { start: 5154, hold: 51 }, // line 193
     "sonic-face-palms": {

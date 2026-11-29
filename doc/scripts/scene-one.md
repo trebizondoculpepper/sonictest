@@ -204,7 +204,7 @@ Good luck little guy, you 'gotta go fast'.
 
 That's another fifty rings. Mr Hedgehog
 
-[MARIO enters from the other side of the stage.] {#mario-enters}
+[MARIO enters.] {#mario-enters}
 
 **MARIO** {#mario-its-a-me}
 

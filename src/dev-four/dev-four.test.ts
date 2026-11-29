@@ -12,6 +12,9 @@ import { rooms } from "../rooms";
 import { sceneOneBlocking } from "../scenes/scene-one.blocking";
 import type { PlaceholderCue } from "../screenplay/cues";
 import { compileSceneOne } from "./scene-one";
+import { marioSheetUrl } from "../sprites/mario-sheet";
+import { resolveMark } from "../sets/marks";
+import { greenHillDay } from "../sets/green-hill-day";
 
 const { result, openings } = compileSceneOne();
 if (!result.ok) throw new Error("Scene One must compile for rehearsal");
@@ -109,6 +112,38 @@ describe("Dev Four", () => {
       expect(state.actors.get("police-officer")?.cycle).toBe("walk");
     } finally {
       officer.dispose();
+    }
+  });
+
+  it("walks Mario in from Stage Left to Mario Stop, or captions his missing art, on schedule", () => {
+    const { start, arrive } = beats["mario-enters"];
+    const scene = (frame: number) => evaluateScene(cues, openings, frame);
+    const line = beats["mario-its-a-me"].start;
+    expect(at(line).map(({ text }) => text)).toEqual(["It’s-a me, Mario!"]);
+    if (marioSheetUrl) {
+      expect(scene(start + 12).actors.get("mario")?.cycle).toBe("walk");
+      const landed = scene(arrive).actors.get("mario");
+      const mark = resolveMark(
+        { ...greenHillDay, marks: { ...greenHillDay.marks, ...sceneOneBlocking.marks } },
+        "mario-stop",
+      );
+      expect(landed).toMatchObject({ position: mark, facing: "right", cycle: "idle" });
+      expect(result.ok && result.notes?.some(({ beat }) => beat === "mario-enters")).toBe(false);
+      // Played through, the entrance lands on the same pose as jumping straight to it.
+      const session = new PerformanceSession(cues, openings, sceneOneBlocking.camera);
+      session.seek(start - 24);
+      session.run("toggle-play");
+      for (let i = 0; i < 6; i++) session.advance(0.5);
+      expect(session.frame).toBe(arrive);
+      expect(session.state().actors.get("mario")).toEqual(landed);
+    } else {
+      expect(scene(arrive).actors.has("mario")).toBe(false);
+      expect(at(start)).toEqual([
+        expect.objectContaining({
+          speaker: "[MISSING ANIMATION]",
+          text: expect.stringMatching(/no artwork/),
+        }),
+      ]);
     }
   });
 

@@ -46,7 +46,8 @@ function authoredSpan(entry: Entry): readonly [Frame, Frame] {
  * Two things become timed placeholders instead of errors, keeping their authored frames so
  * nothing later moves: a beat whose blocking is marked pending (including a direction no step
  * matches yet), and a cue whose animation cycle the actor lacks (which still plays with a cycle
- * the actor has, so its movement is kept). A cue that names a stand-in
+ * the actor has, so its movement is kept; an actor with no animation at all, such as one whose
+ * local artwork is absent, gets the placeholder alone). A cue that names a stand-in
  * plays and also gets a stand-in placeholder. Everything else (bad structure, contradictory
  * timing, unknown actors or marks) is still an error. Placeholders are cues, so the room and
  * the report read the same records.
@@ -88,6 +89,8 @@ export function compileRehearsal(
   const pendingErrors: CompileDiagnostic[] = [];
   /** Cues compiled with a stand-in cycle so their other fields are still validated. */
   const missingCycles = new Map<string, string>();
+  /** Cues of actors with no animation at all: validated, then shown only as placeholders. */
+  const noArtwork = new Map<string, string>();
 
   for (const [id, entry] of Object.entries(entries)) {
     const beat = beats.get(id);
@@ -120,6 +123,14 @@ export function compileRehearsal(
     const cycle = entry.cycle;
     const capabilities = beat ? input.actors.get(beat.actor) : undefined;
     const available = capabilities ? [...capabilities.cycles][0] : undefined;
+    if (typeof cycle === "string" && beat && capabilities && available === undefined) {
+      // The actor has no animation at all here, such as a cast member whose artwork is
+      // local-only and absent from this checkout. The cue still compiles, so its marks, timing
+      // and capabilities are checked, then it is shown only as a placeholder over its frames.
+      noArtwork.set(id, cycle);
+      kept[id] = entry as unknown as CueBlocking;
+      continue;
+    }
     if (typeof cycle === "string" && available && !capabilities!.cycles.has(cycle)) {
       // Validate everything else about the cue with a cycle the actor has, then show the
       // missing animation as a placeholder over the cue's frames.
@@ -142,6 +153,20 @@ export function compileRehearsal(
     },
     blocking: { ...blocking, beats: kept } as SceneBlocking,
     blockingFile,
+    // An actor with no animation is lent the cycle its cue names, only so the rest validates.
+    actors: new Map(
+      [...input.actors].map(([actor, capabilities]) => {
+        const lent = [...noArtwork]
+          .filter(([id]) => beats.get(id)?.actor === actor)
+          .map(([, cycle]) => cycle);
+        return [
+          actor,
+          lent.length === 0
+            ? capabilities
+            : { ...capabilities, cycles: new Set([...capabilities.cycles, ...lent]) },
+        ];
+      }),
+    ),
   });
   if (!result.ok || pendingErrors.length > 0) {
     return { ok: false, diagnostics: [...(result.ok ? [] : result.diagnostics), ...pendingErrors] };
@@ -150,6 +175,21 @@ export function compileRehearsal(
   const played: Cue[] = [];
   for (const cue of result.cues) {
     const beat = beats.get(cue.beat)!;
+    const absent = noArtwork.get(cue.beat);
+    if (absent !== undefined) {
+      placeholders.push(
+        placeholder(
+          "missing-animation",
+          cue.beat,
+          beat.line,
+          beat.source,
+          beat.actor,
+          cueSpan(cue),
+          `${beat.actor} has no artwork in this checkout (${beat.step.name} with "${absent}" not shown)`,
+        ),
+      );
+      continue;
+    }
     // A cue with a missing animation still plays (with a cycle the actor has) so its movement
     // and everything resolved after it stay consistent; the placeholder says what is missing.
     played.push(cue);
