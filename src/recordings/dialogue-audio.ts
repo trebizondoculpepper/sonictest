@@ -1,6 +1,6 @@
 import type { Frame } from "../blocking/types";
 import type { TraitDefinition } from "../traits/host";
-import type { AudioOutput, Voice } from "./audio-output";
+import { unplayableReason, type AudioOutput, type Voice } from "./audio-output";
 import type { BoundTake } from "./manifest";
 import { voicesAt } from "./playback";
 
@@ -13,6 +13,8 @@ export interface DialogueAudioContext {
   readonly session: {
     readonly frame: Frame;
     readonly playing: boolean;
+    /** Counts playhead jumps; a jump restarts every voice even within the drift tolerance. */
+    readonly seeks: number;
     onChange(listener: () => void): () => void;
   };
   /** The scene's dialogue cues with their chosen takes. */
@@ -20,7 +22,7 @@ export interface DialogueAudioContext {
   readonly audio: AudioOutput;
 }
 
-/** A bound take that can't be played, and why. The scene keeps playing without it. */
+/** A bound take that can't be played as bound, and why. The scene keeps playing. */
 export interface UnavailableTake {
   readonly beat: string;
   readonly asset: string;
@@ -47,6 +49,7 @@ export const dialogueAudio: TraitDefinition<DialogueAudioSettings, DialogueAudio
     const voices = new Map<string, { asset: string; voice: Voice }>();
     const listeners = new Set<() => void>();
     let disposed = false;
+    let seeks = session.seeks;
 
     const stop = (beat: string) => {
       voices.get(beat)?.voice.stop();
@@ -55,12 +58,18 @@ export const dialogueAudio: TraitDefinition<DialogueAudioSettings, DialogueAudio
 
     const update = () => {
       if (session.playing) audio.resume();
+      const jumped = session.seeks !== seeks;
+      seeks = session.seeks;
       const wanted = voicesAt(takes, session.frame, session.playing);
       const keep = new Set(wanted.map(({ beat }) => beat));
       for (const beat of voices.keys()) if (!keep.has(beat)) stop(beat);
       for (const { beat, asset, offset, out } of wanted) {
         const current = voices.get(beat);
-        if (current?.asset === asset && Math.abs(current.voice.position() - offset) <= driftSeconds)
+        if (
+          !jumped &&
+          current?.asset === asset &&
+          Math.abs(current.voice.position() - offset) <= driftSeconds
+        )
           continue;
         stop(beat);
         const voice = audio.start(asset, offset, out);
@@ -80,10 +89,8 @@ export const dialogueAudio: TraitDefinition<DialogueAudioSettings, DialogueAudio
     const capability: DialogueAudio = {
       unavailable: () =>
         takes.flatMap(({ cue, take }) => {
-          const status = audio.status(take.asset);
-          return status.state === "unavailable"
-            ? [{ beat: cue.beat, asset: take.asset, reason: status.reason }]
-            : [];
+          const reason = unplayableReason(take, audio.status(take.asset));
+          return reason ? [{ beat: cue.beat, asset: take.asset, reason }] : [];
         }),
       onChange(listener) {
         listeners.add(listener);

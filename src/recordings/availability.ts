@@ -1,5 +1,5 @@
 import type { CueSource, DialogueCue } from "../screenplay/cues";
-import type { AudioOutput } from "./audio-output";
+import { unplayableReason, type AudioOutput } from "./audio-output";
 import type { RecordingBinding } from "./manifest";
 
 /** A line that rehearses as a caption only, and why. */
@@ -29,7 +29,7 @@ const row = ({ beat, speaker, start, end, source }: DialogueCue, reason: string)
 
 /**
  * Which dialogue lines have no playable take: those the manifest leaves without one, and those
- * whose file this build doesn't have or can't decode. Loads every bound take to find out, and
+ * whose file this build doesn't have, can't decode, or ends before the take's out point. Loads every bound take to find out, and
  * tells listeners as each load settles. Lines are listed in timeline order, whether or not the
  * playhead has reached them.
  */
@@ -46,14 +46,11 @@ export function recordingAvailability(
   }
   return {
     missing() {
-      const status = (asset: string) => audio.status(asset);
       return [
         ...binding.missing.map(({ cue, reason }) => row(cue, reason)),
         ...binding.takes.flatMap(({ cue, take }) => {
-          const state = status(take.asset);
-          return state.state === "unavailable"
-            ? [row(cue, `Take ${take.asset} unavailable: ${state.reason}`)]
-            : [];
+          const reason = unplayableReason(take, audio.status(take.asset));
+          return reason ? [row(cue, `Take ${take.asset} unavailable: ${reason}`)] : [];
         }),
       ].sort((a, b) => a.start - b.start);
     },

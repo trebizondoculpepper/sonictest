@@ -10,7 +10,7 @@ export class FakeAudio implements AudioOutput {
     return Promise.resolve(this.status(asset));
   }
   status(asset: string): TakeStatus {
-    return this.statuses[asset] ?? { state: "ready" };
+    return this.statuses[asset] ?? { state: "ready", duration: 60 };
   }
   start(asset: string, offset: number, out: number): Voice | undefined {
     if (this.status(asset).state !== "ready") return undefined;

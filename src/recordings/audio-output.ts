@@ -7,7 +7,10 @@ export interface Voice {
 
 export type TakeStatus =
   | { readonly state: "loading" }
-  | { readonly state: "ready" }
+  | {
+      readonly state: "ready";
+      /** The decoded file's length in seconds. */ readonly duration: number;
+    }
   | { readonly state: "unavailable"; readonly reason: string };
 
 /**
@@ -90,10 +93,25 @@ export class WebAudioOutput implements AudioOutput {
     try {
       const response = await fetch(url);
       if (!response.ok) return { state: "unavailable", reason: `HTTP ${response.status}` };
-      this.#decoded.set(asset, await this.#context.decodeAudioData(await response.arrayBuffer()));
-      return { state: "ready" };
+      const buffer = await this.#context.decodeAudioData(await response.arrayBuffer());
+      this.#decoded.set(asset, buffer);
+      return { state: "ready", duration: buffer.duration };
     } catch (error) {
       return { state: "unavailable", reason: `Could not decode: ${String(error)}` };
     }
   }
+}
+
+/**
+ * Why a take can't play as bound, or undefined when it can. A take must be loaded, and its out
+ * point must fall within the decoded file, which binding can't check because it never reads it.
+ */
+export function unplayableReason(
+  take: { readonly in: number; readonly out: number },
+  status: TakeStatus,
+): string | undefined {
+  if (status.state === "unavailable") return status.reason;
+  if (status.state === "ready" && take.out > status.duration)
+    return `Out point ${take.out} s is past the end of the file (${status.duration.toFixed(2)} s)`;
+  return undefined;
 }

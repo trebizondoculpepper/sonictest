@@ -15,6 +15,7 @@ import {
 export class PerformanceSession {
   #frame = 0;
   #playing = false;
+  #seeks = 0;
   readonly #listeners = new Set<() => void>();
   readonly length: Frame;
 
@@ -43,6 +44,10 @@ export class PerformanceSession {
   get playing() {
     return this.#playing;
   }
+  /** How many times the playhead has jumped (seek, restart, step), as opposed to advancing. */
+  get seeks() {
+    return this.#seeks;
+  }
 
   state(): SceneState {
     return evaluateScene(this.cues, this.openings, this.frame, this.behaviours);
@@ -50,6 +55,7 @@ export class PerformanceSession {
 
   seek(frame: Frame) {
     this.#frame = Math.min(Math.max(0, Math.floor(frame)), this.length);
+    this.#seeks += 1;
     this.#notify();
   }
 
