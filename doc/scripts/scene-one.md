@@ -219,6 +219,8 @@ Sonic groans and hands over thirty-two rings.
 
 Robotnik pockets the rings.
 
+[ROBOTNIK turns.] {#robotnik-turns-to-rocky}
+
 **ROBOTNIK** {#robotnik-come-here}
 
 Excellent. Come here little one-
