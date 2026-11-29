@@ -1,0 +1,170 @@
+import { TIMELINE_FPS, type SceneBlocking } from "../blocking/types";
+
+/**
+ * Rehearsal blocking for doc/scripts/scene-one.md: every beat of Scene One in screenplay order,
+ * at 24 fps. Wired cues use the cast's declared capabilities; unfinished beats are pending
+ * placeholders that name what is missing. Timing is a first pass (5391 frames, about
+ * 225 s) to be retimed against the scratch read; each comment gives the line in
+ * doc/scripts/sonic-the-hedgemony.md.
+ */
+export const sceneOneBlocking: SceneBlocking = {
+  screenplay: "doc/scripts/scene-one.md",
+  set: "green-hill-day",
+  camera: "wide",
+  fps: TIMELINE_FPS,
+  // The officer stops left of Sonic, Robotnik to his right.
+  marks: { "officer-stop": 42, "robotnik-stop": 62 },
+  opening: {
+    sonic: { mark: "inspection", cycle: "idle", facing: "right" },
+    "police-officer": "offstage",
+    robotnik: "offstage",
+  },
+  beats: {
+    "badnik-trundles": {
+      pending:
+        "Motobug trundles across the Green Hill landscape. Needs a Motobug cross-stage movement; the Motobug trundle clip exists in Dev One (local art).",
+      start: 12,
+      end: 60,
+    }, // line 5
+    "sonic-bursts": {
+      pending:
+        "Sonic bursts through the Badnik. Needs a dash-through action and a Badnik destruction effect.",
+      start: 66,
+      end: 90,
+    }, // line 5
+    "rabbit-tumbles": {
+      pending:
+        "A terrified rabbit tumbles out of the broken Badnik. Needs a release pose; Escape Movement's pop could stand in.",
+      start: 96,
+      end: 120,
+    }, // line 7
+    "rabbit-free": { start: 126, hold: 51 }, // line 11
+    "sonic-safe": { start: 183, hold: 51 }, // line 15
+    "sonic-v-sign": {
+      pending:
+        "Sonic throws a V-sign. No V-sign step yet; Dev One has a raised-hand stand-in clip (v-sign) awaiting real art.",
+      start: 240,
+      end: 264,
+    }, // line 17
+    "sonic-catchphrase": { start: 270, hold: 51 }, // line 21
+    "officer-calls": { start: 327, hold: 60 }, // line 25
+    "sonic-freezes": { at: 393 }, // line 27
+    "officer-enters": {
+      from: "stage-left",
+      to: "officer-stop",
+      start: 399,
+      arrive: 447,
+      cycle: "walk",
+      arrivalFacing: "right",
+    }, // line 27
+    "officer-ask": { start: 453, hold: 123 }, // line 31
+    "sonic-say-what": { start: 582, hold: 42 }, // line 35
+    "officer-outlawed": { start: 630, hold: 87 }, // line 39
+    "sonic-catchphrase-quote": { start: 723, hold: 78 }, // line 43
+    "officer-warning": { start: 807, hold: 51 }, // line 47
+    "sonic-protest": { start: 864, hold: 240 }, // line 51
+    "officer-smart": { start: 1110, hold: 177 }, // line 55
+    "sonic-running": { start: 1293, hold: 69 }, // line 59
+    "officer-sign": { start: 1368, hold: 141 }, // line 63
+    "sonic-this": { start: 1515, hold: 36 }, // line 67
+    "sonic-holds-v-sign": {
+      pending:
+        "Sonic holds up the V-sign. No V-sign step yet; the raised-hand stand-in clip exists in Dev One.",
+      start: 1557,
+      end: 1581,
+    }, // line 69
+    "officer-pushing": { start: 1587, hold: 87 }, // line 73
+    "sonic-peace": { start: 1680, hold: 51 }, // line 77
+    "officer-angle": { start: 1737, hold: 69 }, // line 81
+    "robotnik-calls": { start: 1812, hold: 36 }, // line 87
+    "all-turn": {
+      pending: "They turn toward the voice. Needs a turn-to-face step.",
+      start: 1854,
+      end: 1866,
+    }, // line 89
+    "robotnik-enters": {
+      from: "stage-right",
+      to: "robotnik-stop",
+      start: 1872,
+      arrive: 1944,
+      cycle: "walk",
+      arrivalFacing: "left",
+    }, // line 89
+    "officer-relaxes": {
+      pending:
+        "Robotnik's warm smile; the officer visibly relaxes. Needs expression or gesture poses.",
+      start: 1950,
+      end: 1974,
+    }, // line 89
+    "officer-ah": { start: 1980, hold: 51 }, // line 93
+    "robotnik-thanks": { start: 2037, hold: 240 }, // line 97
+    "sonic-torturers": { start: 2283, hold: 78 }, // line 101
+    "robotnik-framing": { start: 2367, hold: 114 }, // line 105
+    "sonic-trapped": { start: 2487, hold: 132 }, // line 109
+    "robotnik-hurtful": { start: 2625, hold: 222 }, // line 113
+    "sonic-burrows": { start: 2853, hold: 204 }, // line 117
+    "squirrel-transformed": {
+      pending:
+        "A tiny squirrel is forcibly transformed into a robot; they clock it and turn back. Needs the squirrel, a transformation effect and a second Badnik (Buzz Bomber candidate, local art).",
+      start: 3063,
+      end: 3111,
+    }, // line 119
+    "squirrel-help": { start: 3117, hold: 36 }, // line 123
+    "sonic-see": { start: 3159, hold: 36 }, // line 127
+    "officer-opinion": { start: 3201, hold: 204 }, // line 131
+    "sonic-displaced": { start: 3411, hold: 168 }, // line 135
+    "officer-promised": { start: 3585, hold: 186 }, // line 139
+    "sonic-1991": { start: 3777, hold: 105 }, // line 143
+    "robotnik-rhetoric": { start: 3888, hold: 159 }, // line 147
+    "officer-not-charging": { start: 4053, hold: 240 }, // line 151
+    "sonic-thank-god": { start: 4299, hold: 42 }, // line 155
+    "officer-resolution": { start: 4347, hold: 87 }, // line 159
+    "sonic-what": { start: 4440, hold: 36 }, // line 163
+    "robotnik-compensation": { start: 4482, hold: 132 }, // line 167
+    "officer-fifty": { start: 4620, hold: 69 }, // line 171
+    "sonic-hands-rings": {
+      pending:
+        "Sonic groans and hands over fifty rings. Needs a hand-over gesture and a ring prop (rings sheet is local).",
+      start: 4695,
+      end: 4731,
+    }, // line 173
+    "robotnik-pockets": {
+      pending: "Robotnik pockets the rings. Needs a pocket gesture.",
+      start: 4737,
+      end: 4761,
+    }, // line 173
+    "robotnik-turns-to-mouse": {
+      pending:
+        "Robotnik immediately turns to a nearby mouse. Needs a turn-to-face step; the mouse cameo is still to be chosen (#47).",
+      start: 4767,
+      end: 4779,
+    }, // line 173
+    "robotnik-come-here": { start: 4785, hold: 69 }, // line 177
+    "mouse-flees": {
+      pending:
+        "The mouse screams and runs. Needs the chosen mouse cameo (#47) with Escape Movement; the rabbit's escape could stand in.",
+      start: 4860,
+      end: 4908,
+    }, // line 179
+    "sonic-good-luck": { start: 4914, hold: 96 }, // line 183
+    "officer-another-fifty": { start: 5016, hold: 78 }, // line 187
+    "mario-enters": {
+      pending: "Mario enters from the other side of the stage. No Mario actor or artwork.",
+      start: 5100,
+      end: 5148,
+    }, // line 189
+    "mario-its-a-me": { start: 5154, hold: 51 }, // line 193
+    "sonic-face-palms": {
+      pending: "Sonic face palms. Needs a face-palm gesture.",
+      start: 5211,
+      end: 5235,
+    }, // line 195
+    "officer-pipe-diving": { start: 5241, hold: 78 }, // line 199
+    "officer-beats-mario": {
+      pending:
+        "The officer beats Mario to a pulp with his truncheon. Bad Cop's Baton Smack (local art) is the candidate; needs Mario and a hit reaction.",
+      start: 5325,
+      end: 5385,
+    }, // line 201
+  },
+};
