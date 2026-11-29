@@ -177,10 +177,10 @@ export const gesture: StepDefinition = {
 
 export const holdStep: StepDefinition = {
   name: "hold",
-  pattern: "{actor} holds",
+  pattern: "{actor} holds {target}",
   requires: "hold",
-  meaning: "Pick up another actor and carry it at the hand anchor until the hold ends.",
-  blocking: { start: "frame", hold: "frame", target: "actor" },
+  meaning: "Pick up the target and carry it at the actor's hand anchor until the hold ends.",
+  blocking: { start: "frame", hold: "frame" },
 };
 
 export const pay: StepDefinition = {

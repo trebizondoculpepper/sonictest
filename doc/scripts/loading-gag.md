@@ -22,7 +22,7 @@ Officer, he literally goes into other peoples burrows, uses advanced technology 
 
 Robotnik crouches and reaches for Rocky.
 
-[ROBOTNIK holds.] {#robotnik-picks-up-rocky}
+[ROBOTNIK holds ROCKY.] {#robotnik-picks-up-rocky}
 
 Robotnik picks Rocky up and carries him.
 

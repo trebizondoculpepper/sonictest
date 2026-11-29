@@ -265,3 +265,69 @@ describe("turn cue", () => {
     expect(result.ok).toBe(false);
   });
 });
+
+describe("instructions joined to blocking by beat ID", () => {
+  const pickup = (direction: string) => `${direction} {#pickup}`;
+  const blocking = (start: number) =>
+    scene(
+      { pickup: { start, hold: 24 } },
+      { robotnik: { mark: "right-spot", cycle: "idle", facing: "left" } },
+    );
+
+  it("takes who is involved from the Markdown and when from the blocking", () => {
+    const rocky = compile(pickup("[ROBOTNIK holds ROCKY.]"), blocking(10));
+    expect(errors(rocky)).toEqual([]);
+    expect(rocky.ok && rocky.cues[0]).toMatchObject({
+      type: "hold",
+      actor: "robotnik",
+      target: "seal",
+      start: 10,
+      end: 34,
+      source: { file: "test.md", line: 1 },
+    });
+    // Editing the Markdown target changes who is carried, not when.
+    const pocky = compile(pickup("[Eggman holds Pocky.]"), blocking(10));
+    expect(pocky.ok && pocky.cues[0]).toMatchObject({ target: "rabbit", start: 10, end: 34 });
+    // Editing the blocking moves the frames, not who is carried.
+    const later = compile(pickup("[ROBOTNIK holds ROCKY.]"), blocking(40));
+    expect(later.ok && later.cues[0]).toMatchObject({ target: "seal", start: 40, end: 64 });
+  });
+
+  it("rejects a hold whose blocking still names the target", () => {
+    const result = compile(
+      pickup("[ROBOTNIK holds ROCKY.]"),
+      scene({ pickup: { start: 0, hold: 24, target: "seal" } as never }),
+    );
+    expect(errors(result)).toEqual([
+      'test.md:1: Blocking for "pickup" (hold) has unexpected field target. [src/scenes/inspection.blocking.ts#pickup]',
+    ]);
+  });
+
+  it("reports a reference outside the scene's cast, or one lacking a needed capability", () => {
+    const steps = defaultSteps().register({
+      name: "hold",
+      pattern: "{actor} hands {target} to {receiver}",
+      requires: "hold",
+      referenceRequires: { receiver: "hold" },
+      meaning: "Test step: pass a carried actor to someone who can hold it.",
+      blocking: { start: "frame", hold: "frame" },
+    });
+    const run = (text: string, scenery = actors) =>
+      compileScene({
+        screenplay: parseScreenplay(text, "test.md", steps, cast),
+        blocking: blocking(0),
+        blockingFile: BLOCKING_FILE,
+        set: greenHillDay,
+        actors: scenery,
+      });
+    const noReceiver = run(pickup("[ROBOTNIK hands ROCKY to SONIC.]"));
+    expect(
+      noReceiver.ok ? [] : noReceiver.diagnostics.map(({ line, message }) => [line, message]),
+    ).toEqual([[1, 'Beat "pickup" needs receiver sonic to have hold, which it does not declare.']]);
+    const withoutRocky = new Map([...actors].filter(([id]) => id !== "seal"));
+    const missing = run(pickup("[ROBOTNIK holds ROCKY.]"), withoutRocky);
+    expect(missing.ok ? [] : missing.diagnostics.map(({ message }) => message)).toEqual([
+      'Beat "pickup" names target "seal", who isn\'t in the cast.',
+    ]);
+  });
+});

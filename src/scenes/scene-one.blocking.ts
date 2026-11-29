@@ -211,7 +211,7 @@ export const sceneOneBlocking: SceneBlocking = {
     // tinkers at loading him. Rocky cries "Help.", slips free and flops off right, and Robotnik
     // strolls back to his spot before "See?!". The sequence auditioned in Dev Five, tightened.
     "robotnik-reaches": { start: LOOK, hold: 12, cycle: "reach" }, // line 119
-    "robotnik-picks-up-rocky": { start: LOOK + 6, hold: 72, target: "seal" },
+    "robotnik-picks-up-rocky": { start: LOOK + 6, hold: 72 },
     "robotnik-carries-rocky": {
       from: "right-spot",
       to: "robotnik-loading",
