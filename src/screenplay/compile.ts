@@ -10,6 +10,7 @@ import type {
   FreezeCue,
   GestureCue,
   MoveCue,
+  HoldCue,
 } from "./cues";
 import { positionAt, type MotionBehaviours } from "./evaluate";
 import type { FieldType, ParsedBeat, ParsedScreenplay } from "./types";
@@ -74,6 +75,12 @@ const fieldChecks: Record<
     value === "left" || value === "right" ? undefined : 'must be "left" or "right"',
   placement: (value) =>
     value === "subtitle" || value === "above" ? undefined : 'must be "subtitle" or "above"',
+  actor: (value, { input }) =>
+    typeof value !== "string"
+      ? "must be an actor ID"
+      : input.actors.has(value)
+        ? undefined
+        : `names "${value}", who isn't in the cast`,
 };
 
 /** Timing rules beyond field types, by step name. */
@@ -327,6 +334,18 @@ const stepHandlers: Record<string, StepHandler> = {
       cycle: entry.cycle as string,
     }),
     frame: (cue) => (cue as GestureCue).start,
+  },
+  hold: {
+    build: ({ beat, entry, source }) => ({
+      type: "hold",
+      source,
+      beat: beat.id,
+      actor: beat.actor,
+      target: entry.target as string,
+      start: entry.start as number,
+      end: (entry.start as number) + (entry.hold as number),
+    }),
+    frame: (cue) => (cue as HoldCue).start,
   },
   freeze: {
     build: ({ beat, entry, source }) => ({

@@ -11,8 +11,9 @@ export const loadingGagBlocking: SceneBlocking = {
   set: "green-hill-day",
   camera: "wide",
   fps: TIMELINE_FPS,
-  // Rocky stops just in front of Robotnik's Right Spot (65%).
-  marks: { "rocky-stop": 57 },
+  // Rocky stops directly in front of Robotnik's Right Spot (65%), and drops back to the ground
+  // under Robotnik's hand when he wriggles free.
+  marks: { "rocky-stop": 61, "rocky-drop": 61 },
   opening: { robotnik: "offstage", caterkiller: "offstage", seal: "offstage", sonic: "offstage" },
   beats: {
     "robotnik-enters": {
@@ -42,19 +43,24 @@ export const loadingGagBlocking: SceneBlocking = {
       arrivalFacing: "right",
     },
     "sonic-burrows": { start: 84, hold: 132 },
-    // From "Look!", Robotnik turns away and tries to load Rocky into the Caterkiller, using his
-    // Tinkering clip for the loading motion; the turn and loading poses he lacks are captioned.
+    // On "Look!" Robotnik crouches and reaches (his Jump's first frame), picks Rocky up at
+    // frame 204 and carries him at his hand anchor. He turns away (no back-view pose yet, so it's
+    // captioned) and tinkers at loading Rocky into the Caterkiller. Rocky cries "Help.", is let
+    // go at 276 and flops off to the right with his ground escape.
+    "robotnik-reaches": { start: 198, hold: 18, cycle: "reach" },
+    "robotnik-picks-up-rocky": { start: 204, hold: 72, target: "seal" },
     "robotnik-turns-away": {
-      pending: "Robotnik turns away from the camera. Needs a back-view turn pose.",
-      start: 198,
-      end: 210,
+      pending: "Robotnik turns his back to the camera. Needs a back-view pose.",
+      start: 216,
+      end: 228,
     },
-    "robotnik-fidgets": { start: 198, hold: 48, cycle: "tinkering" },
+    "robotnik-fidgets": { start: 216, hold: 60, cycle: "tinkering" },
     "robotnik-loads-rocky": {
       pending: "Robotnik tries to load Rocky into the Caterkiller. Needs a loading pose.",
-      start: 198,
-      end: 246,
+      start: 216,
+      end: 276,
     },
-    "rocky-wriggles-free": { release: "rocky-stop", exit: "stage-left", start: 246 },
+    "rocky-help": { start: 246, hold: 24 },
+    "rocky-wriggles-free": { release: "rocky-drop", exit: "stage-right", start: 276 },
   },
 };

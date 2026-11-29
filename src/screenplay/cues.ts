@@ -108,7 +108,21 @@ export interface ScatterCue {
   readonly release: MarkPosition;
 }
 
+/** One actor carries another at its hand anchor from `start` until `end`. */
+export interface HoldCue {
+  readonly type: "hold";
+  readonly source: CueSource;
+  readonly beat: string;
+  /** The carrier. */
+  readonly actor: string;
+  /** Who is carried. */
+  readonly target: string;
+  readonly start: Frame;
+  readonly end: Frame;
+}
+
 export type Cue =
+  | HoldCue
   | DialogueCue
   | FreezeCue
   | GestureCue

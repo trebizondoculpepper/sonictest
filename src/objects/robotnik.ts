@@ -128,6 +128,15 @@ export const robotnikClips: readonly Clip[] = [
     facing: "right",
     baseline: 681,
   },
+  {
+    name: "reach",
+    label: "Reach (held)",
+    // The Jump's first frame, a crouch with arms out, held as a reach to pick something up.
+    frames: cells(60, [594, 633, 38, 48]),
+    loop: false,
+    facing: "right",
+    baseline: 681,
+  },
 ];
 
 export const robotnik: ObjectDefinition = {
@@ -136,6 +145,8 @@ export const robotnik: ObjectDefinition = {
   traits: [
     { trait: "animation-clips", settings: { sheet: robotnikSheet, clips: robotnikClips } },
     { trait: "gesture", settings: {} },
+    // He carries what he picks up in front of him at chest height.
+    { trait: "hold", settings: { anchor: { forward: 0.9, up: 1.2 } } },
     { trait: "screenplay-names", settings: { names: ["Robotnik", "Dr. Robotnik", "Eggman"] } },
   ],
 };

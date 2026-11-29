@@ -11,6 +11,7 @@ import type {
   MoveCue,
   PlaceholderCue,
   ScatterCue,
+  HoldCue,
 } from "../screenplay/cues";
 import { positionAt } from "../screenplay/evaluate";
 import type { EscapeAnimator } from "../traits/escape-animation";
@@ -19,6 +20,7 @@ import type { EscapeTrajectory } from "../traits/escape-movement";
 import type { GesturePlayer } from "../traits/gesture";
 import type { Scatterer } from "../traits/scatter";
 import type { Releases } from "../traits/releases";
+import type { Hold } from "../traits/hold";
 
 /** An actor at frame 0: where they stand and what they are doing, or offstage. */
 export interface OpeningPose {
@@ -98,6 +100,8 @@ export interface ActorBehaviours {
   readonly rest?: string;
   /** For a prop that can be released as a burst of copies. */
   readonly scatter?: Scatterer;
+  /** For an actor that can carry another: where it holds them. */
+  readonly hold?: Hold;
   /** For an actor that can release a prop, such as Sonic dropping rings. */
   readonly releases?: Releases;
   readonly escape?: EscapeTrajectory;
@@ -315,6 +319,7 @@ const timingRules: ReadonlyMap<Cue["type"], TimingRule> = new Map<Cue["type"], T
   ],
   ["gesture", { span: (cue) => [(cue as GestureCue).start, (cue as GestureCue).end] }],
   ["freeze", { span: (cue) => [(cue as FreezeCue).at, (cue as FreezeCue).at] }],
+  ["hold", { span: (cue) => [(cue as HoldCue).start, (cue as HoldCue).end] }],
   ["entrance", { span: (cue) => [(cue as MoveCue).start, (cue as MoveCue).arrive] }],
   ["exit", { span: (cue) => [(cue as MoveCue).start, (cue as MoveCue).arrive] }],
   // An escape lasts until the actor's Escape Movement says it finishes.
@@ -371,6 +376,23 @@ export function evaluateScene(
   for (const [actor, opening] of openings) {
     const pose = actorPoseAt(cues, actor, frame, opening, behaviours.get(actor));
     if (pose) actors.set(actor, pose);
+  }
+  // A carried actor is placed at its carrier's hand anchor, mirrored to the way the carrier faces.
+  for (const cue of cues) {
+    if (cue.type !== "hold" || frame < cue.start || frame >= cue.end) continue;
+    const carrier = actors.get(cue.actor);
+    const carried = actors.get(cue.target);
+    const anchor = behaviours.get(cue.actor)?.hold?.anchor;
+    if (!carrier || !carried || !anchor) continue;
+    const forward = carrier.facing === "left" ? -anchor.forward : anchor.forward;
+    actors.set(cue.target, {
+      ...carried,
+      position: {
+        x: carrier.position.x + forward,
+        y: carrier.position.y + anchor.up,
+        z: carrier.position.z + 0.01,
+      },
+    });
   }
   const captions = cues.flatMap((cue) => {
     const rule = timingRules.get(cue.type);

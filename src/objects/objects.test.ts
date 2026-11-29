@@ -50,6 +50,7 @@ describe("Dev One objects", () => {
         "Angry",
         "Tinkering",
         "Jump",
+        "Reach (held)",
       ],
       ["Flow", "Still"],
     ]);
@@ -138,7 +139,7 @@ describe("cast", () => {
 describe("Robotnik's expanded catalogue", () => {
   const clip = (name: string) => robotnikClips.find((c) => c.name === name)!;
 
-  it("loops idles, movement and expressions, and holds Stopped, Shocked and the jump", () => {
+  it("loops idles, movement and expressions, and holds Stopped, Shocked, the jump and the reach", () => {
     expect(robotnikClips.map(({ name, loop }) => [name, loop])).toEqual([
       ["idle", true],
       ["idle-2", true],
@@ -150,6 +151,7 @@ describe("Robotnik's expanded catalogue", () => {
       ["angry", true],
       ["tinkering", true],
       ["jump", false],
+      ["reach", false],
     ]);
   });
 

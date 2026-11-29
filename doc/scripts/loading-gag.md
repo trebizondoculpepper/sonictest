@@ -18,6 +18,14 @@ Caterkiller trails Robotnik and settles behind him.
 
 Officer, he literally goes into other peoples burrows, uses advanced technology and kidnaps animals to turn them into robotniks. Look!
 
+[ROBOTNIK gestures.] {#robotnik-reaches}
+
+Robotnik crouches and reaches for Rocky.
+
+[ROBOTNIK holds.] {#robotnik-picks-up-rocky}
+
+Robotnik picks Rocky up and carries him.
+
 [ROBOTNIK gestures.] {#robotnik-turns-away}
 
 Robotnik turns away from the camera.
@@ -27,6 +35,10 @@ Robotnik turns away from the camera.
 [ROBOTNIK gestures.] {#robotnik-loads-rocky}
 
 Robotnik tries to load Rocky into the Caterkiller.
+
+**ROCKY** {#rocky-help}
+
+Help.
 
 [ROCKY escapes.] {#rocky-wriggles-free}
 

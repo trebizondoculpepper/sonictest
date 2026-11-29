@@ -35,40 +35,64 @@ describe("the loading gag", () => {
     });
   });
 
-  it('lands Rocky at Robotnik on the "Look!" that closes Sonic\'s line, and turns Robotnik there', () => {
+  it('lands Rocky in front of Robotnik on the "Look!" that closes Sonic\'s line, where he reaches', () => {
     const look = beats["rocky-crosses"].arrive;
     const line = beats["sonic-burrows"];
     expect(look).toBeGreaterThan(line.start);
     expect(line.start + line.hold - look).toBeLessThanOrEqual(24);
-    expect(beats["robotnik-turns-away"].start).toBe(look);
-    expect(beats["robotnik-loads-rocky"].start).toBe(look);
-    expect(beats["robotnik-fidgets"].start).toBe(look);
+    expect(beats["robotnik-reaches"].start).toBe(look);
     const state = scene(look);
     expect(state.actors.get("seal")).toMatchObject({
       position: mark("rocky-stop"),
       cycle: "freed",
     });
+    expect(state.actors.get("robotnik")?.cycle).toBe("reach");
     expect(state.captions).toContainEqual(
       expect.objectContaining({ speaker: "SONIC", offscreen: true }),
     );
     expect(scene(look - 30).actors.get("seal")?.cycle).toBe("hop");
   });
 
-  it("captions the missing turn and loading poses while Robotnik tinkers at Rocky", () => {
-    const look = beats["robotnik-turns-away"].start;
-    const texts = scene(look)
-      .captions.map(({ text }) => text)
-      .join("\n");
-    expect(texts).toMatch(/turns away/);
-    expect(texts).toMatch(/load Rocky/);
-    expect(scene(look).actors.get("robotnik")?.cycle).toBe("tinkering");
+  it("picks Rocky up at Robotnik's hand and carries him through the turn", () => {
+    const pickup = beats["robotnik-picks-up-rocky"];
+    const anchor = owned.behaviours.get("robotnik")!.hold!.anchor;
+    for (const frame of [
+      pickup.start,
+      beats["robotnik-turns-away"].start,
+      pickup.start + pickup.hold - 1,
+    ]) {
+      const state = scene(frame);
+      const robotnik = state.actors.get("robotnik")!;
+      const rocky = state.actors.get("seal")!;
+      expect(rocky.position.x).toBeCloseTo(robotnik.position.x - anchor.forward);
+      expect(rocky.position.y).toBeCloseTo(robotnik.position.y + anchor.up);
+      expect(rocky.position.z).toBeGreaterThan(robotnik.position.z);
+    }
+    expect(scene(pickup.start - 1).actors.get("seal")?.position).toEqual(mark("rocky-stop"));
   });
 
-  it("lets Rocky wriggle free and flop away left", () => {
+  it("captions the missing turn and loading poses while Robotnik tinkers, and Rocky cries for help", () => {
+    const turn = beats["robotnik-turns-away"].start;
+    const texts = scene(turn)
+      .captions.map(({ text }) => text)
+      .join("\n");
+    expect(texts).toMatch(/turns his back/);
+    expect(texts).toMatch(/load Rocky/);
+    expect(scene(turn).actors.get("robotnik")?.cycle).toBe("tinkering");
+    expect(scene(beats["rocky-help"].start).captions).toContainEqual(
+      expect.objectContaining({ speaker: "ROCKY", text: "Help." }),
+    );
+  });
+
+  it("lets Rocky go from Robotnik's hand and flop away right", () => {
     const start = beats["rocky-wriggles-free"].start;
+    const pickup = beats["robotnik-picks-up-rocky"];
+    expect(start).toBe(pickup.start + pickup.hold);
+    const dropped = scene(start).actors.get("seal")!;
+    expect(dropped.position.x).toBeCloseTo(mark("rocky-drop").x);
     const away = scene(start + 40).actors.get("seal")!;
     expect(away.cycle).toBe("hop");
-    expect(away.position.x).toBeLessThan(mark("rocky-stop").x);
+    expect(away.position.x).toBeGreaterThan(mark("rocky-drop").x);
     expect(scene(start + 600).actors.has("seal")).toBe(false);
   });
 

@@ -146,6 +146,14 @@ export const gesture: StepDefinition = {
   blocking: { start: "frame", hold: "frame", cycle: "cycle" },
 };
 
+export const holdStep: StepDefinition = {
+  name: "hold",
+  pattern: "{actor} holds",
+  requires: "hold",
+  meaning: "Pick up another actor and carry it at the hand anchor until the hold ends.",
+  blocking: { start: "frame", hold: "frame", target: "actor" },
+};
+
 export const escapeStep: StepDefinition = {
   name: "escape",
   pattern: "{actor} escapes",
@@ -160,6 +168,7 @@ export function defaultSteps() {
     .register(entrance)
     .register(exit)
     .register(freeze)
+    .register(holdStep)
     .register(gesture)
     .register(escapeStep);
 }

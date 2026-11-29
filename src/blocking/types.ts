@@ -24,6 +24,14 @@ export interface FreezeBlocking {
   readonly at: Frame;
 }
 
+/** Carry another actor at the hand anchor for a timed interval. */
+export interface HoldBlocking {
+  readonly start: Frame;
+  readonly hold: Frame;
+  /** Who is carried, by actor ID. */
+  readonly target: string;
+}
+
 /** Play a configured pose or animation on a timed interval. */
 export interface GestureBlocking {
   readonly start: Frame;
@@ -77,6 +85,7 @@ export type CueBlocking =
   | ((
       | DialogueBlocking
       | FreezeBlocking
+      | HoldBlocking
       | GestureBlocking
       | EntranceBlocking
       | ExitBlocking
