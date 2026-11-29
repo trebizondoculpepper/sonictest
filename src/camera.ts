@@ -1,4 +1,5 @@
 import { MathUtils, PerspectiveCamera } from "three";
+import type { ReferenceCamera } from "./sets/types";
 
 export const SHOT_DURATION = 5;
 
@@ -12,14 +13,14 @@ export function trackingShot(seconds: number) {
   };
 }
 
-export function createCamera() {
-  const camera = new PerspectiveCamera(40, 1, 0.1, 120);
+export function createCamera({ fov, height }: ReferenceCamera) {
+  const camera = new PerspectiveCamera(fov, 1, 0.1, 120);
   return {
     camera,
     position(x: number, distance: number, orbitDegrees: number) {
       const angle = MathUtils.degToRad(orbitDegrees);
-      camera.position.set(x + distance * Math.sin(angle), 0.7, distance * Math.cos(angle));
-      camera.lookAt(x, 0.7, 0);
+      camera.position.set(x + distance * Math.sin(angle), height, distance * Math.cos(angle));
+      camera.lookAt(x, height, 0);
     },
   };
 }

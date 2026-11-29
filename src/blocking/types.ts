@@ -15,6 +15,8 @@ export type Facing = "left" | "right";
 export interface DialogueBlocking {
   readonly start: Frame;
   readonly hold: Frame;
+  /** Show the line above the visible speaker instead of as a subtitle. */
+  readonly placement?: "subtitle" | "above";
 }
 
 /** Hold the actor's evaluated pose and position until a later cue changes it. */
@@ -41,7 +43,32 @@ export interface ExitBlocking {
   readonly cycle: string;
 }
 
-export type CueBlocking = DialogueBlocking | FreezeBlocking | EntranceBlocking | ExitBlocking;
+/** Release an animal at a mark; its Escape Movement trait sets the path to the exit mark. */
+export interface EscapeBlocking {
+  readonly release: MarkName;
+  readonly exit: MarkName;
+  readonly start: Frame;
+}
+
+/**
+ * A beat that is intentionally not wired yet: rehearsal shows a timed placeholder with this
+ * description; the strict compile rejects it.
+ */
+export interface PendingBlocking {
+  readonly pending: string;
+  readonly start: Frame;
+  readonly end: Frame;
+}
+
+/** Any wired cue may name a stand-in: it plays, and rehearsal reports what it stands in for. */
+export interface StandIn {
+  readonly standIn?: string;
+}
+
+export type CueBlocking =
+  | ((DialogueBlocking | FreezeBlocking | EntranceBlocking | ExitBlocking | EscapeBlocking) &
+      StandIn)
+  | PendingBlocking;
 
 /** Where an actor is at frame 0. */
 export type OpeningPosition =
@@ -54,6 +81,8 @@ export interface SceneBlocking {
   readonly set: string;
   readonly camera: string;
   readonly fps: typeof TIMELINE_FPS;
+  /** Marks this scene adds to its set's shared marks, as reference-frame percentages. */
+  readonly marks?: Readonly<Record<string, number>>;
   readonly opening: Readonly<Record<string, OpeningPosition>>;
   /** Blocking for every executable beat, keyed by the beat's ID in the screenplay. */
   readonly beats: Readonly<Record<string, CueBlocking>>;

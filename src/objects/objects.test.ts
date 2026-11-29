@@ -1,0 +1,281 @@
+import { describe, expect, it } from "vitest";
+import { sampleClip, TICKS_PER_SECOND } from "../animation/clip";
+import { PreviewSession } from "../preview/session";
+import { fallingWaterStrip, waterCycleSteps } from "../traits/falling-water-preview";
+import { devOneCatalogue, objectDefinitions, publicObjectDefinitions } from ".";
+import { badCop, badCopClips } from "./bad-cop";
+import { hasBadCopPack } from "../sprites/bad-cop-pack";
+import { castFromDefinitions } from "./cast";
+import { robotnikClips } from "./robotnik";
+import { objectTraitRegistry } from "./traits";
+
+const session = () => new PreviewSession(devOneCatalogue, objectTraitRegistry());
+const publicSession = () => new PreviewSession(publicObjectDefinitions, objectTraitRegistry());
+
+describe("Dev One objects", () => {
+  it("offers Sonic, Robotnik and the waterfall, each with its configured actions", () => {
+    const preview = publicSession();
+    const listed = publicObjectDefinitions.map((_, index) => {
+      preview.selectObject(index);
+      return preview.actions().map(({ label }) => label);
+    });
+    expect(publicObjectDefinitions.map(({ label }) => label)).toEqual([
+      "Sonic",
+      "Robotnik",
+      "Waterfall",
+    ]);
+    expect(listed).toEqual([
+      [
+        "Idle",
+        "Walk",
+        "Run",
+        "Spinning ball",
+        "Look up",
+        "Crouch",
+        "Head-first dash",
+        "Airborne",
+        "Tumble",
+        "V-sign (stand-in: raised hand)",
+      ],
+      ["Idle", "Walk", "Run", "Laugh", "Shocked", "Angry", "Tinkering", "Jump"],
+      ["Flow", "Still"],
+    ]);
+  });
+
+  it("gives every action of every object playable frames", () => {
+    const preview = session();
+    devOneCatalogue.forEach((_, index) => {
+      preview.selectObject(index);
+      for (const { name } of preview.actions()) {
+        preview.selectAction(name);
+        expect(preview.playhead?.sample().frame).toBeDefined();
+        expect(preview.sheet).toBeDefined();
+      }
+    });
+  });
+
+  it("keeps Robotnik's feet on the ground, except the run's airborne stride", () => {
+    for (const clip of robotnikClips) {
+      clip.frames.forEach((frame, index) => {
+        // The run's first frame is mid-air: its head lines up with the others instead.
+        if (clip.name === "run" && index === 0) return;
+        const { anchor } = sampleClip(
+          clip,
+          clip.frames.slice(0, index).reduce((sum, f) => sum + f.ticks, 0),
+          TICKS_PER_SECOND,
+        );
+        expect(frame.rect.y + frame.rect.height).toBe(anchor.y);
+      });
+    }
+  });
+});
+
+describe("falling water strip", () => {
+  const width = 6;
+  const height = 10;
+  // A synthetic crop: red holds the row, green the column.
+  const data = new Uint8ClampedArray(width * height * 4);
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++) data.set([y, x, 7, 255], (y * width + x) * 4);
+  const settings = {
+    regions: [{ left: 0, top: 0, width, height: 8 }],
+    pixelsPerStep: 2,
+    stepsPerSecond: 12,
+  };
+  const strip = fallingWaterStrip({ width, height, data }, settings);
+  const frames = waterCycleSteps(settings);
+  const at = (frame: number, x: number, y: number) => {
+    const offset = (y * strip.width + frame * width + x) * 4;
+    return Array.from(strip.data.subarray(offset, offset + 4));
+  };
+
+  it("has one frame per scroll step until the pattern repeats", () => {
+    expect(frames).toBe(4);
+    expect(strip.width).toBe(width * frames);
+    expect(strip.height).toBe(height);
+  });
+
+  it("scrolls the alternating columns and leaves the gaps and rows below still", () => {
+    expect(at(1, 0, 2)).toEqual(at(0, 0, 0));
+    expect(at(1, 1, 2)).toEqual(at(0, 1, 2));
+    expect(at(3, 0, 9)).toEqual(at(0, 0, 9));
+  });
+
+  it("joins the loop seam: one more step returns to the first frame", () => {
+    expect(at(frames - 1, 0, 0)).toEqual(at(0, 0, 2));
+  });
+
+  it("uses the regions and speed configured on the prop", () => {
+    expect(
+      waterCycleSteps({ ...settings, regions: [{ left: 0, top: 0, width: 2, height: 6 }] }),
+    ).toBe(3);
+  });
+});
+
+describe("cast", () => {
+  it("names the cast through their screenplay-names traits", () => {
+    expect(castFromDefinitions([...publicObjectDefinitions, badCop])).toEqual([
+      { id: "sonic", names: ["Sonic"] },
+      { id: "robotnik", names: ["Robotnik", "Dr. Robotnik", "Eggman"] },
+      { id: "police-officer", names: ["Police Officer", "Officer"] },
+    ]);
+  });
+});
+
+describe("Robotnik's expanded catalogue", () => {
+  const clip = (name: string) => robotnikClips.find((c) => c.name === name)!;
+
+  it("loops movement and expressions, and plays the jump and shocked pose once", () => {
+    expect(robotnikClips.map(({ name, loop }) => [name, loop])).toEqual([
+      ["idle", true],
+      ["walk", true],
+      ["run", true],
+      ["laugh", true],
+      ["shocked", false],
+      ["angry", true],
+      ["tinkering", true],
+      ["jump", false],
+    ]);
+  });
+
+  it("keeps the run's heads level across frames", () => {
+    expect(new Set(clip("run").frames.map(({ rect }) => rect.y)).size).toBe(1);
+  });
+
+  it("holds the last jump frame after one pass", () => {
+    const jump = clip("jump");
+    const end = sampleClip(jump, 600, TICKS_PER_SECOND);
+    expect(end.index).toBe(jump.frames.length - 1);
+    expect(end.finished).toBe(true);
+  });
+});
+
+describe("Bad Cop (local pack)", () => {
+  it("uses the same officer definition for the cast regardless of local artwork", () => {
+    expect(objectDefinitions.filter(({ id }) => id === "police-officer")).toEqual([badCop]);
+    expect(publicObjectDefinitions.includes(badCop)).toBe(false);
+  });
+
+  it.skipIf(!hasBadCopPack)(
+    "offers idle, the full 12-frame walk loop, a one-shot Baton Smack and run",
+    () => {
+      expect(badCopClips.map(({ name, frames, loop }) => [name, frames.length, loop])).toEqual([
+        ["idle", 7, true],
+        ["walk", 12, true],
+        ["baton-smack", 12, false],
+        ["run", 8, true],
+      ]);
+    },
+  );
+
+  it.skipIf(!hasBadCopPack)("gives every frame its own slot on the strip", () => {
+    const xs = badCopClips.flatMap(({ frames }) => frames.map(({ rect }) => rect.x / 128));
+    expect(new Set(xs).size).toBe(xs.length);
+    expect(Math.min(...xs)).toBe(0);
+    expect(Math.max(...xs)).toBe(xs.length - 1);
+  });
+});
+
+describe("Badniks (local sheet)", async () => {
+  const { badniksSheetUrl } = await import("../sprites/badniks-sheet");
+  const { motobug, buzzBomber, motobugClips, buzzBomberClips } = await import("./badniks");
+  const { sampleClip, TICKS_PER_SECOND } = await import("../animation/clip");
+
+  it("lists Motobug and Buzz Bomber only when the sheet is present", () => {
+    expect(objectDefinitions.includes(motobug)).toBe(Boolean(badniksSheetUrl));
+    expect(objectDefinitions.includes(buzzBomber)).toBe(Boolean(badniksSheetUrl));
+    expect(publicObjectDefinitions.includes(motobug)).toBe(false);
+  });
+
+  it("gives each a movement loop and a held pose", () => {
+    expect(motobugClips.map(({ name, loop, frames }) => [name, loop, frames.length])).toEqual([
+      ["trundle", true, 4],
+      ["hold", false, 1],
+    ]);
+    expect(buzzBomberClips.map(({ name, loop, frames }) => [name, loop, frames.length])).toEqual([
+      ["fly", true, 4],
+      ["aim", false, 1],
+    ]);
+  });
+
+  it("anchors every frame on the bottom of its drawing", () => {
+    for (const clip of [...motobugClips, ...buzzBomberClips]) {
+      clip.frames.forEach((frame, index) => {
+        const tick = clip.frames.slice(0, index).reduce((sum, f) => sum + f.ticks, 0);
+        const { anchor } = sampleClip(clip, tick, TICKS_PER_SECOND);
+        expect(anchor.y).toBe(frame.ground);
+        expect(frame.ground! - frame.rect.y).toBeLessThanOrEqual(frame.rect.height);
+      });
+    }
+  });
+});
+
+describe("Animal Friends (local sheet)", async () => {
+  const { animalsSheetUrl } = await import("../sprites/animals-sheet");
+  const animals = await import("./animals");
+
+  it("lists the rabbit, squirrel and mouse stand-in only when the sheet is present", () => {
+    for (const animal of [
+      animals.rabbit,
+      animals.squirrel,
+      animals.mouseStandIn,
+      animals.bird,
+      animals.chicken,
+      animals.penguin,
+      animals.seal,
+    ]) {
+      expect(objectDefinitions.includes(animal)).toBe(Boolean(animalsSheetUrl));
+      expect(publicObjectDefinitions.includes(animal)).toBe(false);
+    }
+  });
+
+  it("gives each a held freed pose and a two-frame movement loop", () => {
+    for (const clips of [
+      animals.rabbitClips,
+      animals.squirrelClips,
+      animals.mouseStandInClips,
+      animals.birdClips,
+      animals.chickenClips,
+      animals.penguinClips,
+      animals.sealClips,
+    ]) {
+      expect(clips.map(({ loop, frames }) => [loop, frames.length])).toEqual([
+        [false, 1],
+        [true, 2],
+      ]);
+    }
+  });
+
+  it("lists Picky under his own name", () => {
+    expect(animals.mouseStandIn.label).toBe("Picky the Pig (local)");
+  });
+});
+
+describe("Dev One audition catalogue", async () => {
+  const { auditionCatalogue, devOneCatalogue } = await import(".");
+  const { sonic } = await import("./sonic");
+  const officers = (list: readonly { id: string }[]) =>
+    list.filter(({ id }) => id === "police-officer");
+
+  it("lists one officer, Bad Cop, when the local pack is present", () => {
+    const withPack = auditionCatalogue([
+      { definition: sonic, available: true },
+      { definition: badCop, available: true },
+    ]);
+    expect(officers(withPack)).toEqual([badCop]);
+    expect(badCop.label).toBe("Police officer (Bad Cop)");
+  });
+
+  it("omits the officer without the pack and keeps the rest selectable", () => {
+    const withoutPack = auditionCatalogue([
+      { definition: sonic, available: true },
+      { definition: badCop, available: false },
+    ]);
+    expect(officers(withoutPack)).toEqual([]);
+    expect(withoutPack).toEqual([sonic]);
+  });
+
+  it("matches this checkout's assets", () => {
+    expect(officers(devOneCatalogue)).toEqual(hasBadCopPack ? [badCop] : []);
+  });
+});

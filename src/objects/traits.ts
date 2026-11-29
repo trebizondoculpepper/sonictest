@@ -1,0 +1,16 @@
+import { animationClips } from "../traits/animation-clips";
+import { TraitRegistry } from "../traits/host";
+import { screenplayNames } from "../traits/screenplay-names";
+import { fallingWaterPreview } from "../traits/falling-water-preview";
+import { escapeMovement } from "../traits/escape-movement";
+import { escapeAnimation } from "../traits/escape-animation";
+
+/** Every trait an object definition may declare. */
+export function objectTraitRegistry() {
+  return new TraitRegistry()
+    .register(animationClips())
+    .register(screenplayNames)
+    .register(fallingWaterPreview)
+    .register(escapeMovement)
+    .register(escapeAnimation);
+}

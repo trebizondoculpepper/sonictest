@@ -1,0 +1,77 @@
+import { objectDefinitions } from "../objects";
+import { actorBehaviours, actorCapabilities } from "../objects/actors";
+import { castFromDefinitions } from "../objects/cast";
+import { devTwoBlocking } from "../scenes/dev-two.blocking";
+import { greenHillDay } from "../sets/green-hill-day";
+import { ObjectInstance, TraitRegistry, type ObjectDefinition } from "../traits/host";
+import { compileRehearsal } from "./compile";
+import { CommandBoard, RehearsalStage } from "./session";
+import { registerRehearsalTraits, showDiagnostics, type RehearsalContext } from "./traits";
+
+/** Dev Two as data: per-actor move controls, the shared stage and the clock. */
+export const devTwoRoom: ObjectDefinition = {
+  id: "dev-two",
+  label: "Dev Two",
+  traits: [
+    // The rehearsal policy: an actor holds their spot from Bring On until their exit ends.
+    {
+      trait: "stage-occupancy",
+      settings: {
+        initial: "offstage",
+        holding: ["entering", "onstage", "exiting", "escaping"],
+        rules: [
+          { move: "bringOn", from: ["offstage"], during: "entering", after: "onstage" },
+          { move: "sendOffLeft", from: ["onstage"], during: "exiting", after: "offstage" },
+          { move: "sendOffRight", from: ["onstage"], during: "exiting", after: "offstage" },
+          { move: "escapeLeft", from: ["offstage"], during: "escaping", after: "offstage" },
+          { move: "escapeRight", from: ["offstage"], during: "escaping", after: "offstage" },
+        ],
+      },
+    },
+    {
+      trait: "move-controls",
+      settings: {
+        container: "#moves",
+        moves: [
+          { move: "bringOn", label: "Bring On" },
+          { move: "sendOffLeft", label: "Send Off Left" },
+          { move: "sendOffRight", label: "Send Off Right" },
+          { move: "escapeLeft", label: "Escape Left" },
+          { move: "escapeRight", label: "Escape Right" },
+        ],
+      },
+    },
+    { trait: "shot-stage", settings: { viewport: "#viewport", unitsPerPixel: 2.45 / 48 } },
+    { trait: "timeline-clock", settings: { maxStepSeconds: 0.1 } },
+  ],
+};
+
+/** Compile every actor's moves first; a failure shows diagnostics and never rehearses. */
+export function mountDevTwo(root: HTMLElement) {
+  const owned = actorBehaviours(objectDefinitions);
+  const { behaviours } = owned;
+  const result = compileRehearsal(
+    devTwoBlocking,
+    greenHillDay,
+    castFromDefinitions(objectDefinitions),
+    actorCapabilities(objectDefinitions),
+    behaviours,
+  );
+  if (!result.ok) {
+    showDiagnostics(root, result.diagnostics);
+    owned.dispose();
+    return () => {};
+  }
+  const session = new RehearsalStage(result.moves, devTwoBlocking.camera, behaviours);
+  const traits = registerRehearsalTraits(new TraitRegistry<RehearsalContext>());
+  const room = new ObjectInstance(devTwoRoom, traits, {
+    root,
+    session,
+    board: new CommandBoard(),
+    set: greenHillDay,
+  });
+  return () => {
+    room.dispose();
+    owned.dispose();
+  };
+}
