@@ -6,6 +6,7 @@ import { escapeMovement } from "../traits/escape-movement";
 import { escapeAnimation } from "../traits/escape-animation";
 
 import { gesture } from "../traits/gesture";
+import { scatter } from "../traits/scatter";
 import { particleBurst } from "../traits/particle-burst";
 import { sheetSources } from "../sprites/assets";
 
@@ -18,5 +19,6 @@ export function objectTraitRegistry() {
     .register(escapeMovement)
     .register(escapeAnimation)
     .register(gesture)
+    .register(scatter)
     .register(particleBurst((asset) => sheetSources.get(asset)));
 }

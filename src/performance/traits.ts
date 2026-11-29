@@ -160,6 +160,14 @@ export const shotStage: TraitDefinition<{ viewport: string; unitsPerPixel: numbe
         }),
       );
 
+      const effectSprites: THREE.Sprite<THREE.Object3DEventMap>[] = [];
+      const newEffectSprite = () => {
+        const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ alphaTest: 0.5 }));
+        sprite.visible = false;
+        scene.add(sprite);
+        return sprite;
+      };
+
       let scenery: Awaited<ReturnType<typeof addSetScenery>> | undefined;
       let disposed = false;
       void addSetScenery(scene, set).then((built) => {
@@ -210,6 +218,33 @@ export const shotStage: TraitDefinition<{ viewport: string; unitsPerPixel: numbe
           sprite.center.set(0.5, (rect.y + rect.height - sample.anchor.y) / rect.height);
           sprite.position.set(pose.position.x, pose.position.y, pose.position.z);
         }
+        // Effect copies (such as scattered rings) use their prop's clips, one sprite each.
+        state.effects.forEach((effect, index) => {
+          const sprite = (effectSprites[index] ??= newEffectSprite());
+          sprite.visible = false;
+          const player = actors.get(effect.object)?.player;
+          const clip = player?.clip(effect.cycle);
+          if (!clip || !player?.sheet) return;
+          const sample = sampleClip(clip, effect.tick, TICKS_PER_SECOND);
+          const { rect } = sample.frame;
+          const texture = textures.cached(player.sheet, rect);
+          if (!texture) {
+            void textures.load(player.sheet, rect, player.loadSheet?.bind(player)).then(draw);
+            return;
+          }
+          const material = sprite.material;
+          material.map = texture;
+          material.needsUpdate = true;
+          sprite.visible = true;
+          sprite.scale.set(
+            rect.width * settings.unitsPerPixel,
+            rect.height * settings.unitsPerPixel,
+            1,
+          );
+          sprite.center.set(0.5, (rect.y + rect.height - sample.anchor.y) / rect.height);
+          sprite.position.set(effect.position.x, effect.position.y, effect.position.z);
+        });
+        for (const sprite of effectSprites.slice(state.effects.length)) sprite.visible = false;
         renderer.render(scene, camera.camera);
         projector?.moved();
       }
@@ -242,6 +277,7 @@ export const shotStage: TraitDefinition<{ viewport: string; unitsPerPixel: numbe
             instance?.dispose();
             material.dispose();
           }
+          for (const sprite of effectSprites) sprite.material.dispose();
           textures.dispose();
           renderer.dispose();
         },

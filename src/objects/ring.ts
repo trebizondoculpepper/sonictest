@@ -1,5 +1,6 @@
 import type { Clip, ClipFrame } from "../animation/clip";
 import type { SheetSettings } from "../traits/animation-clips";
+import type { ScatterSettings } from "../effects/scatter";
 import type { ObjectDefinition } from "../traits/host";
 
 // The ring from the Sonic 1 Common Objects sheet (private demo asset "common-objects"). Each
@@ -43,9 +44,32 @@ export const ringClips: readonly Clip[] = [
   },
 ];
 
-/** A ring: visual only, with no pickup behaviour. */
+/**
+ * How rings fly when released: 32 spinning rings fan out to both sides, arc and bounce on the
+ * floor, and despawn so all are gone four seconds (96 frames) after release.
+ */
+export const ringScatter: ScatterSettings = {
+  count: 32,
+  speed: 0.32,
+  speedJitter: 0.35,
+  minAngle: 25,
+  maxAngle: 75,
+  gravity: 0.02,
+  restitution: 0.6,
+  lifetime: 96,
+  flightCycle: "spin",
+  despawnCycle: "despawn",
+  // The despawn clip's four 6-tick sparkles and its empty frame, in 24 fps frames.
+  despawnFrames: 10,
+};
+
+/** A ring: visual only, with no pickup behaviour. It can be released as a burst. */
 export const ring: ObjectDefinition = {
   id: "ring",
   label: "Ring (local)",
-  traits: [{ trait: "animation-clips", settings: { sheet: commonObjectsSheet, clips: ringClips } }],
+  traits: [
+    { trait: "animation-clips", settings: { sheet: commonObjectsSheet, clips: ringClips } },
+    { trait: "scatter", settings: ringScatter },
+    { trait: "screenplay-names", settings: { names: ["Rings", "Ring"] } },
+  ],
 };

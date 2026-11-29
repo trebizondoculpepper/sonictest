@@ -6,6 +6,7 @@ import { ESCAPE_ANIMATION, type EscapeAnimator } from "../traits/escape-animatio
 import { ESCAPE_MOVEMENT, type EscapeTrajectory } from "../traits/escape-movement";
 
 import { GESTURE, type GesturePlayer } from "../traits/gesture";
+import { SCATTER, type Scatterer } from "../traits/scatter";
 
 /** Each definition's animation cycles (the actions its traits publish) and capability names. */
 export function actorCapabilities(
@@ -47,6 +48,7 @@ export function actorBehaviours(definitions: readonly ObjectDefinition[]): Owned
           gesture: instance.capability<GesturePlayer>(GESTURE),
           escape: instance.capability<EscapeTrajectory>(ESCAPE_MOVEMENT),
           escapePose: instance.capability<EscapeAnimator>(ESCAPE_ANIMATION),
+          scatter: instance.capability<Scatterer>(SCATTER),
         },
       ]),
     ),

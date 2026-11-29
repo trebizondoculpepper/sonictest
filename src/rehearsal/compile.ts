@@ -7,7 +7,8 @@ import {
   type ActorCapabilities,
   type CompileDiagnostic,
 } from "../screenplay/compile";
-import type { Cue } from "../screenplay/cues";
+import type { Cue, ScatterCue } from "../screenplay/cues";
+import { resolveMark } from "../sets/marks";
 import type { ActorBehaviours } from "../performance/evaluate";
 import { parseScreenplay } from "../screenplay/parse";
 import { Cast, defaultSteps } from "../screenplay/steps";
@@ -153,6 +154,37 @@ export function compileRehearsal(
       label: existing?.label ?? name,
       mark: existing?.mark ?? blocking.escapeRelease,
       moves: new Map([...(existing?.moves ?? []), ["escapeLeft", left], ["escapeRight", right]]),
+    });
+  }
+
+  // Scatters: discovered from each prop's traits. A prop that declares Scatter gets a Release
+  // move that bursts it from the configured emitter, at the emitter's spot until the stage
+  // places it wherever the emitter actually is.
+  const emitter = blocking.actors.find(({ actor }) => actor === blocking.scatterEmitter);
+  for (const [prop, { scatter }] of behaviours) {
+    if (!scatter) continue;
+    if (!emitter) {
+      diagnostics.push({
+        file: `${BLOCKING_FILE}#scatterEmitter`,
+        line: 1,
+        message: `The scatter emitter "${blocking.scatterEmitter}" has no blocking entry.`,
+      });
+      break;
+    }
+    const release: ScatterCue = {
+      type: "scatter",
+      source: { file: BLOCKING_FILE, line: 1, text: `Release ${prop}` },
+      beat: `release-${prop}`,
+      actor: prop,
+      emitter: emitter.actor,
+      start: 0,
+      release: resolveMark(set, emitter.mark),
+    };
+    moves.set(prop, {
+      label: members.find(({ id }) => id === prop)?.names[0] ?? prop,
+      // Its own spot, so a burst never blocks anyone's moves.
+      mark: `scatter:${prop}`,
+      moves: new Map([["release", release]]),
     });
   }
 

@@ -5,7 +5,7 @@ import {
   type OpeningPose,
   type SceneState,
 } from "../performance/evaluate";
-import type { Cue, EscapeCue, MoveCue } from "../screenplay/cues";
+import type { Cue, EscapeCue, MoveCue, ScatterCue } from "../screenplay/cues";
 import { positionAt } from "../screenplay/evaluate";
 import type { MarkPosition } from "../sets/marks";
 import type { ActorMoves } from "./compile";
@@ -41,6 +41,14 @@ const replays: Partial<Record<Cue["type"], Replay>> = {
       };
     },
     end: (cue) => (cue as MoveCue).arrive,
+  },
+  // A burst releases from wherever its emitter is now.
+  scatter: {
+    retime: (cue, start, here) => {
+      const release = cue as ScatterCue;
+      return { ...release, start, release: here ?? release.release };
+    },
+    end: (cue, { scatter }) => scatter?.end(cue as ScatterCue) ?? (cue as ScatterCue).start,
   },
   escape: {
     retime: (cue, start) => ({ ...(cue as EscapeCue), start }),
@@ -87,16 +95,12 @@ export class RehearsalStage {
     const replay = replays[template.type];
     if (!replay) throw new Error(`Dev Two cannot replay a "${template.type}" cue.`);
     const start = this.frame;
+    // Most moves start from where their actor is; a burst starts from where its emitter is.
+    const anchor = template.type === "scatter" ? template.emitter : template.actor;
     const here =
-      template.actor === undefined
+      anchor === undefined
         ? undefined
-        : positionAt(
-            this.#cues,
-            template.actor,
-            start,
-            undefined,
-            this.behaviours.get(template.actor),
-          );
+        : positionAt(this.#cues, anchor, start, undefined, this.behaviours.get(anchor));
     const cue = { ...replay.retime(template, start, here), beat: `${template.beat}@${start}` };
     this.#cues.push(cue);
     this.#notify();
