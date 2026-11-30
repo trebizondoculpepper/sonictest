@@ -6,6 +6,8 @@ import {
 } from "../blocking/types";
 import { animalsSheetUrl } from "../sprites/animals-sheet";
 import { badniksSheetUrl } from "../sprites/badniks-sheet";
+import { paperMarioExtrasUrl } from "../sprites/assets";
+import { marioSheetUrl } from "../sprites/mario-sheet";
 
 const withArtwork = (artwork: string | undefined, cue: CueBlocking, fallback: PendingBlocking) =>
   artwork ? cue : fallback;
@@ -29,6 +31,17 @@ const LOOK = 3045;
 const FIRST_SWING = 5313;
 const SECOND_SWING = 5340;
 const CONTACT = 7;
+
+/** A timed caption standing in for a beat whose artwork this checkout lacks. */
+const pendingAt = (start: number, length: number, pending: string): PendingBlocking => ({
+  pending,
+  start,
+  end: start + length,
+});
+const marioArtwork = (cue: CueBlocking, fallback: PendingBlocking) =>
+  withArtwork(marioSheetUrl, cue, fallback);
+const hitArtwork = (cue: CueBlocking, fallback: PendingBlocking) =>
+  withArtwork(marioSheetUrl && paperMarioExtrasUrl, cue, fallback);
 
 export const sceneOneBlocking: SceneBlocking = {
   screenplay: "doc/scripts/scene-one.md",
@@ -386,11 +399,28 @@ export const sceneOneBlocking: SceneBlocking = {
     // where stars burst from Mario's head: he reels upright from the first and falls flat after
     // the second, then stays down.
     "officer-smacks-mario": { start: FIRST_SWING, hold: 20, cycle: "baton-smack" }, // line 201
-    "mario-struck": { at: FIRST_SWING + CONTACT },
-    "mario-hurt": { start: FIRST_SWING + CONTACT, hold: 20, cycle: "hurt" },
+    // Mario's reactions need his supplied sheet, and the stars the Paper Mario extras too; a
+    // checkout without them captions each beat instead.
+    "mario-struck": hitArtwork(
+      { at: FIRST_SWING + CONTACT },
+      pendingAt(FIRST_SWING + CONTACT, 12, "Mario or impact-stars artwork unavailable."),
+    ),
+    "mario-hurt": marioArtwork(
+      { start: FIRST_SWING + CONTACT, hold: 20, cycle: "hurt" },
+      pendingAt(FIRST_SWING + CONTACT, 20, "Mario artwork unavailable."),
+    ),
     "officer-beats-mario": { start: SECOND_SWING, hold: 20, cycle: "baton-smack" },
-    "mario-struck-again": { at: SECOND_SWING + CONTACT },
-    "mario-falls": { start: SECOND_SWING + CONTACT, hold: 16, cycle: "fall-over" },
-    "mario-stays-down": { at: SECOND_SWING + CONTACT + 15 },
+    "mario-struck-again": hitArtwork(
+      { at: SECOND_SWING + CONTACT },
+      pendingAt(SECOND_SWING + CONTACT, 12, "Mario or impact-stars artwork unavailable."),
+    ),
+    "mario-falls": marioArtwork(
+      { start: SECOND_SWING + CONTACT, hold: 16, cycle: "fall-over" },
+      pendingAt(SECOND_SWING + CONTACT, 16, "Mario artwork unavailable."),
+    ),
+    "mario-stays-down": marioArtwork(
+      { at: SECOND_SWING + CONTACT + 15 },
+      pendingAt(SECOND_SWING + CONTACT + 15, 24, "Mario artwork unavailable."),
+    ),
   },
 };

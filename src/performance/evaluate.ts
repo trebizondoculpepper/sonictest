@@ -336,6 +336,36 @@ const placeholderLabels: Record<PlaceholderCue["kind"], string> = {
   "stand-in": "[STAND-IN]",
 };
 
+/** The effect sprites a kind of cue draws at a frame, from its prop's own trait. */
+type EffectRule = (
+  cue: Cue,
+  frame: Frame,
+  behaviours: ReadonlyMap<string, ActorBehaviours>,
+) => EffectSprite[];
+
+const effectRules: ReadonlyMap<Cue["type"], EffectRule> = new Map<Cue["type"], EffectRule>([
+  // A scattered prop's Scatter trait places each copy.
+  [
+    "scatter",
+    (cue, frame, behaviours) => {
+      const release = cue as ScatterCue;
+      if (frame < release.start) return [];
+      return (behaviours.get(release.actor)?.scatter?.sample(release, frame) ?? []).map(
+        ({ position, cycle, tick }) => ({ object: release.actor, position, cycle, tick }),
+      );
+    },
+  ],
+  // A burst effect's Particle Burst draws it at the cue's point.
+  [
+    "burst",
+    (cue, frame, behaviours) => {
+      const burst = cue as BurstCue;
+      const shown = behaviours.get(burst.actor)?.burst?.sample(burst, frame);
+      return shown ? [{ object: burst.actor, ...shown }] : [];
+    },
+  ],
+]);
+
 /** When each kind of cue is active, and the caption it shows, by cue type. */
 interface TimingRule {
   readonly span: (
@@ -441,19 +471,9 @@ export function evaluateScene(
     const [start, end] = rule?.span(cue, behaviours) ?? [0, 0];
     return rule?.caption && start <= frame && frame < end ? [rule.caption(cue)] : [];
   });
-  // Effects draw copies of a prop, or a one-shot burst; a prop without the behaviour shows none.
-  const effects = cues.flatMap((cue): EffectSprite[] => {
-    if (cue.type === "scatter" && cue.start <= frame) {
-      return (behaviours.get(cue.actor)?.scatter?.sample(cue, frame) ?? []).map(
-        ({ position, cycle, tick }) => ({ object: cue.actor, position, cycle, tick }),
-      );
-    }
-    if (cue.type === "burst") {
-      const shown = behaviours.get(cue.actor)?.burst?.sample(cue, frame);
-      return shown ? [{ object: cue.actor, ...shown }] : [];
-    }
-    return [];
-  });
+  // Effects draw copies of a prop, or a one-shot burst, through their registered rules; a prop
+  // without the behaviour shows none.
+  const effects = cues.flatMap((cue) => effectRules.get(cue.type)?.(cue, frame, behaviours) ?? []);
   // Each ring-carrying actor's Ring Balance samples its own deductions at the frame.
   const balances = new Map<string, number>();
   for (const [actor, { ringBalance }] of behaviours) {
