@@ -528,6 +528,41 @@ describe("Dev Four", () => {
     expect(session.state()).toEqual(scene(session.frame));
   });
 
+  it("gives Sonic a few readable accents on his lines, each returning to his usual pose", () => {
+    const owned = actorBehaviours(sceneOneCast);
+    const sonic = (frame: number) =>
+      evaluateScene(cues, openings, frame, owned.behaviours).actors.get("sonic")!;
+    for (const [accent, line, cycle] of [
+      ["sonic-protests", "sonic-protest", "protest"],
+      ["sonic-shouts", "sonic-torturers", "shout"],
+      ["sonic-points", "sonic-burrows", "v-sign"],
+      ["sonic-looks-up", "sonic-thank-god", "look-up"],
+      ["sonic-glances", "sonic-what", "glance"],
+    ] as const) {
+      const { start, hold } = beats[accent];
+      const spoken = beats[line];
+      expect([accent, start >= spoken.start]).toEqual([accent, true]);
+      expect([accent, start + hold <= spoken.start + spoken.hold]).toEqual([accent, true]);
+      const before = sonic(start - 1);
+      const during = sonic(start);
+      expect(during.cycle).toBe(cycle);
+      // He stays on his mark for the accent.
+      expect(during.position).toEqual(before.position);
+      expect(sonic(start + hold).cycle).not.toBe(cycle);
+    }
+    // The raised hand lands on "Look!", as Rocky reaches Robotnik.
+    const look = beats["sonic-points"];
+    expect(look.start + look.hold).toBeGreaterThanOrEqual(beats["rocky-crosses"].arrive);
+    // The signpost and Mario beats are untouched.
+    expect(beats["sonic-face-palms"]).toMatchObject({ cycle: "crouch" });
+    expect(beats["sonic-holds-v-sign"]).toMatchObject({ cycle: "v-sign" });
+    const session = new PerformanceSession(cues, openings, "wide", owned.behaviours);
+    session.seek(beats["sonic-shouts"].start - 2);
+    session.run("toggle-play");
+    session.advance(0.25);
+    expect(session.state()).toEqual(evaluateScene(cues, openings, session.frame, owned.behaviours));
+  });
+
   it("walks the officer past Sonic to the baton mark beside Mario before the first swing", () => {
     const owned = actorBehaviours(sceneOneCast);
     const scene = (frame: number) => evaluateScene(cues, openings, frame, owned.behaviours);

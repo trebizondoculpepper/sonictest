@@ -144,6 +144,8 @@ export const sceneOneBlocking: SceneBlocking = {
     "sonic-catchphrase-quote": { start: 723, hold: 78 }, // line 43
     "officer-warning": { start: 807, hold: 51 }, // line 47
     "sonic-protest": { start: 864, hold: 240 }, // line 51
+    // Arms flung out as he starts his protest.
+    "sonic-protests": { start: 870, hold: 36, cycle: "protest" },
     "officer-smart": { start: 1110, hold: 177 }, // line 55
     "sonic-running": { start: 1293, hold: 69 }, // line 59
     "officer-sign": { start: 1368, hold: 141 }, // line 63
@@ -220,6 +222,8 @@ export const sceneOneBlocking: SceneBlocking = {
     // The officer's attention follows the argument: to Sonic as he objects, back to Robotnik.
     "officer-turns-to-sonic": { at: 2280, toward: "left-spot" },
     "sonic-torturers": { start: 2283, hold: 78 }, // line 101
+    // A shout on the outraged line.
+    "sonic-shouts": { start: 2286, hold: 30, cycle: "shout" },
     "officer-turns-to-robotnik": { at: 2364, toward: "right-spot" },
     "robotnik-framing": { start: 2367, hold: 114 }, // line 105
     "officer-turns-to-sonic-trapped": { at: 2487, toward: "left-spot" },
@@ -239,6 +243,8 @@ export const sceneOneBlocking: SceneBlocking = {
       cycle: "hop",
       arrivalFacing: "right",
     },
+    // His raised hand on "Look!", drawing attention to Rocky.
+    "sonic-points": { start: LOOK - 12, hold: 24, cycle: "v-sign" },
     // On "Look!" Robotnik reaches for Rocky, picks him up and carries him to the loading mark in
     // front of the Caterkiller. He turns his back (no rear-facing pose yet, so it's captioned) and
     // tinkers at loading him. Rocky cries "Help.", slips free and flops off right, and Robotnik
@@ -313,8 +319,12 @@ export const sceneOneBlocking: SceneBlocking = {
     "officer-turns-to-sonic-not-charging": { at: 4053, toward: "left-spot" },
     "officer-not-charging": { start: 4053, hold: 240 }, // line 151
     "sonic-thank-god": { start: 4299, hold: 42 }, // line 155
+    // He looks up to the heavens on "Thank God."
+    "sonic-looks-up": { start: 4299, hold: 36, cycle: "look-up" },
     "officer-resolution": { start: 4347, hold: 87 }, // line 159
     "sonic-what": { start: 4440, hold: 36 }, // line 163
+    // A look out at the camera on "What?"
+    "sonic-glances": { start: 4440, hold: 30, cycle: "glance" },
     "officer-turns-to-robotnik-compensation": { at: 4482, toward: "right-spot" },
     "robotnik-compensation": { start: 4482, hold: 132 }, // line 167
     // A held smile on "Though naturally I will accept it."
