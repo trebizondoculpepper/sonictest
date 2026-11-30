@@ -563,6 +563,37 @@ describe("Dev Four", () => {
     expect(session.state()).toEqual(evaluateScene(cues, openings, session.frame, owned.behaviours));
   });
 
+  it("walks the officer past Sonic to the baton mark beside Mario before the first swing", () => {
+    const owned = actorBehaviours(sceneOneCast);
+    const scene = (frame: number) => evaluateScene(cues, openings, frame, owned.behaviours);
+    const set = { ...greenHillDay, marks: { ...greenHillDay.marks, ...sceneOneBlocking.marks } };
+    const walk = beats["officer-walks-to-mario"];
+    const swing = beats["officer-beats-mario"];
+    const baton = resolveMark(set, "baton-mark");
+    // Five points to the right of Mario's 5% stop.
+    expect(sceneOneBlocking.marks?.["baton-mark"]).toBe(10);
+    expect(walk.arrive).toBeLessThanOrEqual(swing.start);
+    expect(scene(walk.start - 1).actors.get("police-officer")?.position).toEqual(
+      resolveMark(set, "officer-stop"),
+    );
+    // Past Sonic mid-walk, without stopping beside him.
+    const sonic = scene(walk.start).actors.get("sonic")!.position.x;
+    const xs = Array.from(
+      { length: walk.arrive - walk.start },
+      (_, i) => scene(walk.start + i).actors.get("police-officer")!.position.x,
+    );
+    expect(xs.some((x) => x < sonic)).toBe(true);
+    for (let i = 1; i < xs.length; i++) expect(xs[i]).toBeLessThan(xs[i - 1]);
+    const there = scene(walk.arrive).actors.get("police-officer")!;
+    expect(there).toMatchObject({ position: baton, facing: "left", cycle: "idle" });
+    expect(baton.x).toBeGreaterThan(resolveMark(set, "mario-stop").x);
+    const session = new PerformanceSession(cues, openings, "wide", owned.behaviours);
+    session.seek(walk.start + 10);
+    session.run("toggle-play");
+    session.advance(0.5);
+    expect(session.state()).toEqual(scene(session.frame));
+  });
+
   it("plays the whole scene, pauses, restarts, and matches direct evaluation", () => {
     const session = new PerformanceSession(cues, openings, sceneOneBlocking.camera);
     expect(session.length).toBeGreaterThanOrEqual(beats["officer-beats-mario"].end);

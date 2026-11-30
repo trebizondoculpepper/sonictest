@@ -36,6 +36,8 @@ export const sceneOneBlocking: SceneBlocking = {
   marks: {
     "badnik-impact": 65,
     "mario-stop": 5,
+    // Where the officer stands to swing at Mario: five points to his right.
+    "baton-mark": 10,
     "rocky-stop": 61,
     "robotnik-loading": 70,
     "rocky-drop": 74,
@@ -365,6 +367,16 @@ export const sceneOneBlocking: SceneBlocking = {
     // returns to his animated Idle before the officer speaks.
     "sonic-face-palms": { start: 5199, hold: 36, cycle: "crouch" }, // line 195
     "officer-pipe-diving": { start: 5241, hold: 78 }, // line 199
+    // On "Come here…" the officer strides left from his mark, past Sonic without stopping, to the
+    // baton mark beside Mario, and faces him before the first swing.
+    "officer-walks-to-mario": {
+      from: "officer-stop",
+      to: "baton-mark",
+      start: 5253,
+      arrive: 5307,
+      cycle: "walk",
+      arrivalFacing: "left",
+    },
     "officer-beats-mario": {
       pending: "Bad Cop's Baton Smack is the candidate; needs Mario and a hit reaction.",
       start: 5325,

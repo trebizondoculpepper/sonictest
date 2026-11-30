@@ -270,4 +270,8 @@ Sonic sinks into a crouch in dismay.
 
 Come here you Pipe diving scum!
 
+[POLICE OFFICER walks.] {#officer-walks-to-mario}
+
+The officer strides left past Sonic, up to Mario.
+
 [POLICE OFFICER beats MARIO with his truncheon.] {#officer-beats-mario}
