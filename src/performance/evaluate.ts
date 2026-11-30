@@ -1,8 +1,10 @@
+import type { Burster } from "../traits/particle-burst";
 import type { InPlaceAction } from "../traits/in-place-action";
 import { TICKS_PER_SECOND } from "../animation/clip";
 import { TIMELINE_FPS, type Facing, type Frame } from "../blocking/types";
 import type { MarkPosition } from "../sets/marks";
 import type {
+  BurstCue,
   CaptionPlacement,
   Cue,
   DeductCue,
@@ -121,6 +123,8 @@ export interface ActorBehaviours {
   readonly escapePose?: EscapeAnimator;
   /** For an object that can play an action where it stands, such as the signpost's spin. */
   readonly inPlaceAction?: InPlaceAction;
+  /** For a one-shot effect, such as impact stars, cued at a point. */
+  readonly burst?: Burster;
   /** For an object that spins as it is released. */
   readonly tumble?: Tumbler;
 }
@@ -371,6 +375,15 @@ const timingRules: ReadonlyMap<Cue["type"], TimingRule> = new Map<Cue["type"], T
   ],
   // A scatter runs until its prop's last copy is hidden.
   [
+    "burst",
+    {
+      span: (cue, behaviours) => {
+        const burst = cue as BurstCue;
+        return [burst.start, behaviours.get(burst.actor)?.burst?.end(burst) ?? burst.start];
+      },
+    },
+  ],
+  [
     "scatter",
     {
       span: (cue, behaviours) => {
@@ -428,14 +441,19 @@ export function evaluateScene(
     const [start, end] = rule?.span(cue, behaviours) ?? [0, 0];
     return rule?.caption && start <= frame && frame < end ? [rule.caption(cue)] : [];
   });
-  // Effects draw copies of a prop; a prop without the behaviour shows none.
-  const effects = cues.flatMap((cue): EffectSprite[] =>
-    cue.type === "scatter" && cue.start <= frame
-      ? (behaviours.get(cue.actor)?.scatter?.sample(cue, frame) ?? []).map(
-          ({ position, cycle, tick }) => ({ object: cue.actor, position, cycle, tick }),
-        )
-      : [],
-  );
+  // Effects draw copies of a prop, or a one-shot burst; a prop without the behaviour shows none.
+  const effects = cues.flatMap((cue): EffectSprite[] => {
+    if (cue.type === "scatter" && cue.start <= frame) {
+      return (behaviours.get(cue.actor)?.scatter?.sample(cue, frame) ?? []).map(
+        ({ position, cycle, tick }) => ({ object: cue.actor, position, cycle, tick }),
+      );
+    }
+    if (cue.type === "burst") {
+      const shown = behaviours.get(cue.actor)?.burst?.sample(cue, frame);
+      return shown ? [{ object: cue.actor, ...shown }] : [];
+    }
+    return [];
+  });
   // Each ring-carrying actor's Ring Balance samples its own deductions at the frame.
   const balances = new Map<string, number>();
   for (const [actor, { ringBalance }] of behaviours) {

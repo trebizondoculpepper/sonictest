@@ -1,3 +1,5 @@
+import { BURST, type Burster } from "../traits/particle-burst";
+import { IMPACT, type Impact } from "../traits/impact";
 import { IN_PLACE_ACTION, type InPlaceAction } from "../traits/in-place-action";
 import { TUMBLE, type Tumbler } from "../traits/tumble";
 import type { ActorCapabilities } from "../screenplay/compile";
@@ -25,8 +27,17 @@ export function actorCapabilities(
       const cycles = new Set(instance.actions().map(({ name }) => name));
       const capabilities = instance.capabilityNames();
       const releases = instance.capability<Releases>(RELEASES)?.prop;
+      const impact = instance.capability<Impact>(IMPACT);
       instance.dispose();
-      return [definition.id, { cycles, capabilities, ...(releases ? { releases } : {}) }];
+      return [
+        definition.id,
+        {
+          cycles,
+          capabilities,
+          ...(releases ? { releases } : {}),
+          ...(impact ? { impact } : {}),
+        },
+      ];
     }),
   );
 }
@@ -56,6 +67,7 @@ export function actorBehaviours(definitions: readonly ObjectDefinition[]): Owned
           escape: instance.capability<EscapeTrajectory>(ESCAPE_MOVEMENT),
           escapePose: instance.capability<EscapeAnimator>(ESCAPE_ANIMATION),
           tumble: instance.capability<Tumbler>(TUMBLE),
+          burst: instance.capability<Burster>(BURST),
           inPlaceAction: instance.capability<InPlaceAction>(IN_PLACE_ACTION),
           scatter: instance.capability<Scatterer>(SCATTER),
           releases: instance.capability<Releases>(RELEASES),

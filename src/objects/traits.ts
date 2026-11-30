@@ -1,3 +1,4 @@
+import { impact } from "../traits/impact";
 import { inPlaceAction } from "../traits/in-place-action";
 import { secondMark } from "../traits/second-mark";
 import { stageLayer } from "../traits/stage-layer";
@@ -35,6 +36,7 @@ export function objectTraitRegistry() {
     .register(hold)
     .register(ringBalance)
     .register(restPose)
+    .register(impact)
     .register(inPlaceAction)
     .register(secondMark)
     .register(stageLayer)

@@ -274,4 +274,12 @@ Come here you Pipe diving scum!
 
 The officer strides left past Sonic, up to Mario.
 
-[POLICE OFFICER beats MARIO with his truncheon.] {#officer-beats-mario}
+[POLICE OFFICER gestures.] {#officer-smacks-mario}
+[MARIO is struck.] {#mario-struck}
+[MARIO gestures.] {#mario-hurt}
+[POLICE OFFICER gestures.] {#officer-beats-mario}
+[MARIO is struck.] {#mario-struck-again}
+[MARIO gestures.] {#mario-falls}
+[MARIO freezes.] {#mario-stays-down}
+
+The officer beats Mario with his truncheon: two Baton Smacks. Stars burst from Mario's head on each; he reels from the first and falls flat after the second.

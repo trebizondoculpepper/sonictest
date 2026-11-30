@@ -25,6 +25,11 @@ const SECOND_FINE = 5094;
 /** The "Look!" that closes Sonic's burrows line, where Rocky reaches Robotnik. */
 const LOOK = 3045;
 
+/** The two Baton Smacks, and the frames from each swing's start to its contact. */
+const FIRST_SWING = 5313;
+const SECOND_SWING = 5340;
+const CONTACT = 7;
+
 export const sceneOneBlocking: SceneBlocking = {
   screenplay: "doc/scripts/scene-one.md",
   set: "green-hill-day",
@@ -377,10 +382,15 @@ export const sceneOneBlocking: SceneBlocking = {
       cycle: "walk",
       arrivalFacing: "left",
     },
-    "officer-beats-mario": {
-      pending: "Bad Cop's Baton Smack is the candidate; needs Mario and a hit reaction.",
-      start: 5325,
-      end: 5385,
-    }, // line 201
+    // Two Baton Smacks. Each swing's contact is its fifth frame (16 ticks, about 7 frames in),
+    // where stars burst from Mario's head: he reels upright from the first and falls flat after
+    // the second, then stays down.
+    "officer-smacks-mario": { start: FIRST_SWING, hold: 20, cycle: "baton-smack" }, // line 201
+    "mario-struck": { at: FIRST_SWING + CONTACT },
+    "mario-hurt": { start: FIRST_SWING + CONTACT, hold: 20, cycle: "hurt" },
+    "officer-beats-mario": { start: SECOND_SWING, hold: 20, cycle: "baton-smack" },
+    "mario-struck-again": { at: SECOND_SWING + CONTACT },
+    "mario-falls": { start: SECOND_SWING + CONTACT, hold: 16, cycle: "fall-over" },
+    "mario-stays-down": { at: SECOND_SWING + CONTACT + 15 },
   },
 };

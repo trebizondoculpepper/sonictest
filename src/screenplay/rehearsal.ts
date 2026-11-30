@@ -16,6 +16,7 @@ import type {
   PlaceholderKind,
   ScatterCue,
   HoldCue,
+  BurstCue,
   DeductCue,
   FaceCue,
 } from "./cues";
@@ -35,6 +36,7 @@ const spans: Record<Cue["type"], (cue: Cue) => readonly [Frame, Frame]> = {
   exit: (cue) => [(cue as MoveCue).start, (cue as MoveCue).arrive],
   escape: (cue) => [(cue as EscapeCue).start, (cue as EscapeCue).start + 1],
   scatter: (cue) => [(cue as ScatterCue).start, (cue as ScatterCue).start + 1],
+  burst: (cue) => [(cue as BurstCue).start, (cue as BurstCue).start + 1],
   placeholder: (cue) => [(cue as PlaceholderCue).start, (cue as PlaceholderCue).end],
 };
 

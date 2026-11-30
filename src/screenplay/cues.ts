@@ -128,6 +128,20 @@ export interface HoldCue {
   readonly behindFrom?: Frame;
 }
 
+/**
+ * A one-shot hit effect (such as impact stars) bursting at a point when an actor is struck.
+ * `actor` is the effect object; `target` is who was struck.
+ */
+export interface BurstCue {
+  readonly type: "burst";
+  readonly source: CueSource;
+  readonly beat: string;
+  readonly actor: string;
+  readonly target: string;
+  readonly start: Frame;
+  readonly point: MarkPosition;
+}
+
 /** Take rings from an actor's balance at a frame, such as a fine paid. */
 export interface DeductCue {
   readonly type: "deduct";
@@ -152,6 +166,7 @@ export interface FaceCue {
 }
 
 export type Cue =
+  | BurstCue
   | HoldCue
   | DeductCue
   | FaceCue
