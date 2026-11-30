@@ -130,6 +130,44 @@ export const sonicClips: readonly Clip[] = [
     facing: "right",
     baseline: 451,
   },
+  // Acting poses for dialogue (#181), measured on the sheet. The idle row's own pieces can now
+  // be cued on demand, plus two upright reaction poses from further down.
+  {
+    name: "glance",
+    label: "Glance at camera",
+    // Idle frames 2 and 3: he turns his head to look out at the viewer, and holds it.
+    frames: frames(6, [23, 92, 29, 39], [54, 92, 29, 39], [86, 92, 31, 39]),
+    loop: false,
+    facing: "right",
+    baseline: 131,
+  },
+  {
+    name: "foot-tap",
+    label: "Foot tap (impatient)",
+    // Idle frames 5 and 6, arms folded: the foot taps, looped.
+    frames: frames(7, [150, 92, 31, 39], [182, 92, 31, 39]),
+    loop: true,
+    facing: "right",
+    baseline: 131,
+  },
+  {
+    name: "shout",
+    label: "Shout (held)",
+    // Head thrown back, mouth wide open: the upright pose before the scared run, third row.
+    frames: frames(60, [369, 142, 23, 41]),
+    loop: false,
+    facing: "right",
+    baseline: 183,
+  },
+  {
+    name: "protest",
+    label: "Protest (held)",
+    // Arms flung out, mouth open, from the upright arms-out row: emphasis on a point.
+    frames: frames(60, [353, 290, 31, 38]),
+    loop: false,
+    facing: "right",
+    baseline: 328,
+  },
   {
     name: "stopped",
     label: "Stopped",

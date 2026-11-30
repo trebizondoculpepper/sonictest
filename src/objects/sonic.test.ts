@@ -21,6 +21,10 @@ describe("Sonic's preview actions", () => {
       "airborne",
       "tumble",
       "v-sign",
+      "glance",
+      "foot-tap",
+      "shout",
+      "protest",
       "stopped",
     ]);
   });
@@ -37,6 +41,10 @@ describe("Sonic's preview actions", () => {
       ["airborne", 1],
       ["tumble", 5],
       ["v-sign", 2],
+      ["glance", 3],
+      ["foot-tap", 2],
+      ["shout", 1],
+      ["protest", 1],
       ["stopped", 1],
     ]);
   });
@@ -52,7 +60,20 @@ describe("Sonic's preview actions", () => {
   });
 
   it("keeps feet on the baseline in standing and locomotion frames", () => {
-    for (const name of ["idle", "stopped", "walk", "run", "look-up", "crouch", "dash", "v-sign"]) {
+    for (const name of [
+      "idle",
+      "stopped",
+      "walk",
+      "run",
+      "look-up",
+      "crouch",
+      "dash",
+      "v-sign",
+      "glance",
+      "foot-tap",
+      "shout",
+      "protest",
+    ]) {
       const { baseline, frames } = clip(name);
       for (const { rect } of frames) expect(rect.y + rect.height).toBe(baseline);
     }
@@ -118,5 +139,24 @@ describe("Sonic's reaction poses", () => {
 
   it("labels the V-sign as the raised hand it uses", () => {
     expect(clip("v-sign").label).toBe("V-sign (raised hand)");
+  });
+
+  it("cues the idle's glance and foot tap on demand, and holds the reaction poses", () => {
+    const idle = clip("idle");
+    const rects = (name: string) => clip(name).frames.map(({ rect }) => rect);
+    // Built from the idle's own frames, so they match it exactly.
+    const idleRects = idle.frames.map(({ rect }) => JSON.stringify(rect));
+    for (const name of ["glance", "foot-tap"]) {
+      for (const rect of rects(name)) expect(idleRects).toContain(JSON.stringify(rect));
+    }
+    const glance = clip("glance");
+    expect(sampleClip(glance, 600, TICKS_PER_SECOND).index).toBe(glance.frames.length - 1);
+    const tap = clip("foot-tap");
+    expect(sampleClip(tap, clipTicks(tap), TICKS_PER_SECOND).index).toBe(0);
+    for (const name of ["shout", "protest"]) {
+      const held = clip(name);
+      expect(held.loop).toBe(false);
+      expect(sampleClip(held, 600, TICKS_PER_SECOND).frame).toEqual(held.frames[0]);
+    }
   });
 });
