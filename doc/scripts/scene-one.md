@@ -61,6 +61,7 @@ I'm warning you-
 **SONIC** {#sonic-protest}
 
 But it simply represents what I do, I speak up against injustice and false improsionment and the torture of innocents.It's kind of like my personal protest slogan. And I do it... fast.
+[SONIC gestures.] {#sonic-protests}
 
 **POLICE OFFICER** {#officer-smart}
 
@@ -125,6 +126,7 @@ Thank you for coming. I don't want to cause a fuss, but I can't cope with this H
 **SONIC** {#sonic-torturers}
 
 Your community of evil animal torturers?!
+[SONIC gestures.] {#sonic-shouts}
 [POLICE OFFICER turns.] {#officer-turns-to-robotnik}
 **ROBOTNIK** {#robotnik-framing}
 
@@ -149,6 +151,7 @@ Rocky the seal waddles in from the left and reaches Robotnik on "Look!".
 **SONIC** {#sonic-burrows}
 
 Officer, he literally goes into other peoples burrows, uses advanced technology and kidnaps animals to turn them into robotniks. Look!
+[SONIC gestures.] {#sonic-points}
 
 [ROBOTNIK gestures.] {#robotnik-reaches}
 [ROBOTNIK holds ROCKY.] {#robotnik-picks-up-rocky}
@@ -207,6 +210,7 @@ Ok Sonic. On this occasion We're not charging you. After all it would be barbari
 **SONIC** {#sonic-thank-god}
 
 Thank God.
+[SONIC gestures.] {#sonic-looks-up}
 
 **POLICE OFFICER** {#officer-resolution}
 
@@ -215,6 +219,7 @@ However, there will be a community resolution.
 **SONIC** {#sonic-what}
 
 What?
+[SONIC gestures.] {#sonic-glances}
 
 [POLICE OFFICER turns.] {#officer-turns-to-robotnik-compensation}
 **ROBOTNIK** {#robotnik-compensation}
