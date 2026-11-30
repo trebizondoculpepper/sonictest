@@ -37,6 +37,10 @@ describe("Dev One objects", () => {
         "Airborne",
         "Tumble",
         "V-sign (raised hand)",
+        "Glance at camera",
+        "Foot tap (impatient)",
+        "Shout (held)",
+        "Protest (held)",
         "Stopped",
       ],
       [
