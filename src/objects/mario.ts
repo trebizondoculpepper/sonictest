@@ -88,6 +88,11 @@ export const mario: ObjectDefinition = {
     // He draws in front of the signpost, and of anything else on the default layer, wherever
     // they overlap on the walking line.
     { trait: "stage-layer", settings: { layer: 1 } },
+    // Scenes cue Hurt and Fall Over as gestures, and stars burst from his head when he's struck.
+    // The stars' clip already centres them 40 pixels above the cue point, so a small lift lands
+    // them on his head.
+    { trait: "gesture", settings: {} },
+    { trait: "impact", settings: { effect: "impact-stars", above: 0.6 } },
     { trait: "screenplay-names", settings: { names: ["Mario"] } },
   ],
 };

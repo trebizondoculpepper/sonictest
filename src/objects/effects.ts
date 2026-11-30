@@ -21,5 +21,8 @@ export const impactStarsSettings: ParticleBurstSettings = {
 export const impactStars: ObjectDefinition = {
   id: "impact-stars",
   label: "Impact stars",
-  traits: [{ trait: "particle-burst", settings: impactStarsSettings }],
+  traits: [
+    { trait: "particle-burst", settings: impactStarsSettings },
+    { trait: "screenplay-names", settings: { names: ["Impact stars", "Stars"] } },
+  ],
 };

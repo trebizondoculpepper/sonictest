@@ -5,6 +5,20 @@ import { burstAt, type BurstSettings } from "../effects/particle-burst";
 import type { Pixels } from "../sprites/isolate";
 import { CLIP_PLAYER, type ClipPlayer, type SheetSettings } from "./animation-clips";
 import type { TraitDefinition } from "./host";
+import type { BurstCue } from "../screenplay/cues";
+import type { MarkPosition } from "../sets/marks";
+
+export const BURST = "burst";
+
+/** What a Particle Burst offers scene evaluation: its burst drawn at a cue's point and frame. */
+export interface Burster {
+  sample(
+    cue: BurstCue,
+    frame: number,
+  ): { position: MarkPosition; cycle: string; tick: number } | undefined;
+  /** The frame the burst has cleared. */
+  end(cue: BurstCue): number;
+}
 
 /** A rectangle of a sheet, in sheet pixels. */
 interface Rect {
@@ -97,7 +111,17 @@ export function particleBurst(
         invoke() {
           active = true;
         },
-        capabilities: { [CLIP_PLAYER]: player },
+        capabilities: {
+          [CLIP_PLAYER]: player,
+          // Scenes cue the burst at a point; it plays one clip frame per timeline frame.
+          [BURST]: {
+            sample: (cue, frame) =>
+              frame < cue.start || frame >= cue.start + frames.length
+                ? undefined
+                : { position: cue.point, cycle: clip.name, tick: (frame - cue.start) * ticks },
+            end: (cue) => cue.start + frames.length,
+          } satisfies Burster,
+        },
         dispose() {
           active = false;
         },

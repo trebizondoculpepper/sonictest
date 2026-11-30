@@ -213,6 +213,15 @@ export const load: StepDefinition = {
   blocking: { start: "frame", end: "frame" },
 };
 
+export const struck: StepDefinition = {
+  // Named for the cue it builds, as the other steps are.
+  name: "burst",
+  pattern: "{actor} is struck",
+  requires: "impact",
+  meaning: "Burst the actor's Impact effect (such as stars) above where they stand at a frame.",
+  blocking: { at: "frame" },
+};
+
 export const turn: StepDefinition = {
   // Named for the cue it builds, as the other steps are.
   name: "face",
@@ -240,6 +249,7 @@ export function defaultSteps() {
     .register(holdStep)
     .register(pay)
     .register(release)
+    .register(struck)
     .register(load)
     .register(turn)
     .register(gesture)

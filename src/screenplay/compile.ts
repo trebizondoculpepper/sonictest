@@ -1,3 +1,4 @@
+import { BURST } from "../traits/particle-burst";
 import { SCATTER } from "../traits/scatter";
 import type { SceneBlocking } from "../blocking/types";
 import { resolveMark, type MarkPosition } from "../sets/marks";
@@ -12,6 +13,7 @@ import type {
   GestureCue,
   MoveCue,
   HoldCue,
+  BurstCue,
   DeductCue,
   FaceCue,
   ScatterCue,
@@ -35,6 +37,8 @@ export interface ActorCapabilities {
   readonly capabilities: ReadonlySet<string>;
   /** The prop the actor's Releases trait drops, such as "ring", when it has one. */
   readonly releases?: string;
+  /** The hit effect the actor's Impact trait shows when struck, and where. */
+  readonly impact?: { readonly effect: string; readonly above: number };
 }
 
 export interface CompileInput {
@@ -322,6 +326,33 @@ function markAt(set: SetDefinition, position: MarkPosition) {
 
 /** Step handlers by step name. Each builds after its blocking has passed validation. */
 const stepHandlers: Record<string, StepHandler> = {
+  // The actor is struck: the hit effect their Impact trait names bursts above where they stand on
+  // that frame. Until resolved, the cue is the struck actor's, so their position is looked up.
+  burst: {
+    build: ({ beat, entry, source }) => ({
+      type: "burst",
+      source,
+      beat: beat.id,
+      actor: beat.actor,
+      target: beat.actor,
+      start: entry.at as number,
+      point: { x: 0, y: 0, z: 0 },
+    }),
+    frame: (cue) => (cue as BurstCue).start,
+    resolve: (cue, { positionAt: at, actors }) => {
+      const burst = cue as BurstCue;
+      const impact = actors.get(burst.target)?.impact;
+      if (!impact) return `Beat "${burst.beat}": ${burst.target}'s Impact trait names no effect.`;
+      if (!actors.get(impact.effect)?.capabilities.has(BURST)) {
+        return `Beat "${burst.beat}": ${burst.target}'s impact effect "${impact.effect}" isn't in the cast with a Particle Burst trait.`;
+      }
+      const here = at(burst.start);
+      if (!here) return `Beat "${burst.beat}": ${burst.target} cannot be struck while offstage.`;
+      // In front of the struck actor, so the burst draws over them.
+      const point = { x: here.x, y: here.y + impact.above, z: here.z + 0.02 };
+      return { ...burst, actor: impact.effect, point };
+    },
+  },
   // The actor releases a burst of the prop its own Releases trait names; the prop's Scatter trait
   // flies the copies. The burst starts wherever the actor is on its frame, which depends on the
   // actor's other cues. Until resolved, the cue is the emitter's, so its position is looked up.

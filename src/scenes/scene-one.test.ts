@@ -49,7 +49,7 @@ describe("Scene One rehearsal mapping", () => {
 
   it("runs from the opening Badnik beat to the final scripted beat", () => {
     expect(ids[0]).toBe("badnik-trundles");
-    expect(ids.at(-1)).toBe("officer-beats-mario");
+    expect(ids.at(-1)).toBe("mario-stays-down");
   });
 
   it("keeps every speech verbatim from the reference screenplay, offscreen speakers included", () => {

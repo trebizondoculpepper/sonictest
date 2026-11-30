@@ -1,7 +1,9 @@
+import type { BurstCue } from "../screenplay/cues";
+import { marioClips } from "../objects/mario";
 import { STAGE_LAYER, type StageLayer } from "../traits/stage-layer";
 import { describe, expect, it } from "vitest";
 import { actorBehaviours } from "../objects/actors";
-import { badCop, badCopSheet } from "../objects/bad-cop";
+import { badCop, badCopClips, badCopSheet } from "../objects/bad-cop";
 import { objectTraitRegistry } from "../objects/traits";
 import { sceneOneCast } from "../scenes/scene-one.cast";
 import { hasBadCopPack } from "../sprites/bad-cop-pack";
@@ -32,14 +34,18 @@ describe("Dev Four", () => {
   });
 
   it("captions a missing action at its authored frame and clears it when the cue ends", () => {
-    const { start, end } = beats["officer-beats-mario"];
+    const { start, end } = beats["robotnik-turns-away"];
     expect(at(start)).toContainEqual(
       expect.objectContaining({
         speaker: "[PENDING]",
-        text: expect.stringMatching(/truncheon/i),
+        text: expect.stringMatching(/turns his back/i),
       }),
     );
-    expect(at(end)).not.toContainEqual(expect.objectContaining({ speaker: "[PENDING]" }));
+    expect(
+      at(end)
+        .map(({ text }) => text)
+        .join("\n"),
+    ).not.toMatch(/turns his back/i);
   });
 
   it("curls Sonic into his spinning ball through the Motobug, then uncurls him at Left Spot", () => {
@@ -568,7 +574,7 @@ describe("Dev Four", () => {
     const scene = (frame: number) => evaluateScene(cues, openings, frame, owned.behaviours);
     const set = { ...greenHillDay, marks: { ...greenHillDay.marks, ...sceneOneBlocking.marks } };
     const walk = beats["officer-walks-to-mario"];
-    const swing = beats["officer-beats-mario"];
+    const swing = beats["officer-smacks-mario"];
     const baton = resolveMark(set, "baton-mark");
     // Five points to the right of Mario's 5% stop.
     expect(sceneOneBlocking.marks?.["baton-mark"]).toBe(10);
@@ -594,9 +600,50 @@ describe("Dev Four", () => {
     expect(session.state()).toEqual(scene(session.frame));
   });
 
+  it("stages two Baton Smacks: stars from Mario's head on each, Hurt, then a held Fall Over", () => {
+    const owned = actorBehaviours(sceneOneCast);
+    const scene = (frame: number) => evaluateScene(cues, openings, frame, owned.behaviours);
+    const bursts = cues.filter((cue): cue is BurstCue => cue.type === "burst");
+    expect(bursts.map(({ beat }) => beat)).toEqual(["mario-struck", "mario-struck-again"]);
+    const smack = badCopClips.find(({ name }) => name === "baton-smack")!;
+    for (const [swing, burst] of [
+      ["officer-smacks-mario", bursts[0]],
+      ["officer-beats-mario", bursts[1]],
+    ] as const) {
+      const { start } = beats[swing];
+      // Contact: the swing's fifth frame, the swoosh, on the burst's frame.
+      const officer = scene(burst.start).actors.get("police-officer")!;
+      expect(officer.cycle).toBe("baton-smack");
+      expect(sampleClip(smack, officer.tick, TICKS_PER_SECOND).index).toBe(4);
+      expect(burst.start).toBeGreaterThan(start);
+      // The stars burst above Mario, in front of him, and clear.
+      const mario = scene(burst.start).actors.get("mario")!;
+      expect(burst.point.x).toBe(mario.position.x);
+      expect(burst.point.y).toBeGreaterThan(mario.position.y);
+      expect(scene(burst.start + 1).effects).toContainEqual(
+        expect.objectContaining({ object: "impact-stars" }),
+      );
+      expect(
+        scene(burst.start + 20).effects.filter(({ object }) => object === "impact-stars"),
+      ).toEqual([]);
+    }
+    // Upright and reeling after the first, flat after the second, and held there.
+    expect(scene(bursts[0].start + 5).actors.get("mario")?.cycle).toBe("hurt");
+    expect(scene(bursts[1].start - 1).actors.get("mario")?.cycle).not.toBe("fall-over");
+    const fall = marioClips.find(({ name }) => name === "fall-over")!;
+    const end = scene(beats["mario-stays-down"].at + 30).actors.get("mario")!;
+    expect(end.cycle).toBe("fall-over");
+    expect(sampleClip(fall, end.tick, TICKS_PER_SECOND).index).toBe(fall.frames.length - 1);
+    const session = new PerformanceSession(cues, openings, "wide", owned.behaviours);
+    session.seek(bursts[0].start - 3);
+    session.run("toggle-play");
+    session.advance(1);
+    expect(session.state()).toEqual(scene(session.frame));
+  });
+
   it("plays the whole scene, pauses, restarts, and matches direct evaluation", () => {
     const session = new PerformanceSession(cues, openings, sceneOneBlocking.camera);
-    expect(session.length).toBeGreaterThanOrEqual(beats["officer-beats-mario"].end);
+    expect(session.length).toBeGreaterThanOrEqual(beats["mario-stays-down"].at);
     session.run("toggle-play");
     for (let i = 0; i < 400; i++) session.advance(1 / 24);
     session.run("toggle-play");
