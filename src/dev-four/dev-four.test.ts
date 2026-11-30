@@ -551,7 +551,7 @@ describe("Dev Four", () => {
     for (let i = 1; i < xs.length; i++) expect(xs[i]).toBeLessThan(xs[i - 1]);
     const there = scene(walk.arrive).actors.get("police-officer")!;
     expect(there).toMatchObject({ position: baton, facing: "left", cycle: "idle" });
-    expect(baton.x).toBeGreaterThan(scene(walk.arrive).actors.get("mario")!.position.x);
+    expect(baton.x).toBeGreaterThan(resolveMark(set, "mario-stop").x);
     const session = new PerformanceSession(cues, openings, "wide", owned.behaviours);
     session.seek(walk.start + 10);
     session.run("toggle-play");
